@@ -153,7 +153,10 @@ void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, Ri
 		r.velocity.x = 0.0f;
 	r.integrate(time);
 	if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS)
+	{
 		f = false;
+		
+	}
 
 	Collision::inside(r, floor);
 	Collision::inside(r, floor2);
@@ -165,16 +168,7 @@ void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, Ri
 
 		//Math::print(contact.normal, s.c_str());
 	}
-	if (glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS && f)
-	{
-		f = false;
-		std::vector<glm::vec3> points;
-		points.push_back(r.geometry->worldSpace(glm::vec3(0.5, 0, 0.5)));
-		points.push_back(r.geometry->worldSpace(glm::vec3(-0.5, 0, 0.5)));
-		points.push_back(r.geometry->worldSpace(glm::vec3(0.5, 0, -0.5)));
-		points.push_back(r.geometry->worldSpace(glm::vec3(-0.5, 0, -0.5)));
-		Collision::globalContacts.push_back(Contact(&floor, &r, glm::vec3(0,1,0), 0.02, points));
-	}
+	
 	Collision::applyCollision();
 	
 	

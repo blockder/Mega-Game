@@ -8,33 +8,30 @@ struct Contact
 	RigidBody* other;
 	glm::vec3 normal;
 	float penetration;
-	std::vector<glm::vec3> bodyPoints;
-	std::vector<float> seperateVelocity;
-	std::vector<float> accumulatedNormal;
+	glm::vec3 point;
+	float seperateVelocity;
+	float accumulatedNormal;
 
 	Contact() = default;
-	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, std::vector<glm::vec3>& bodyPoints)
+	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point)
 	{
 		this->body = body;
 		this->other = other;
 		this->normal = normal;
 		this->penetration = penetration;
-		this->bodyPoints = bodyPoints;
-		seperateVelocity.assign(bodyPoints.size(), 0);
-		accumulatedNormal.assign(bodyPoints.size(), 0);
+		this->point = point;
+		seperateVelocity = 0;
+		accumulatedNormal = 0;
 	}
 
-	void solveVelocity(int pointI);
-	void solvePenetration();
-	float getClosingVelocity(int pointI);
-	void setSeperateVelocity();
-
+	void solveVelocity();
+	glm::vec3 solvePenetration();
+	float getClosingVelocity();
+	float getCorrection();
+	
  
 };
-enum Group
-{
-	penetration, velocity
-};
+
 struct ContactGroup
 {
 	std::vector<Contact> contacts;
@@ -46,7 +43,8 @@ struct ContactGroup
 
 	void resolveVelocity();
 	void resolvePenetration();
-	bool add(Contact& contact, Group groupType);
+	bool add(Contact& contact);
+	void updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pointOfPush);
 };
 
 
@@ -62,9 +60,9 @@ private:
 
 	static std::vector<glm::vec3> pointsInsideBody(RigidBody& body, RigidBody& other);
 	static std::vector<glm::vec3> pointsFromEdges(RigidBody& body, RigidBody& other);
-	static bool findBestContact(RigidBody& r, std::vector<glm::vec3>& points, glm::vec3& normal, float& penetration);
-	static bool SAT(RigidBody& body, RigidBody& other, glm::vec3& normal, float& penetration);
 	static std::vector<glm::vec3> findNormals(Mesh& mesh1, Mesh& mesh2);
 	static void projectAxis(Mesh& mesh, glm::vec3 axis, float& maxD, float& minD);
-	static void sort(std::vector<ContactGroup>& groups, Group groupType);
+	static bool SAT(RigidBody& body, RigidBody& other, glm::vec3& normal, float& penetration);
+	static void generateContacts(RigidBody& body, RigidBody& other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal);
+	static void sort(std::vector<ContactGroup>& groups);
 };

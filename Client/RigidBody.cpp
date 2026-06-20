@@ -1,4 +1,5 @@
 #include "RigidBody.h"
+#include"Math.h"
 
 RigidBody::RigidBody(float mass, Mesh* geom)
 {
@@ -65,6 +66,25 @@ glm::vec3 RigidBody::impulseImpact(glm::vec3 impulse, glm::vec3 point)
 	glm::vec3 linearVelocityChange = impulse * inverseMass;
 	glm::vec3 angularVelocityChange = glm::cross(getInverseInersia() * glm::cross(impulse, pRel), -pRel);
 	return linearVelocityChange + angularVelocityChange;
+}
+
+glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pointOfPush, glm::vec3 point)
+{
+	glm::vec3 linear = push * inverseMass;
+	glm::vec3 angular = getInverseInersia() * glm::cross(push, geometry->center - pointOfPush);
+	float angle = std::min(1.0f, glm::length(angular)* pushRotationResistace);
+	Quaternion dr(angular, angle);
+	glm::vec3 newPoint = dr.rotate(point - geometry->center) + geometry->center + linear;
+	return newPoint - point;
+}
+
+void RigidBody::applyPush(glm::vec3 push, glm::vec3 point)
+{
+	glm::vec3 rot = getInverseInersia() * glm::cross(push, geometry->center - point);
+	float angle = std::min(1.0f, glm::length(rot) * pushRotationResistace);
+	Quaternion dr(rot, angle);
+	geometry->center += push * inverseMass;
+	geometry->rotation = geometry->rotation * dr;
 }
 
 void RigidBody::calculateInverseInersia()

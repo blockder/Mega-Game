@@ -8,28 +8,20 @@ void Collision::applyCollision()
 	//generate contacts
 	
 
+	std::vector<ContactGroup> groups;
+	sort(groups);
+
 	//solve velocities
-	std::vector<ContactGroup> velGroups;
-	sort(velGroups, Group::velocity);
-	for (ContactGroup& cg : velGroups)
+	for (ContactGroup& cg : groups)
 	{
 		cg.resolveVelocity();
 	}
 
-	//solve penetration
-	std::vector<ContactGroup> penGroups;
 
-	//dupe contacts 
-	int n = globalContacts.size();
-	for (int i = 0; i < n; i++)
-	{
-		Contact& contact = globalContacts[i];
-		globalContacts.push_back(Contact(contact.other, contact.body, -contact.normal, contact.penetration, contact.bodyPoints));
-	}
-	sort(penGroups, Group::penetration);
-	for (ContactGroup& cg : penGroups)
+	for (ContactGroup& cg : groups)
 	{
 		cg.resolvePenetration();
+
 	}
 
 	//delete contacts
@@ -52,27 +44,27 @@ bool Collision::inside(RigidBody& r1, RigidBody& r2)
 	if (!SAT(r1, r2, normal, penetration))
 		return false;
 
-	Math::print(normal, "normal");
-	Math::print(penetration, "penetration");
+	//Math::print(normal, "normal");
+	//Math::print(penetration, "penetration");
 
 	//find points inside r1 and r2
 	std::vector<glm::vec3> insideR1 = pointsInsideBody(r1, r2);
 	std::vector<glm::vec3> insideR2 = pointsInsideBody(r2, r1);
 	if (insideR1.empty()) insideR1 = pointsFromEdges(r1, r2);
 	if (insideR2.empty()) insideR2 = pointsFromEdges(r2, r1);
-	std::vector<glm::vec3> allPoints = insideR1;
-	allPoints.insert(allPoints.end(), insideR2.begin(), insideR2.end());
 
 	//check if there are contact points
 	if (insideR1.empty() && insideR2.empty())
 		return false;
 	
-	globalContacts.push_back(Contact(&r1, &r2, normal, penetration, allPoints));
+	//generate contacts
+	generateContacts(r1, r2, insideR1, normal);
+	generateContacts(r2, r1, insideR2, -normal);
 	return true;
 }
 
 
-void Collision::sort(std::vector<ContactGroup>& groups, Group groupType)
+void Collision::sort(std::vector<ContactGroup>& groups)
 {
 	//sorts each contact into a contact group
 	for (Contact& contact : globalContacts)
@@ -80,7 +72,7 @@ void Collision::sort(std::vector<ContactGroup>& groups, Group groupType)
 		bool foundGroup = false;
 		for (ContactGroup& group : groups)
 		{
-			if (group.add(contact, groupType))
+			if (group.add(contact))
 			{
 				foundGroup = true;
 				break;
@@ -92,6 +84,7 @@ void Collision::sort(std::vector<ContactGroup>& groups, Group groupType)
 		groups.push_back(ContactGroup(contact));
 	}
 }
+
 
 
 float maxRadious(RigidBody& r)
@@ -171,47 +164,7 @@ std::vector<glm::vec3> Collision::pointsFromEdges(RigidBody& body, RigidBody& ot
 
 
 
-bool Collision::findBestContact(RigidBody& r, std::vector<glm::vec3>& points, glm::vec3& normal, float& penetration)
-{
-	if (points.empty())
-		return false;
-	bool goodContact = true;
 
-	//find face with minimal distance
-	float minDistance = 999;
-	for (int i = 0; i < r.geometry->vertices.size() / 3; i++)
-	{
-		float innerDistance = 0;
-		glm::vec3 planeP = r.geometry->worldSpace(r.geometry->vertices[i * 3].pos);
-		glm::vec3 faceNormal = r.geometry->rotation.rotate(r.geometry->vertices[i * 3].normal);
-
-		//find max distance form face
-		for (glm::vec3& point : points)
-		{
-			innerDistance = std::max(innerDistance, -Math::planeDistance(planeP, faceNormal, point));
-		}
-	
-		//if too close to each other
-		if (std::abs(innerDistance - minDistance) < 0.1f && glm::dot(faceNormal, normal) < 0.9f)
-		{
-			goodContact = false;
-			continue;
-		}
-
-		//update normal and penetration
-		if (innerDistance < minDistance)
-		{
-			minDistance = innerDistance;
-			normal = faceNormal;
-			penetration = minDistance;
-			goodContact = true;
-		}
-	}
-	//genious
-	if (!goodContact && penetration < 0.1f)
-		penetration = 0.0f;
-	return goodContact;
-}
 
 bool Collision::SAT(RigidBody& body, RigidBody& other, glm::vec3& finalNormal, float& finalPenetration)
 {
@@ -255,6 +208,22 @@ bool Collision::SAT(RigidBody& body, RigidBody& other, glm::vec3& finalNormal, f
 	}
 	return true;
 }
+
+void Collision::generateContacts(RigidBody& body, RigidBody& other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
+{
+	for (glm::vec3& point : pointsInside)
+	{
+		//find penetration
+		float bmax, bmin;
+		projectAxis(*body.geometry, normal, bmax, bmin);
+		float pp = glm::dot(point, normal);
+		float penetration = std::max(0.0f, bmax - pp);
+
+		globalContacts.push_back(Contact(&body, &other, normal, penetration, point));
+	}
+}
+
+
 
 std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 {
@@ -338,106 +307,140 @@ void Collision::projectAxis(Mesh& mesh, glm::vec3 axis, float& max, float& min)
 	}
 }
 
-bool ContactGroup::add(Contact& contact, Group groupType)
+bool ContactGroup::add(Contact& contact)
 {
 	//try to find a contact that points to the same object
-	if (groupType == Group::penetration)
+	for (Contact& gContact : contacts)
 	{
-		//insert by order
-		for(Contact& gContact : contacts)
+		if (gContact.body == contact.body || gContact.body == contact.other || gContact.other == contact.body || gContact.other == contact.other)
 		{
-			if (gContact.body == contact.body)
-			{
-				contacts.push_back(contact);
-				return true;
-			}
+			contacts.push_back(contact);
+			return true;
 		}
-		return false;
 	}
-	if (groupType == Group::velocity)
-	{
-		for (Contact& gContact : contacts)
-		{
-			if (gContact.body == contact.body || gContact.body == contact.other || gContact.other == contact.body || gContact.other == contact.other)
-			{
-				contacts.push_back(contact);
-				return true;
-			}
-		}
-		return false;
-	}
-		
 	return false;
 }
 
 void ContactGroup::resolveVelocity()
 {
+	float c = 0;
 	//update seperating velocity
 	for (Contact& contact : contacts)
-		contact.setSeperateVelocity();
+	{
+		contact.seperateVelocity = -c * contact.getClosingVelocity();
+	}
 
 	int iteration = 0;
-	float maxCorrection = 1;
-	while(iteration < 10 && maxCorrection > 0.03f)
+	while(iteration < 10 )
 	{
 		//find max closing velocity
-		int contactI, pointI = -1;
-		maxCorrection = 0;
+		int contactI = -1;
+		float maxCorrection = 0;
 		for (int i = 0; i < contacts.size(); i++)
 		{
-			for (int k = 0; k < contacts[i].bodyPoints.size(); k++)
+			float correction = std::abs(contacts[i].getCorrection());
+			if (correction > maxCorrection)
 			{
-				float seperatingVelocity = contacts[i].seperateVelocity[k];
-				float closingVelocity = contacts[i].getClosingVelocity(k);
-				float accumulatedNormal = contacts[i].accumulatedNormal[k];
-				float correction = std::abs(-std::min(accumulatedNormal, closingVelocity - seperatingVelocity));
-				if (correction > maxCorrection)
-				{
-					maxCorrection = correction;
-					contactI = i;
-					pointI = k;
-				}
+				maxCorrection = correction;
+				contactI = i;
 			}
+			
 		}
-		if (pointI == -1)
-		{
-			iteration++;
+		if (contactI == -1)
 			break;
-		}
-		
 		
 		//solve velocity for point found
-		contacts[contactI].solveVelocity(pointI);
+		contacts[contactI].solveVelocity();
 		iteration++;
 	}
-	
 }
 
 void ContactGroup::resolvePenetration()
 {
-	for (int i=0; i< contacts.size(); i++)
+	int iteration = 0;
+	while (iteration < 10 )
 	{
-		//solve penetration
-		contacts[i].penetration /= contacts.size();
-		contacts[i].solvePenetration();
-			
-		//update penetration for other contacts
-		for (int k = i + 1; k < contacts.size(); k++)
+
+		float maxPenetration = 0;
+		int contactI = -1;
+
+		//find max penetration
+		for (int i = 0; i < contacts.size(); i++)
 		{
-			float newPenetration = contacts[k].penetration - contacts[i].penetration * glm::dot(contacts[i].normal, contacts[k].normal);
-			contacts[k].penetration = std::max(0.0f, newPenetration);
+	
+			if (contacts[i].penetration > maxPenetration)
+			{
+				maxPenetration = contacts[i].penetration;
+				contactI = i;
+			}
 		}
+		if (contactI == -1)
+			break;
+		
+		//solve penetration 
+		Contact& contact = contacts[contactI];
+
+		glm::vec3 otherPush = contact.solvePenetration();
+
+		//update all penetrations
+		updatePenetrations(contact.body, contact.other, -otherPush, otherPush, contact.point);
+		
+		//update center and rotation for both bodies
+		contact.other->applyPush(otherPush, contact.point);
+		contact.body->applyPush(-otherPush, contact.point);
+		iteration++;	
 	}
 }
 
-void Contact::solveVelocity(int pointI)
+
+void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pointOfPush)
+{
+	int contactNum = 0;
+	for (Contact& contact : contacts)
+	{
+		glm::vec3 otherMovement = glm::vec3(0);
+		glm::vec3 bodyMovement = glm::vec3(0);
+
+		//calculate pBody and pOther
+		if (contact.body == r1)
+		{
+			bodyMovement = r1->pushImpact(push1, pointOfPush, contact.point);
+		}
+		if (contact.body == r2)
+		{
+			bodyMovement = r2->pushImpact(push2, pointOfPush, contact.point);
+		}
+		if (contact.other == r1)
+		{
+			otherMovement = r1->pushImpact(push1, pointOfPush, contact.point);
+		}
+		if (contact.other == r2)
+		{
+			otherMovement = r2->pushImpact(push2, pointOfPush, contact.point);
+		}
+
+		//update penetration
+		contact.penetration += glm::dot(contact.normal, bodyMovement - otherMovement);
+		contactNum++;
+	}
+}
+glm::vec3 Contact::solvePenetration()
+{
+	float unitPushImpact = glm::dot(normal, other->pushImpact(normal, point, point) + body->pushImpact(normal, point, point));
+	float pushLength = penetration / unitPushImpact;
+
+	float PushImpact = glm::dot(normal, other->pushImpact(normal * pushLength, point, point) + body->pushImpact(normal * pushLength, point, point));
+	//return push for Other
+	return normal * pushLength;
+}
+
+void Contact::solveVelocity()
 {
 	 float u = 0.2;
-	glm::vec3 point = bodyPoints[pointI];
 	glm::vec3 relVelocity = other->getVelocity(point) - body->getVelocity(point);
 	float closingVelocity = glm::dot(normal, relVelocity);
-	float correction = -std::min(accumulatedNormal[pointI], closingVelocity - seperateVelocity[pointI]);
-	accumulatedNormal[pointI] += correction;
+	float correction = -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
+	accumulatedNormal += correction;
 	glm::vec3 vPlanar = relVelocity - normal * closingVelocity;
 	glm::vec3 deltaRelNormal = correction * normal;
 	glm::vec3 deltaRelTangent = -vPlanar;
@@ -479,34 +482,19 @@ void Contact::solveVelocity(int pointI)
 	//Math::print(other->getVelocity(point) - body->getVelocity(point), "seperating velocity");
 }
 
-void Contact::solvePenetration()
+float Contact::getClosingVelocity()
 {
-	float dx = penetration / (1 + other->inverseMass/body->inverseMass);
-	body->geometry->center += -normal * dx;
-}
-
-float Contact::getClosingVelocity(int pointI)
-{
-	glm::vec3 point = bodyPoints[pointI];
 	glm::vec3 bodyVel = body->getVelocity(point);
 	glm::vec3 otherVel = other->getVelocity(point);
 	return glm::dot(normal, otherVel - bodyVel);
 }
 
-void Contact::setSeperateVelocity()
+float Contact::getCorrection()
 {
-	float c = 0;
-	for (int i = 0; i < bodyPoints.size(); i++)
-	{
-		float closingVelocity = getClosingVelocity(i);
-		seperateVelocity[i] = -c * closingVelocity;
-		//if (closingVelocity > 0)
-		//{
-		//	//delete point
-		//	bodyPoints.erase(bodyPoints.begin() + i);
-		//	seperateVelocity.erase(seperateVelocity.begin() + i);
-		//	accumulatedNormal.erase(accumulatedNormal.begin() + i);
-		//	i--;
-		//}
-	}
+	float closingVelocity = getClosingVelocity();
+	return -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
 }
+
+
+
+
