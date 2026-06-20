@@ -1,0 +1,99 @@
+#include "RigidBody.h"
+
+RigidBody::RigidBody(float mass, Mesh* geom)
+{
+	this->geometry = geom;
+	velocity = glm::vec3(0);
+	angularVelocity = glm::vec3(0);
+	angularAcceleration = glm::vec3(0);
+	acceleration = glm::vec3(0);
+	netForce = glm::vec3(0);
+	netTorque = glm::vec3(0);
+
+	inverseMass = 0;
+	inverseInersia = glm::mat3(0);
+	if (mass != 0)
+	{
+		inverseMass = 1 / mass;
+		calculateInverseInersia();
+	}
+}
+
+void RigidBody::integrate(float time)
+{
+	//acceleration
+	acceleration = netForce * inverseMass;
+	angularAcceleration = netTorque * getInverseInersia();
+
+	//velocity
+	velocity += acceleration * time * 0.99f;
+	angularVelocity += angularAcceleration * time * 0.99f;
+
+	//position
+	geometry->center += velocity * time;
+	geometry->rotation = geometry->rotation * Quaternion(angularVelocity, glm::length(angularVelocity) * time);
+
+	//reset forces
+	netForce = glm::vec3(0);
+	netTorque = glm::vec3(0);
+}
+
+void RigidBody::addForce(glm::vec3 force)
+{
+	netForce += force;
+}
+void RigidBody::addForce(glm::vec3 force, glm::vec3 point)
+{
+	netForce += force;
+	netTorque += glm::cross(force, geometry->center - point);
+}
+void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 point)
+{
+	this->velocity += inverseMass * impulse;
+	this->angularVelocity += getInverseInersia() * glm::cross(impulse, geometry->center - point);
+}
+
+glm::vec3 RigidBody::getVelocity(glm::vec3 point)
+{
+	//to get velocity you need -pRel
+	return glm::cross(angularVelocity, point - geometry->center) + velocity;
+}
+
+glm::vec3 RigidBody::impulseImpact(glm::vec3 impulse, glm::vec3 point)
+{
+	glm::vec3 pRel = geometry->center - point;
+	glm::vec3 linearVelocityChange = impulse * inverseMass;
+	glm::vec3 angularVelocityChange = glm::cross(getInverseInersia() * glm::cross(impulse, pRel), -pRel);
+	return linearVelocityChange + angularVelocityChange;
+}
+
+void RigidBody::calculateInverseInersia()
+{
+	std::vector<glm::vec3>& points = geometry->points;
+	glm::mat3 inInersia;
+
+	//calculate inersia in all 3 axis
+	float Ix = 0, Iy = 0, Iz = 0, Ixy = 0, Ixz = 0, Iyz = 0;
+	float m = 1 / inverseMass / points.size();
+	for (int i = 0; i < points.size(); i++)
+	{
+		Ix += m * (points[i].y * points[i].y + points[i].z * points[i].z);
+		Iy += m * (points[i].x * points[i].x + points[i].z * points[i].z);
+		Iz += m * (points[i].y * points[i].y + points[i].x * points[i].x);
+
+		Ixy += m * (points[i].x * points[i].y);
+		Ixz += m * (points[i].x * points[i].z);
+		Iyz += m * (points[i].y * points[i].z);
+	}
+	inInersia[0] = glm::vec3(Ix, -Ixy, -Ixz);
+	inInersia[1] = glm::vec3(-Ixy, Iy, -Iyz);
+	inInersia[2] = glm::vec3(-Ixz, -Iyz, Iz);
+
+	inverseInersia = glm::inverse(inInersia);	
+}
+glm::mat3 RigidBody::getInverseInersia()
+{
+	glm::mat3 rot = glm::mat3(geometry->rotation.getMatrix());
+	glm::mat3 Inrot = glm::inverse(rot);
+	return rot * inverseInersia * Inrot;
+}

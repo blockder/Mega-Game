@@ -1,0 +1,86 @@
+#include "Camera.h"
+#include<glm/gtc/matrix_transform.hpp>
+#include<glm/gtc/type_ptr.hpp>
+#include<glm/gtx/rotate_vector.hpp>
+#include<glm/gtx/vector_angle.hpp>
+#include<iostream>
+
+Camera::Camera(int screenWidth, int screenHeight)
+{
+	location = glm::vec3(0);
+	rotation = glm::mat3(1);
+	this->screenWidth = screenWidth;
+	this->screenHeight = screenHeight;
+	aspectRatio = (float)screenWidth / screenHeight;
+}
+
+glm::mat4 Camera::getMatrix()
+{
+	glm::mat4 cameraMovement = glm::translate(glm::mat4(1), location);
+	glm::mat4 view = glm::inverse(cameraMovement * glm::mat4(rotation));
+	glm::mat4 projection = glm::perspective(FOV, aspectRatio, nearPlane, farPlane);
+	return projection * view;
+}
+
+void Camera::move(GLFWwindow* window)
+{
+	//move
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+	{
+		location += rotation[2] * -speed;
+	}
+	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+	{
+		location += rotation[2] * speed;
+	}
+	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+	{
+		location += rotation[0] * -speed;
+	}
+	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+	{
+		location += rotation[0] * speed;
+	}
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+	{
+		location += glm::vec3(0, 1, 0) * speed;
+	}
+	if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
+	{
+		location += glm::vec3(0,1,0) * -speed;
+	}
+
+	//rotate
+	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
+		return;
+	glm::vec2 mousePos = getMouse(window);
+
+	//rotate up-down around local axis
+	rotation = rotation * glm::mat3(glm::rotate(glm::mat4(1), mousePos.y, glm::vec3(1, 0, 0))) ;
+	//rotate left-right 
+	rotation = glm::mat3(glm::rotate(glm::mat4(1), -mousePos.x, glm::vec3(0, 1, 0))) * rotation;
+	
+	
+	//reset the cursor
+	glfwSetCursorPos(window, screenWidth/2, screenHeight/2);
+}
+
+glm::vec2 Camera::getMouse(GLFWwindow* window)
+{
+	double mouseX, mouseY;
+	glfwGetCursorPos(window, &mouseX, &mouseY);
+
+	//step 1 normalize
+	mouseX /= screenWidth;
+	mouseY /= screenHeight;
+
+	//step 2 multiply
+	mouseX *= 2;
+	mouseY *= -2;
+
+	//step 3 move
+	mouseX -= 1;
+	mouseY += 1;
+
+	return glm::vec2(mouseX, mouseY);
+}
