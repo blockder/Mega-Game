@@ -1,5 +1,6 @@
 #pragma once
 #include"Mesh.h"
+#include<memory>
 
 class RigidBody
 {
@@ -7,6 +8,7 @@ public:
 	Mesh* geometry;
 	float inverseMass;
 	glm::mat3 inverseInersia;
+	glm::mat3 worldInverseInersia;
 
 	//speed
 	glm::vec3 velocity;
@@ -21,6 +23,7 @@ public:
 	glm::vec3 netTorque;
 
 	RigidBody(float mass, Mesh* mesh);
+	
 
 	void integrate(float time);
 	void addForce(glm::vec3 force);

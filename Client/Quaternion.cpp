@@ -14,15 +14,9 @@ Quaternion::Quaternion(float w, float i, float j, float k)
 	this->i = i;
 	this->j = j;
 	this->k = k;
-	normalize();
+	
 }
-Quaternion::Quaternion(glm::vec3 vector)
-{
-	w = 0;
-	i = vector.x;
-	j = vector.y;
-	k = vector.z;
-}
+
 Quaternion::Quaternion(glm::vec3 axis, float rads)
 {
 	if(glm::length(axis) > 0)
@@ -60,7 +54,8 @@ Quaternion Quaternion::operator*(Quaternion q2)
 
 glm::vec3 Quaternion::rotate(glm::vec3 vector)
 {
-	Quaternion result = *this * Quaternion(vector) * inverse();
+	Quaternion vecQ(0, vector.x, vector.y, vector.z);
+	Quaternion result = *this * vecQ * inverse();
 	return glm::vec3(result.i, result.j, result.k);
 }
 Quaternion Quaternion::inverse()
@@ -70,12 +65,20 @@ Quaternion Quaternion::inverse()
 	inverse.i = -i;
 	inverse.j = -j;
 	inverse.k = -k;
+	float lenSQ = w * w + i * i + j * j + k * k;
+	if (lenSQ > 0)
+	{
+		inverse.w /= lenSQ;
+		inverse.i /= lenSQ;
+		inverse.j /= lenSQ;
+		inverse.k /= lenSQ;
+	}
 	return inverse;
 }
 
 void Quaternion::normalize()
 {
-	double length = glm::sqrt(w*w + i*i + j*j + k*k);
+	double length = std::sqrt(w * w + i * i + j * j + k * k);
 	if (length == 0)
 	{
 		w = 1;
@@ -89,6 +92,8 @@ void Quaternion::normalize()
 	j /= length;
 	k /= length;
 }
+
+
 
 glm::mat4 Quaternion::getMatrix()
 {

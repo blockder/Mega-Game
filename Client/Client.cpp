@@ -9,22 +9,27 @@
 #include"RigidBody.h"
 #include"Math.h"
 #include"Collision.h"
+#include"World.h"
 
 //window settings
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
-Camera camera(screenWidth, screenHeight);
-int FPS = 60;
-int TPS = 20;
 
 //network settings
 Network::Client client;
 
+//game settings
+int FPS = 60;
+int TPS = 20;
+Camera camera(screenWidth, screenHeight);
+
+
+
 //functions
-void gameTick(float time);
-void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, RigidBody& floor3);
-void draw(Shader& shaderProgram, Hitbox& hitbox, Hitbox& floor, Hitbox& floor2, Hitbox& floor3);
+void gameTick(float time, World& world);
+void frameTick(float time, World& world);
+void draw(Shader& shaderProgram, World& world, Hitbox& hitbox, Hitbox& floor, Hitbox& floor2, Hitbox& floor3);
 
 int main()
 {
@@ -64,17 +69,21 @@ int main()
 	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
 	client.Connect("127.0.0.1:5555", 1);
 
+	World world;
+	
+
 	Shader renderDefault("Shaders/default.vert", "Shaders/default.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	camera.location.z = 2.0f;
 
 	Hitbox hitbox(glm::vec3(0, 3 ,0 ), 0.5, 0.2, 0.5, "Textures/wood.png");
-	Hitbox floorHB(glm::vec3(0,-1,0), 3.0, 0.2, 3.0, "Textures/wood.png");
+	Hitbox floorHB(glm::vec3(0,-1,0), 3.0, 0.2, 6.0, "Textures/wood.png");
 	Hitbox floorHB2(glm::vec3(4.87,0.000,0), 2.5, 0.2, 1.5, "Textures/wood.png");
 	Hitbox floorHB3(glm::vec3(8.45,1.175,0), 1.5, 0.2, 1.5, "Textures/wood.png");
 
+
 	
-	//hitbox.rotation = Quaternion(glm::vec3(1,0,1), -0.5f);
+	hitbox.rotation = Quaternion(glm::vec3(0,0,1), -0.5f);
 	//floorHB.rotation = Quaternion(glm::vec3(1,0,0), -0.5f);
 	floorHB2.rotation = Quaternion(glm::vec3(0,0,1), 0.5f);
 	RigidBody r(1, &hitbox);
@@ -83,6 +92,22 @@ int main()
 	RigidBody floor3(0, &floorHB3);
 	//r.applyImpulse(glm::vec3(0,-0.5,0), r.geometry->center);
 	
+	//world
+	//collision map
+	world.addCollisionMap(floorHB);
+	world.addCollisionMap(floorHB2);
+	world.addCollisionMap(floorHB3);
+
+	//dynamic objects
+	world.dynamicObjects.push_back(r);
+
+	//map
+	world.map.push_back(hitbox);
+	world.map.push_back(floorHB);
+	world.map.push_back(floorHB2);
+	world.map.push_back(floorHB3);
+
+
 
 	//game loop
 	double currentTime = 0, prevFrame = 0, prevTick = 0, lastSec = 0;
@@ -105,7 +130,7 @@ int main()
 		if (currentTime - prevTick > 1.0 / TPS)
 		{
 			prevTick = currentTime;
-			gameTick(1.0/TPS);
+			gameTick(1.0/TPS, world);
 		}
 
 		//frame tick
@@ -113,8 +138,8 @@ int main()
 		{
 			prevFrame = currentTime;
 			fpsCounter++;
-			frameTick(1.0 / FPS, r, floor, floor2, floor3);
-			draw(render3d, hitbox, floorHB, floorHB2, floorHB3);
+			frameTick(1.0 / FPS, world);
+			draw(render3d, world, hitbox, floorHB, floorHB2, floorHB3);
 		}
 
 		glfwPollEvents();
@@ -129,14 +154,15 @@ int main()
 	return 0;
 }
 
-void gameTick(float time)
+void gameTick(float time, World& world)
 {
 }
 bool f = true;
-void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, RigidBody& floor3)
+void frameTick(float time, World& world)
 {
+	RigidBody& r = world.dynamicObjects[0];
 	if(!f)
-	r.addForce(glm::vec3(0,-1,0)*5.0f );
+	r.addForce(glm::vec3(0,-1,0)*10.0f );
 
 	
 	if (glfwGetKey(window, GLFW_KEY_F) == GLFW_PRESS )
@@ -151,23 +177,27 @@ void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, Ri
 	}
 	if (glfwGetKey(window, GLFW_KEY_G) == glfwGetKey(window, GLFW_KEY_F))
 		r.velocity.x = 0.0f;
-	r.integrate(time);
+
 	if (glfwGetKey(window, GLFW_KEY_P) == GLFW_PRESS)
 	{
 		f = false;
-		
 	}
-
-	Collision::inside(r, floor);
-	Collision::inside(r, floor2);
-	Collision::inside(r, floor3);
-	for (int i = 0; i < Collision::globalContacts.size(); i++)
+	if (glfwGetKey(window, GLFW_KEY_I) == GLFW_PRESS)
 	{
-		Contact& contact = Collision::globalContacts[i];
-		std::string s = "floor" + std::to_string(i);
-
-		//Math::print(contact.normal, s.c_str());
+		r.applyImpulse(glm::vec3(0,1,0) * 0.1f, r.geometry->worldSpace(glm::vec3(-1,0,0)));
 	}
+	if (glfwGetKey(window, GLFW_KEY_C) == GLFW_PRESS)
+	{
+		Collision::globalContacts.push_back(Contact(&world.collisionMap[1], &r, glm::vec3(0,1,0), 0.002f, r.geometry->worldSpace(glm::vec3(0.5,-0.2,0))));
+	}
+
+
+	r.integrate(time);
+
+	Collision::inside(r, world.collisionMap[0]);
+	Collision::inside(r, world.collisionMap[1]);
+	Collision::inside(r, world.collisionMap[2]);
+	
 	
 	Collision::applyCollision();
 	
@@ -175,7 +205,7 @@ void frameTick(float time, RigidBody& r, RigidBody& floor, RigidBody& floor2, Ri
 	camera.move(window);
 }
 
-void draw(Shader& shaderProgram, Hitbox& hitbox, Hitbox& floor, Hitbox& floor2, Hitbox& floor3)
+void draw(Shader& shaderProgram, World& world, Hitbox& hitbox, Hitbox& floor, Hitbox& floor2, Hitbox& floor3)
 {
 	// Clean the back buffer and assign the new color to it
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -184,6 +214,8 @@ void draw(Shader& shaderProgram, Hitbox& hitbox, Hitbox& floor, Hitbox& floor2, 
 	floor.draw(shaderProgram, camera);
 	floor2.draw(shaderProgram, camera);
 	floor3.draw(shaderProgram, camera);
+
+	
 
 	// display what was drawn
 	glfwSwapBuffers(window);

@@ -390,6 +390,7 @@ void ContactGroup::resolvePenetration()
 		contact.body->applyPush(-otherPush, contact.point);
 		iteration++;	
 	}
+	
 }
 
 
@@ -429,57 +430,63 @@ glm::vec3 Contact::solvePenetration()
 	float unitPushImpact = glm::dot(normal, other->pushImpact(normal, point, point) + body->pushImpact(normal, point, point));
 	float pushLength = penetration / unitPushImpact;
 
-	float PushImpact = glm::dot(normal, other->pushImpact(normal * pushLength, point, point) + body->pushImpact(normal * pushLength, point, point));
 	//return push for Other
 	return normal * pushLength;
 }
 
 void Contact::solveVelocity()
 {
-	 float u = 0.2;
+	float u = 0.5;
 	glm::vec3 relVelocity = other->getVelocity(point) - body->getVelocity(point);
-	float closingVelocity = glm::dot(normal, relVelocity);
-	float correction = -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
-	accumulatedNormal += correction;
-	glm::vec3 vPlanar = relVelocity - normal * closingVelocity;
-	glm::vec3 deltaRelNormal = correction * normal;
-	glm::vec3 deltaRelTangent = -vPlanar;
 
-	if (correction == 0)
-		return;
+	//contact space
+	relVelocity = worldToContact * relVelocity;
+	float deltaNormal = -std::min(accumulatedNormal, relVelocity.y - seperateVelocity);
+	accumulatedNormal += deltaNormal;
 
-	//calculate matrix from imupulse to deltaRelVelocity
+
+	//calculate matrix from impulse to deltaRelVelocity in world-space
 	glm::mat3 impulseToVel;
 	impulseToVel[0] = other->impulseImpact(glm::vec3(1, 0, 0), point) + body->impulseImpact(glm::vec3(1, 0, 0), point);
 	impulseToVel[1] = other->impulseImpact(glm::vec3(0, 1, 0), point) + body->impulseImpact(glm::vec3(0, 1, 0), point);
 	impulseToVel[2] = other->impulseImpact(glm::vec3(0, 0, 1), point) + body->impulseImpact(glm::vec3(0, 0, 1), point);
 
+	//transform impulseToVel to contact-space
+	impulseToVel = worldToContact * impulseToVel * contactToWorld;
+
 	//inverse matrix
 	glm::mat3 velToImpulse = glm::inverse(impulseToVel);
 
-	//find impulse
-	glm::vec3 impulseNormal = velToImpulse * deltaRelNormal;
-	glm::vec3 impulseTangent = velToImpulse * deltaRelTangent;
-
-	//apply normal impulse to rigid bodies
-	other->applyImpulse(impulseNormal, point);
-	body->applyImpulse(-impulseNormal, point);
+	
+	//find impulse to reset velocity 
+	glm::vec3 deltaVelocity(-relVelocity.x, deltaNormal, -relVelocity.z);		//contact space
+	glm::vec3 impulse = velToImpulse * deltaVelocity;	//contact space
 
 	//friction
-	if (glm::length(impulseTangent) > u * glm::length(impulseNormal))
+	float tangentLength = std::sqrt(impulse.x * impulse.x + impulse.z * impulse.z);
+	
+	//dynamic friction
+	if (tangentLength > std::abs(impulse.y) * u)
 	{
-		impulseTangent = glm::normalize(impulseTangent) * u * glm::length(impulseNormal);
-	}
-	//apply tangent impulse to rigid bodies
-	other->applyImpulse(impulseTangent, point);
-	body->applyImpulse(-impulseTangent, point);
+		//normalize tangent components
+		impulse.x /= tangentLength;
+		impulse.z /= tangentLength;
 
-	//Math::print(relVelocity, "relVelocity");
-	//Math::print(deltaRelVelocity, "deltaRelVelocity");
-	//Math::print(impulse, "impulse");
-	//Math::print(point, "point");
-	//Math::print(other->impulseImpact(impulse, point), "impulseImpact");
-	//Math::print(other->getVelocity(point) - body->getVelocity(point), "seperating velocity");
+		//find new impulse
+		impulse.y = deltaNormal / (impulseToVel[1].y + impulseToVel[0].y * impulse.x * u + impulseToVel[2].y * impulse.z * u);
+		impulse.x *= std::abs(impulse.y * u);
+		impulse.z *= std::abs(impulse.y * u);
+	} 
+	//convert impulse back to world-space
+	impulse = contactToWorld * impulse;
+
+	//apply impulse
+	other->applyImpulse(impulse, point);
+	body->applyImpulse(-impulse, point);
+	
+	
+
+	
 }
 
 float Contact::getClosingVelocity()

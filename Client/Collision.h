@@ -22,13 +22,19 @@ struct Contact
 		this->point = point;
 		seperateVelocity = 0;
 		accumulatedNormal = 0;
+		contactToWorld[1] = normal;
+		contactToWorld[0] = glm::normalize(glm::cross(normal, glm::vec3(0.3333, -1.333, 3.5)));
+		contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
+		worldToContact = glm::inverse(contactToWorld);
 	}
 
 	void solveVelocity();
 	glm::vec3 solvePenetration();
 	float getClosingVelocity();
 	float getCorrection();
-	
+private:
+	glm::mat3 contactToWorld;
+	glm::mat3 worldToContact;
  
 };
 
