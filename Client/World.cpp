@@ -1,12 +1,12 @@
 #include "World.h"
+#include"Hitbox.h"
+#include"Model.h"
+#include"RigidBody.h"
+#include"Tank.h"
 
 
-World::World()
+World::World(float chunkSize)
 {
 	hitboxMap.reserve(100);
-}
-void World::addCollisionMap(Mesh mesh)
-{
-	hitboxMap.push_back(mesh);
-	collisionMap.push_back(RigidBody(0, &hitboxMap.back()));
+	chunks = Grid(chunkSize);
 }

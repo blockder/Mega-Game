@@ -1,6 +1,8 @@
 #pragma once
 #include<glm/glm.hpp>
-#include<GLFW/glfw3.h>
+
+class Tank;
+struct GLFWwindow;
 
 
 class Camera
@@ -8,12 +10,14 @@ class Camera
 public:
 	glm::vec3 location;
 	glm::mat3 rotation;
+	
 
 	Camera(int screenWidth, int screenHeight);
 
 	glm::mat4 getMatrix();
 
 	void move(GLFWwindow* window);
+	void move(Tank& player);
 
 	glm::vec2 getMouse(GLFWwindow* window);
 private:

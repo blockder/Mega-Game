@@ -2,6 +2,7 @@
 #include<glm/glm.hpp>
 #include<iostream>
 #include"Quaternion.h"
+#include<vector>
 
 class Math
 {

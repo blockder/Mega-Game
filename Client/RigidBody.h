@@ -1,6 +1,8 @@
 #pragma once
-#include"Mesh.h"
+#include<glm/glm.hpp>
 #include<memory>
+#include"Mesh.h"
+
 
 class RigidBody
 {
@@ -22,6 +24,7 @@ public:
 	glm::vec3 netForce;
 	glm::vec3 netTorque;
 
+	RigidBody() = default;
 	RigidBody(float mass, Mesh* mesh);
 	
 

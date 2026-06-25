@@ -1,4 +1,6 @@
 #include "Camera.h"
+#include"Tank.h"
+#include"Math.h"
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
 #include<glm/gtx/rotate_vector.hpp>
@@ -12,6 +14,7 @@ Camera::Camera(int screenWidth, int screenHeight)
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 	aspectRatio = (float)screenWidth / screenHeight;
+	
 }
 
 glm::mat4 Camera::getMatrix()
@@ -24,6 +27,7 @@ glm::mat4 Camera::getMatrix()
 
 void Camera::move(GLFWwindow* window)
 {
+	
 	//move
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 	{
@@ -64,7 +68,26 @@ void Camera::move(GLFWwindow* window)
 	//reset the cursor
 	glfwSetCursorPos(window, screenWidth/2, screenHeight/2);
 }
+void Camera::move(Tank& player)
+{
+	glm::vec3 up(0, 1, 0);
+	glm::vec3 localFront = player.hitbox.rotation.rotate(glm::vec3(0, 0, 1));
+	localFront -= up * glm::dot(localFront, up);
+	localFront = glm::normalize(localFront);
+	glm::vec3 right = glm::normalize(glm::cross(up, localFront));
+	
 
+	//update location
+	glm::vec3 offset = glm::vec3(0, 1, 0) * 2.0f + localFront * 2.0f;
+	location = player.hitbox.center + offset;
+
+	//update direction
+	glm::mat3 globalRot = glm::mat3(right, up, localFront);
+	glm::mat3 localRot = glm::mat3(glm::rotate(glm::mat4(1), -1.0f, glm::vec3(1, 0, 0)));
+	rotation = globalRot * localRot;
+
+
+}
 glm::vec2 Camera::getMouse(GLFWwindow* window)
 {
 	double mouseX, mouseY;

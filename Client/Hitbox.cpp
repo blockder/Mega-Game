@@ -1,6 +1,7 @@
 #include"Hitbox.h"
-
-
+#include"Camera.h"
+#include<glm/gtc/matrix_transform.hpp>
+#include<glm/gtc/type_ptr.hpp>
 
 Hitbox::Hitbox(glm::vec3 pos, float width, float height, float depth, const char* textureFile) : Mesh(textureFile)
 {

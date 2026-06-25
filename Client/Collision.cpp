@@ -2,6 +2,8 @@
 #include"Math.h"
 
 std::vector<Contact> Collision::globalContacts;
+RigidBody empty(0, new Mesh());
+float maxRadious(Mesh& m);
 
 void Collision::applyCollision()
 {
@@ -28,12 +30,42 @@ void Collision::applyCollision()
 	globalContacts.clear();
 }
 
-float maxRadious(RigidBody& r);
+bool Collision::inside(RigidBody& r, Mesh& mesh)
+{
+	//sphere check
+	float radious1 = maxRadious(*r.geometry);
+	float radious2 = maxRadious(mesh);
+	float distance = glm::distance(r.geometry->center, mesh.center);
+	if (distance > radious1 + radious2)
+		return false;
+
+	//find normal and penetration
+	float penetration;
+	glm::vec3 normal;
+	if (!SAT(*r.geometry, mesh, normal, penetration))
+		return false;
+
+	//find points inside r1 and r2
+	std::vector<glm::vec3> insideR = pointsInsideBody(*r.geometry, mesh);
+	std::vector<glm::vec3> insideM = pointsInsideBody(mesh, *r.geometry);
+	if (insideR.empty()) insideR = pointsFromEdges(*r.geometry, mesh);
+	if (insideM.empty()) insideM = pointsFromEdges(mesh, *r.geometry);
+
+	//check if there are contact points
+	if (insideR.empty() && insideM.empty())
+		return false;
+
+	//generate contacts
+	generateContacts(r, empty, *r.geometry, insideR, normal);
+	generateContacts(empty, r, mesh, insideM, -normal);
+	
+	return true;
+}
 bool Collision::inside(RigidBody& r1, RigidBody& r2)
 {
 	//sphere check
-	float radious1 = maxRadious(r1);
-	float radious2 = maxRadious(r2);
+	float radious1 = maxRadious(*r1.geometry);
+	float radious2 = maxRadious(*r2.geometry);
 	float distance = glm::distance(r1.geometry->center, r2.geometry->center);
 	if (distance > radious1 + radious2)
 		return false;
@@ -41,25 +73,22 @@ bool Collision::inside(RigidBody& r1, RigidBody& r2)
 	//find normal and penetration
 	float penetration;
 	glm::vec3 normal;
-	if (!SAT(r1, r2, normal, penetration))
+	if (!SAT(*r1.geometry, *r2.geometry, normal, penetration))
 		return false;
 
-	//Math::print(normal, "normal");
-	//Math::print(penetration, "penetration");
-
 	//find points inside r1 and r2
-	std::vector<glm::vec3> insideR1 = pointsInsideBody(r1, r2);
-	std::vector<glm::vec3> insideR2 = pointsInsideBody(r2, r1);
-	if (insideR1.empty()) insideR1 = pointsFromEdges(r1, r2);
-	if (insideR2.empty()) insideR2 = pointsFromEdges(r2, r1);
+	std::vector<glm::vec3> insideR1 = pointsInsideBody(*r1.geometry, *r2.geometry);
+	std::vector<glm::vec3> insideR2 = pointsInsideBody(*r2.geometry, *r1.geometry);
+	if (insideR1.empty()) insideR1 = pointsFromEdges(*r1.geometry, *r2.geometry);
+	if (insideR2.empty()) insideR2 = pointsFromEdges(*r2.geometry, *r1.geometry);
 
 	//check if there are contact points
 	if (insideR1.empty() && insideR2.empty())
 		return false;
 	
 	//generate contacts
-	generateContacts(r1, r2, insideR1, normal);
-	generateContacts(r2, r1, insideR2, -normal);
+	generateContacts(r1, r2, *r1.geometry, insideR1, normal);
+	generateContacts(r2, r1, *r2.geometry, insideR2, -normal);
 	return true;
 }
 
@@ -87,34 +116,31 @@ void Collision::sort(std::vector<ContactGroup>& groups)
 
 
 
-float maxRadious(RigidBody& r)
+float maxRadious(Mesh& m)
 {
 	//in local space
 	float maxR = 0;
-	for (glm::vec3& point : r.geometry->points)
+	for (glm::vec3& point : m.points)
 	{
 		maxR = std::max(maxR, glm::length(point));
 	}
 	return maxR;
 }
 
-std::vector<glm::vec3> Collision::pointsInsideBody(RigidBody& body, RigidBody& other)
+std::vector<glm::vec3> Collision::pointsInsideBody(Mesh& body, Mesh& other)
 {
-	Mesh& m = *body.geometry;
-	Mesh& m2 = *other.geometry;
-
 	//get points in world space of other
 	std::vector<glm::vec3> points;
-	for (glm::vec3& point : m2.points)
+	for (glm::vec3& point : other.points)
 	{
-		points.push_back(m2.worldSpace(point));
+		points.push_back(other.worldSpace(point));
 	}
 
 	//for each face
-	for (int i = 0; i < m.vertices.size() / 3; i++)
+	for (int i = 0; i < body.vertices.size() / 3; i++)
 	{
-		glm::vec3 p = m.worldSpace(m.vertices[i * 3].pos);
-		glm::vec3 normal = m.rotation.rotate(m.vertices[i * 3].normal);
+		glm::vec3 p = body.worldSpace(body.vertices[i * 3].pos);
+		glm::vec3 normal = body.rotation.rotate(body.vertices[i * 3].normal);
 		for (int k=0; k< points.size(); k++)
 		{
 			if (Math::planeDistance(p, normal, points[k]) > 0)
@@ -129,25 +155,23 @@ std::vector<glm::vec3> Collision::pointsInsideBody(RigidBody& body, RigidBody& o
 	return points;
 
 }
-std::vector<glm::vec3> Collision::pointsFromEdges(RigidBody& body, RigidBody& other)
+std::vector<glm::vec3> Collision::pointsFromEdges(Mesh& body, Mesh& other)
 {
 	std::vector<glm::vec3> points;
-	Mesh& m = *body.geometry;
-	Mesh& m2 = *other.geometry;
 
 	//for each face
-	for (int i = 0; i < m.vertices.size() / 3; i++)
+	for (int i = 0; i < body.vertices.size() / 3; i++)
 	{
-		glm::vec3 t1 = m.worldSpace(m.vertices[i * 3].pos);
-		glm::vec3 t2 = m.worldSpace(m.vertices[i * 3 + 1].pos);
-		glm::vec3 t3 = m.worldSpace(m.vertices[i * 3 + 2].pos);
+		glm::vec3 t1 = body.worldSpace(body.vertices[i * 3].pos);
+		glm::vec3 t2 = body.worldSpace(body.vertices[i * 3 + 1].pos);
+		glm::vec3 t3 = body.worldSpace(body.vertices[i * 3 + 2].pos);
 
 		//each triangle of r2
-		for (int k = 0; k < m2.vertices.size() / 3; k++)
+		for (int k = 0; k < other.vertices.size() / 3; k++)
 		{
-			glm::vec3 p1 = m2.worldSpace(m2.vertices[k*3].pos);
-			glm::vec3 p2 = m2.worldSpace(m2.vertices[k*3 + 1].pos);
-			glm::vec3 p3 = m2.worldSpace(m2.vertices[k*3 + 2].pos);
+			glm::vec3 p1 = other.worldSpace(other.vertices[k*3].pos);
+			glm::vec3 p2 = other.worldSpace(other.vertices[k*3 + 1].pos);
+			glm::vec3 p3 = other.worldSpace(other.vertices[k*3 + 2].pos);
 			
 			//add intersection point of edges with face
 			glm::vec3 inter;
@@ -166,21 +190,19 @@ std::vector<glm::vec3> Collision::pointsFromEdges(RigidBody& body, RigidBody& ot
 
 
 
-bool Collision::SAT(RigidBody& body, RigidBody& other, glm::vec3& finalNormal, float& finalPenetration)
+bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& finalPenetration)
 {
-	Mesh& m = *body.geometry;
-	Mesh& m2 = *other.geometry;
 
 	//find all axis
-	std::vector<glm::vec3> axises = findNormals(m, m2);
+	std::vector<glm::vec3> axises = findNormals(body, other);
 	
 	//project on each axis and find smallest pentration
 	float minDistance = 999;
 	for (glm::vec3& axis : axises)
 	{
 		float bmax, bmin, omax, omin;
-		projectAxis(m, axis, bmax, bmin);
-		projectAxis(m2, axis, omax, omin);
+		projectAxis(body, axis, bmax, bmin);
+		projectAxis(other, axis, omax, omin);
 
 		float d1 = bmax - omin;
 		float d2 = omax - bmin;
@@ -209,13 +231,13 @@ bool Collision::SAT(RigidBody& body, RigidBody& other, glm::vec3& finalNormal, f
 	return true;
 }
 
-void Collision::generateContacts(RigidBody& body, RigidBody& other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
+void Collision::generateContacts(RigidBody& body, RigidBody& other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
 {
 	for (glm::vec3& point : pointsInside)
 	{
 		//find penetration
 		float bmax, bmin;
-		projectAxis(*body.geometry, normal, bmax, bmin);
+		projectAxis(bodyMesh, normal, bmax, bmin);
 		float pp = glm::dot(point, normal);
 		float penetration = std::max(0.0f, bmax - pp);
 

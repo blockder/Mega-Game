@@ -1,6 +1,7 @@
 #include "RigidBody.h"
 #include"Math.h"
 
+
 RigidBody::RigidBody(float mass, Mesh* geom)
 {
 	this->geometry = geom;

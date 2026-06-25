@@ -1,18 +1,23 @@
 #pragma once
-#include"Hitbox.h"
-#include"RigidBody.h"
+#include<vector>
+#include"Grid.h"
+class Hitbox;
+class Model;
+class RigidBody;
+class Tank;
 
 class World
 {
 public:
-	std::vector<Mesh> map;
-	std::vector<Mesh> hitboxMap;
-	std::vector<RigidBody> collisionMap;
-	std::vector<RigidBody> dynamicObjects;
+	std::vector<Model> map;
+	std::vector<Hitbox> hitboxMap;
+	std::vector<Tank> players;
+	Tank* player;
+	Grid chunks;
 
-	World();
+	World() = default;
+	World(float chunkSize);
 
-	void addCollisionMap(Mesh mesh);
 
 private:
 
