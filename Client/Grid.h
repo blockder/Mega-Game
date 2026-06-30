@@ -1,13 +1,16 @@
 #pragma once
 #include"DoubleArray.h"
-#include"Hitbox.h"
+#include<glm/glm.hpp>
+class Mesh;
+class Model;
+class Hitbox;
 
 struct sphere
 {
 	glm::vec3 center;
 	float radious;
 
-	sphere(Hitbox& hitbox);
+	sphere(Mesh& mesh);
 
 	bool touch(sphere& other);
 
@@ -23,10 +26,10 @@ public:
 
 	Grid() = default;
 	Grid(float chunkSize);
-	void insert(std::vector<Hitbox>& list);
-	void insert(Hitbox& hitbox, int listIndex);
+	void insert(std::vector<Model>& list);
+	void insert(Mesh& hitbox, int listIndex);
 
-	std::vector<int> getData(Hitbox& hitbox);
+	std::vector<int> getData(Mesh& hitbox);
 
 private:
 	doubleArray<doubleArray<doubleArray<std::vector<int>>>> grid;

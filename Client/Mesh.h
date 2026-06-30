@@ -24,6 +24,7 @@ public:
 
 protected:
 	void loadVBO();
+	void setTexture(const char* file);
 	virtual void draw(Shader& shaderProgram);
 
 private:
@@ -31,5 +32,4 @@ private:
 	GLuint VBO;
 	GLuint VAO;
 	GLuint Texture;
-	void createTexture(const char* file);
 };

@@ -15,6 +15,7 @@ Quaternion::Quaternion(float w, float i, float j, float k)
 	this->j = j;
 	this->k = k;
 	
+	
 }
 
 Quaternion::Quaternion(glm::vec3 axis, float rads)

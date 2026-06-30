@@ -13,6 +13,7 @@ void Collision::applyCollision()
 	std::vector<ContactGroup> groups;
 	sort(groups);
 
+
 	//solve velocities
 	for (ContactGroup& cg : groups)
 	{
@@ -383,7 +384,7 @@ void ContactGroup::resolvePenetration()
 	while (iteration < 10 )
 	{
 
-		float maxPenetration = 0;
+		float maxPenetration = 0.001f;
 		int contactI = -1;
 
 		//find max penetration
@@ -399,24 +400,20 @@ void ContactGroup::resolvePenetration()
 		if (contactI == -1)
 			break;
 		
+		
 		//solve penetration 
 		Contact& contact = contacts[contactI];
-
 		glm::vec3 otherPush = contact.solvePenetration();
-
-		//update all penetrations
-		updatePenetrations(contact.body, contact.other, -otherPush, otherPush, contact.point);
 		
-		//update center and rotation for both bodies
-		contact.other->applyPush(otherPush, contact.point);
-		contact.body->applyPush(-otherPush, contact.point);
+		//update all penetrations
+		updatePenetrations(contact.body, contact.other, -otherPush, otherPush, contact.relBody, contact.relOther);
+		
 		iteration++;	
 	}
 	
 }
 
-
-void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pointOfPush)
+void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pop1, glm::vec3 pop2)
 {
 	int contactNum = 0;
 	for (Contact& contact : contacts)
@@ -427,39 +424,49 @@ void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 pu
 		//calculate pBody and pOther
 		if (contact.body == r1)
 		{
-			bodyMovement = r1->pushImpact(push1, pointOfPush, contact.point);
+			bodyMovement = r1->pushImpact(push1, pop1, contact.relBody);
 		}
 		if (contact.body == r2)
 		{
-			bodyMovement = r2->pushImpact(push2, pointOfPush, contact.point);
+			bodyMovement = r2->pushImpact(push2, pop2, contact.relBody);
 		}
 		if (contact.other == r1)
 		{
-			otherMovement = r1->pushImpact(push1, pointOfPush, contact.point);
+			otherMovement = r1->pushImpact(push1, pop1, contact.relOther);
 		}
 		if (contact.other == r2)
 		{
-			otherMovement = r2->pushImpact(push2, pointOfPush, contact.point);
+			otherMovement = r2->pushImpact(push2, pop2, contact.relOther);
 		}
 
 		//update penetration
 		contact.penetration += glm::dot(contact.normal, bodyMovement - otherMovement);
+		
+
 		contactNum++;
 	}
 }
+
+
+
 glm::vec3 Contact::solvePenetration()
 {
-	float unitPushImpact = glm::dot(normal, other->pushImpact(normal, point, point) + body->pushImpact(normal, point, point));
+	float unitPushImpact = glm::dot(normal, other->pushImpact(normal, relOther, relOther) + body->pushImpact(normal, relBody, relBody));
 	float pushLength = penetration / unitPushImpact;
+	glm::vec3 push = normal * pushLength;
+
+	//apply changes
+	other->applyPush(push, relOther);
+	body->applyPush(-push, relBody);
 
 	//return push for Other
-	return normal * pushLength;
+	return push;
 }
 
 void Contact::solveVelocity()
 {
 	float u = 0.5;
-	glm::vec3 relVelocity = other->getVelocity(point) - body->getVelocity(point);
+	glm::vec3 relVelocity = other->getVelocity(relOther) - body->getVelocity(relBody);
 
 	//contact space
 	relVelocity = worldToContact * relVelocity;
@@ -467,11 +474,11 @@ void Contact::solveVelocity()
 	accumulatedNormal += deltaNormal;
 
 
-	//calculate matrix from impulse to deltaRelVelocity in world-space
+	//calculate matrix from impulse to deltaRelVelocity in mesh local-space
 	glm::mat3 impulseToVel;
-	impulseToVel[0] = other->impulseImpact(glm::vec3(1, 0, 0), point) + body->impulseImpact(glm::vec3(1, 0, 0), point);
-	impulseToVel[1] = other->impulseImpact(glm::vec3(0, 1, 0), point) + body->impulseImpact(glm::vec3(0, 1, 0), point);
-	impulseToVel[2] = other->impulseImpact(glm::vec3(0, 0, 1), point) + body->impulseImpact(glm::vec3(0, 0, 1), point);
+	impulseToVel[0] = other->impulseImpact(glm::vec3(1, 0, 0), relOther) + body->impulseImpact(glm::vec3(1, 0, 0), relBody);
+	impulseToVel[1] = other->impulseImpact(glm::vec3(0, 1, 0), relOther) + body->impulseImpact(glm::vec3(0, 1, 0), relBody);
+	impulseToVel[2] = other->impulseImpact(glm::vec3(0, 0, 1), relOther) + body->impulseImpact(glm::vec3(0, 0, 1), relBody);
 
 	//transform impulseToVel to contact-space
 	impulseToVel = worldToContact * impulseToVel * contactToWorld;
@@ -503,18 +510,15 @@ void Contact::solveVelocity()
 	impulse = contactToWorld * impulse;
 
 	//apply impulse
-	other->applyImpulse(impulse, point);
-	body->applyImpulse(-impulse, point);
-	
-	
+	other->applyImpulse(impulse, relOther);
+	body->applyImpulse(-impulse, relBody);
 
-	
 }
 
 float Contact::getClosingVelocity()
 {
-	glm::vec3 bodyVel = body->getVelocity(point);
-	glm::vec3 otherVel = other->getVelocity(point);
+	glm::vec3 bodyVel = body->getVelocity(relBody);
+	glm::vec3 otherVel = other->getVelocity(relOther);
 	return glm::dot(normal, otherVel - bodyVel);
 }
 
@@ -523,7 +527,21 @@ float Contact::getCorrection()
 	float closingVelocity = getClosingVelocity();
 	return -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
 }
-
+Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point)
+{
+	this->body = body;
+	this->other = other;
+	this->normal = normal;
+	this->penetration = penetration;
+	relBody = point - body->geometry->center;
+	relOther = point - other->geometry->center;
+	seperateVelocity = 0;
+	accumulatedNormal = 0;
+	contactToWorld[1] = normal;
+	contactToWorld[0] = glm::normalize(glm::cross(normal, glm::vec3(0.3333, -1.333, 3.5)));
+	contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
+	worldToContact = glm::inverse(contactToWorld);
+}
 
 
 

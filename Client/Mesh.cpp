@@ -3,7 +3,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include"stb/stb_image.h"
 
-Mesh::Mesh(const char* texture)
+
+Mesh::Mesh(const char* texture) : Mesh()
 {
 	center = glm::vec3(0);
 
@@ -34,8 +35,9 @@ Mesh::Mesh(const char* texture)
 	glVertexArrayAttribBinding(VAO, 3, 0);
 
 	//create texture
-	createTexture(texture);
+	setTexture(texture);
 }
+
 
 void Mesh::draw(Shader& shaderProgram)
 {
@@ -69,7 +71,7 @@ void Mesh::loadVBO()
 	glNamedBufferData(VBO, sizeof(Vertex) * vertices.size(), vertices.data(), GL_DYNAMIC_DRAW);
 }
 
-void Mesh::createTexture(const char* file)
+void Mesh::setTexture(const char* file)
 {
 	//load bytes form file
 	int width, height, numColch;

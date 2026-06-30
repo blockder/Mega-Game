@@ -10,7 +10,7 @@ class World
 {
 public:
 	std::vector<Model> map;
-	std::vector<Hitbox> hitboxMap;
+	std::vector<Model> collisionMap;
 	std::vector<Tank> players;
 	Tank* player;
 	Grid chunks;

@@ -12,6 +12,8 @@ Tank::Tank(Hitbox hitbox, Model model, float mass)
 
 void Tank::movement(GLFWwindow* window, float time)
 {
+	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
+		return;
 	glm::vec3 front = hitbox.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = hitbox.rotation.rotate(glm::vec3(0, 1, 0));
 

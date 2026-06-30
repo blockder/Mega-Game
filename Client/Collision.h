@@ -8,25 +8,13 @@ struct Contact
 	RigidBody* other;
 	glm::vec3 normal;
 	float penetration;
-	glm::vec3 point;
+	glm::vec3 relBody;
+	glm::vec3 relOther;
 	float seperateVelocity;
 	float accumulatedNormal;
 
 	Contact() = default;
-	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point)
-	{
-		this->body = body;
-		this->other = other;
-		this->normal = normal;
-		this->penetration = penetration;
-		this->point = point;
-		seperateVelocity = 0;
-		accumulatedNormal = 0;
-		contactToWorld[1] = normal;
-		contactToWorld[0] = glm::normalize(glm::cross(normal, glm::vec3(0.3333, -1.333, 3.5)));
-		contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
-		worldToContact = glm::inverse(contactToWorld);
-	}
+	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point);
 
 	void solveVelocity();
 	glm::vec3 solvePenetration();
@@ -35,7 +23,7 @@ struct Contact
 private:
 	glm::mat3 contactToWorld;
 	glm::mat3 worldToContact;
- 
+
 };
 
 struct ContactGroup
@@ -50,8 +38,9 @@ struct ContactGroup
 	void resolveVelocity();
 	void resolvePenetration();
 	bool add(Contact& contact);
-	void updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pointOfPush);
+	void updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 push1, glm::vec3 push2, glm::vec3 pop1, glm::vec3 pop2);
 };
+
 
 
 class Collision

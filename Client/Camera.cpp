@@ -27,6 +27,8 @@ glm::mat4 Camera::getMatrix()
 
 void Camera::move(GLFWwindow* window)
 {
+	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
+		return;
 	
 	//move
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
@@ -55,8 +57,6 @@ void Camera::move(GLFWwindow* window)
 	}
 
 	//rotate
-	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
-		return;
 	glm::vec2 mousePos = getMouse(window);
 
 	//rotate up-down around local axis

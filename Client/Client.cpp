@@ -33,7 +33,7 @@ World world;
 
 //functions
 void gameTick(float time);
-void frameTick(float time);
+void frameTick(float time, RigidBody& emp);
 void draw(Shader& shaderProgram);
 
 int main()
@@ -86,31 +86,33 @@ int main()
 	Hitbox floorHB2(glm::vec3(4.87,0.000,0), 2.5, 0.2, 1.5, "Textures/wood.png");
 	Hitbox floorHB3(glm::vec3(8.45,1.175,0), 1.5, 0.2, 1.5, "Textures/wood.png");
 	
-	hitbox.rotation = Quaternion(glm::vec3(0,0,1), -0.5f);
+	//hitbox.rotation = Quaternion(glm::vec3(0,0,1), -0.5f);
 	//floorHB.rotation = Quaternion(glm::vec3(1,0,0), -0.5f);
-	floorHB2.rotation = Quaternion(glm::vec3(0,0,1), 0.5f);
+	//floorHB2.rotation = Quaternion(glm::vec3(0,0,1), 0.5f);
+	RigidBody emp(0, &floorHB);
 
 	Tank player(hitbox, Model(), 1);
+	
+	Model model("Models/test.obj", "Models/transform.json", "Textures/blank.png");
 	
 	
 	//world
 	//collision map
-	world.hitboxMap.push_back(floorHB);
-	world.hitboxMap.push_back(floorHB2);
-	world.hitboxMap.push_back(floorHB3);
+	world.collisionMap = Model::loadModels("Models/roadBlock.obj", "Models/transformR.json", "Models/roadBlock.mtl");
+	 
 
 	//map
-	//world.map = Model::loadModels("Models/test.obj", "Textures/blank.png");
+	world.map = world.collisionMap;
+	
 
 	//grid
-	world.chunks.insert(world.hitboxMap);
+	world.chunks.insert(world.collisionMap);
 
 	//player
 	world.player = &player;
 
 
 
-	Model model("Models/Untitled.obj", "Textures/blank.png");
 
 	//game loop
 	double currentTime = 0, prevFrame = 0, prevTick = 0, lastSec = 0;
@@ -141,7 +143,7 @@ int main()
 		{
 			prevFrame = currentTime;
 			fpsCounter++;
-			frameTick(1.0 / FPS);
+			frameTick(1.0 / FPS, emp);
 			draw(render3d);
 		}
 
@@ -161,7 +163,7 @@ void gameTick(float time)
 {
 }
 bool f = true;
-void frameTick(float time)
+void frameTick(float time, RigidBody& emp)
 {
 	Tank& player = *world.player;
 	
@@ -169,6 +171,7 @@ void frameTick(float time)
 
 	//gravity
 	player.physics.addForce(glm::vec3(0,-1,0) * 10.0f / player.physics.inverseMass );
+	
 
 	
 	player.physics.integrate(time);
@@ -177,8 +180,9 @@ void frameTick(float time)
 	std::vector<int> chunkList = world.chunks.getData(player.hitbox);
 	for (int& i : chunkList)
 	{
-		Collision::inside(player.physics, world.hitboxMap[i]);
+		Collision::inside(player.physics, world.collisionMap[i]);
 	}
+
 	
 	//collision resolution
 	Collision::applyCollision();
@@ -191,11 +195,7 @@ void draw(Shader& shaderProgram)
 	// Clean the back buffer and assign the new color to it
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
-	//draw hitboxMap
-	for (Hitbox& hitbox : world.hitboxMap)
-	{
-		hitbox.draw(shaderProgram, camera);
-	}
+	
 
 	//draw map
 	for (Model& model : world.map)

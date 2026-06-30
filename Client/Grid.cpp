@@ -1,10 +1,16 @@
 #include"Grid.h"
 #include"Math.h"
+#include"Mesh.h"
+#include"Model.h"
+#include"Hitbox.h"
 
-sphere::sphere(Hitbox& hitbox)
+sphere::sphere(Mesh& mesh)
 {
-	center = hitbox.center;
-	radious = std::sqrt(hitbox.width * hitbox.width + hitbox.height * hitbox.height + hitbox.depth * hitbox.depth);
+	center = mesh.center;
+	for (glm::vec3& point : mesh.points)
+	{
+		radious = std::max(radious, glm::length(point));
+	}
 }
 
 bool sphere::touch(sphere& other)
@@ -30,14 +36,14 @@ Grid::Grid(float chunkSize)
 {
 	this->chunkSize = chunkSize;
 }
-void Grid::insert(std::vector<Hitbox>& list)
+void Grid::insert(std::vector<Model>& list)
 {
 	for (int i = 0; i < list.size(); i++)
 	{
 		insert(list[i], i);
 	}
 }
-void Grid::insert(Hitbox& hitbox, int listIndex)
+void Grid::insert(Mesh& hitbox, int listIndex)
 {
 	sphere boundingBox(hitbox);
 	int minX, maxX, minY, maxY, minZ, maxZ;
@@ -61,7 +67,7 @@ void Grid::insert(Hitbox& hitbox, int listIndex)
 	}
 }
 
-std::vector<int> Grid::getData(Hitbox& hitbox)
+std::vector<int> Grid::getData(Mesh& hitbox)
 {
 	std::vector<int> result;
 	std::vector<bool> indication;

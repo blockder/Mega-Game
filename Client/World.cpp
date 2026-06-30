@@ -7,6 +7,6 @@
 
 World::World(float chunkSize)
 {
-	hitboxMap.reserve(100);
+	collisionMap.reserve(100);
 	chunks = Grid(chunkSize);
 }

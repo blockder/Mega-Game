@@ -55,43 +55,59 @@ void RigidBody::addForce(glm::vec3 force, glm::vec3 point)
 	netForce += force;
 	netTorque += glm::cross(force, geometry->center - point);
 }
-void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 point)
+void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 pRel)
 {
 	this->velocity += inverseMass * impulse;
-	this->angularVelocity += worldInverseInersia * glm::cross(impulse, geometry->center - point);
+	this->angularVelocity += worldInverseInersia * glm::cross(impulse, -pRel);
 }
 
-glm::vec3 RigidBody::getVelocity(glm::vec3 point)
+glm::vec3 RigidBody::getVelocity(glm::vec3 pRel)
 {
 	//to get velocity you need -pRel
-	return glm::cross(angularVelocity, point - geometry->center) + velocity;
+	return glm::cross(angularVelocity, pRel) + velocity;
 }
 
-glm::vec3 RigidBody::impulseImpact(glm::vec3 impulse, glm::vec3 point)
+glm::vec3 RigidBody::impulseImpact(glm::vec3 impulse, glm::vec3 pRel)
 {
-	glm::vec3 pRel = geometry->center - point;
 	glm::vec3 linearVelocityChange = impulse * inverseMass;
-	glm::vec3 angularVelocityChange = glm::cross(worldInverseInersia * glm::cross(impulse, pRel), -pRel);
+	glm::vec3 angularVelocityChange = glm::cross(worldInverseInersia * glm::cross(impulse, -pRel), pRel);
 	return linearVelocityChange + angularVelocityChange;
 }
 
-glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pointOfPush, glm::vec3 point)
+glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 pRel)
 {
-	glm::vec3 linear = push * inverseMass;
-	glm::vec3 angular = worldInverseInersia * glm::cross(push, geometry->center - pointOfPush);
-	float angle = std::min(1.0f, glm::length(angular)* pushRotationResistace);
-	Quaternion dr(angular, angle);
-	glm::vec3 newPoint = dr.rotate(point - geometry->center) + geometry->center + linear;
-	return newPoint - point;
+	glm::vec3 linearChange = push * inverseMass;
+	glm::vec3 angularChange = worldInverseInersia * glm::cross(push, -pRelOfPush);
+	float angle = glm::length(angularChange);
+	if (angle > maxPushAngle)
+	{
+		glm::vec3 rotDirection = glm::normalize(angularChange);
+		angularChange = rotDirection * maxPushAngle;
+
+		//transfter to linear what got removed
+		glm::vec3 unitPush = glm::normalize(push);
+		linearChange += (angle - maxPushAngle) * glm::dot(glm::cross(rotDirection, pRelOfPush), unitPush) * unitPush;
+	}
+	
+	return glm::cross(angularChange, pRel) + linearChange;
 }
 
-void RigidBody::applyPush(glm::vec3 push, glm::vec3 point)
+void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
 {
-	glm::vec3 rot = worldInverseInersia * glm::cross(push, geometry->center - point);
-	float angle = std::min(1.0f, glm::length(rot) * pushRotationResistace);
-	Quaternion dr(rot, angle);
-	geometry->center += push * inverseMass;
-	geometry->rotation = dr * geometry->rotation;
+	glm::vec3 linearChange = push * inverseMass;
+	glm::vec3 angularChange = worldInverseInersia * glm::cross(push, -pRel);
+	float angle = glm::length(angularChange);
+	if (angle > maxPushAngle)
+	{
+		glm::vec3 rotDirection = glm::normalize(angularChange);
+		angularChange = rotDirection * maxPushAngle;
+
+		//transfter to linear what got removed
+		glm::vec3 unitPush = glm::normalize(push);
+		linearChange += (angle - maxPushAngle) * glm::dot(glm::cross(rotDirection, pRel), unitPush) * unitPush;
+	}
+	geometry->center += linearChange;
+	geometry->rotation = Quaternion(angularChange, glm::length(angularChange)) * geometry->rotation;
 }
 
 void RigidBody::calculateInverseInersia()
