@@ -189,6 +189,7 @@ namespace Network
             //add title
             Message& message = output[i];
             message.addFront("event");
+
             send(message);
         }
     }
@@ -207,14 +208,16 @@ namespace Network
     std::vector<Message> Client::combine(std::vector<MessageTo>& messages)
     {
         std::vector<Message> output;
+        if (messages.empty())
+            return output;
         output.push_back(Message());
         int slot = 0;
         for (MessageTo& message : messages)
         {
             if (output[slot].length > maxMessageSize)
             {
+                output.push_back(Message());
                 slot++;
-                output[slot] = Message();
             }
             output[slot].addMessage(message.message);
         }

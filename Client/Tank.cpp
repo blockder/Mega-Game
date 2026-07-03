@@ -19,11 +19,16 @@ void Tank::movement(GLFWwindow* window, float time)
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 	{
-		hitbox.center += front * speed * time;
+		if(glm::dot(physics.velocity, front) < speed)
+			physics.addForce(front * speed * 5.0f);
+		//hitbox.center += front * time * speed;
+		
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
 	{
-		hitbox.center += front * -speed * time;
+		if (-glm::dot(physics.velocity, front) < speed)
+			physics.addForce(front * -speed * 5.0f);
+		//hitbox.center += front * time * -speed;
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
 	{

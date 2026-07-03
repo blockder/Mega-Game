@@ -13,7 +13,6 @@ void Collision::applyCollision()
 	std::vector<ContactGroup> groups;
 	sort(groups);
 
-
 	//solve velocities
 	for (ContactGroup& cg : groups)
 	{
@@ -380,11 +379,12 @@ void ContactGroup::resolveVelocity()
 
 void ContactGroup::resolvePenetration()
 {
+	
 	int iteration = 0;
 	while (iteration < 10 )
 	{
 
-		float maxPenetration = 0.001f;
+		float maxPenetration = 0.00;
 		int contactI = -1;
 
 		//find max penetration
@@ -410,6 +410,7 @@ void ContactGroup::resolvePenetration()
 		
 		iteration++;	
 	}
+	
 	
 }
 

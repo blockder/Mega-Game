@@ -94,6 +94,8 @@ glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 
 
 void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
 {
+	if (glm::length(push) == 0)
+		return;
 	glm::vec3 linearChange = push * inverseMass;
 	glm::vec3 angularChange = worldInverseInersia * glm::cross(push, -pRel);
 	float angle = glm::length(angularChange);
@@ -106,6 +108,7 @@ void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
 		glm::vec3 unitPush = glm::normalize(push);
 		linearChange += (angle - maxPushAngle) * glm::dot(glm::cross(rotDirection, pRel), unitPush) * unitPush;
 	}
+	
 	geometry->center += linearChange;
 	geometry->rotation = Quaternion(angularChange, glm::length(angularChange)) * geometry->rotation;
 }

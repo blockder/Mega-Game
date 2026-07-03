@@ -14,6 +14,7 @@
 #include"Model.h"
 #include"Grid.h"
 
+
 //window settings
 GLFWwindow* window;
 int screenWidth = 800;
@@ -35,6 +36,9 @@ World world;
 void gameTick(float time);
 void frameTick(float time, RigidBody& emp);
 void draw(Shader& shaderProgram);
+void listen();
+void handleEvents(Message& events);
+void handleUpdates(Message& updates);
 
 int main()
 {
@@ -81,7 +85,7 @@ int main()
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	camera.location.z = 2.0f;
 
-	Hitbox hitbox(glm::vec3(0, 3 ,0 ), 0.5, 0.2, 0.5, "Textures/wood.png");
+	Hitbox hitbox(glm::vec3(0, 3 ,0 ), 0.5, 0.25, 1.0, "Textures/wood.png");
 	Hitbox floorHB(glm::vec3(0,-1,0), 3.0, 0.2, 6.0, "Textures/wood.png");
 	Hitbox floorHB2(glm::vec3(4.87,0.000,0), 2.5, 0.2, 1.5, "Textures/wood.png");
 	Hitbox floorHB3(glm::vec3(8.45,1.175,0), 1.5, 0.2, 1.5, "Textures/wood.png");
@@ -93,13 +97,13 @@ int main()
 
 	Tank player(hitbox, Model(), 1);
 	
-	Model model("Models/test.obj", "Models/transform.json", "Textures/blank.png");
+	
 	
 	
 	//world
 	//collision map
-	world.collisionMap = Model::loadModels("Models/roadBlock.obj", "Models/transformR.json", "Models/roadBlock.mtl");
-	 
+	world.collisionMap = Model::loadModels("Models/testerMap.obj", "Models/transform.json", "Models/testerMap.mtl");
+
 
 	//map
 	world.map = world.collisionMap;
@@ -111,7 +115,8 @@ int main()
 	//player
 	world.player = &player;
 
-
+	Message g("good");
+	client.addEvent(g, false);
 
 
 	//game loop
@@ -161,6 +166,8 @@ int main()
 
 void gameTick(float time)
 {
+	listen();
+	client.sendEvents();
 }
 bool f = true;
 void frameTick(float time, RigidBody& emp)
@@ -188,6 +195,7 @@ void frameTick(float time, RigidBody& emp)
 	Collision::applyCollision();
 	
 	camera.move(player);
+
 }
 
 void draw(Shader& shaderProgram)
@@ -209,5 +217,45 @@ void draw(Shader& shaderProgram)
 
 	// display what was drawn
 	glfwSwapBuffers(window);
+}
+
+void listen()
+{
+	std::vector<Message> megaMessages = client.getRequests();
+	for(Message& megaMessage : megaMessages)
+	{
+		std::string type = megaMessage.read();
+		if (type == "event")
+		{
+			handleEvents(megaMessage);
+			continue;
+		}
+		if (type == "update")
+		{
+			handleUpdates(megaMessage);
+			continue;
+		}
+		std::cout << "undefined message type :" << type << std::endl;
+	}
+}
+
+void handleEvents(Message& events)
+{
+	while (events.length > 0)
+	{
+		Message event = events.readMessage();
+		int messageId = event.readSimple<int>();
+
+		std::string header = event.read();
+		std::cout << header << std::endl;
+	}
+}
+void handleUpdates(Message& updates)
+{
+	while (updates.length > 0)
+	{
+		Message update = updates.readMessage();
+		std::string header = update.read();
+	}
 }
 
