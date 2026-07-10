@@ -153,14 +153,13 @@
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="Grid.cpp" />
     <ClCompile Include="Hitbox.cpp" />
-    <ClCompile Include="Math.cpp" />
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="MyCompiler.cpp" />
-    <ClCompile Include="Quaternion.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="Tank.cpp" />
+    <ClCompile Include="TargetState.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -174,14 +173,13 @@
     <ClInclude Include="DoubleArray.h" />
     <ClInclude Include="Grid.h" />
     <ClInclude Include="Hitbox.h" />
-    <ClInclude Include="Math.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="Model.h" />
     <ClInclude Include="MyCompiler.h" />
-    <ClInclude Include="Quaternion.h" />
     <ClInclude Include="RigidBody.h" />
     <ClInclude Include="Shader.h" />
     <ClInclude Include="Tank.h" />
+    <ClInclude Include="TargetState.h" />
     <ClInclude Include="TransformMesh.h" />
     <ClInclude Include="Vertex.h" />
     <ClInclude Include="World.h" />

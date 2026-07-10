@@ -4,6 +4,7 @@
 #include<iostream>
 #include<glm/glm.hpp>
 
+
 using std::vector;
 using std::string;
 
@@ -24,6 +25,7 @@ public:
 	void add(std::vector<T>& vector);
 	void add(string string);
 	void addMessage(Message& other);
+	void silentAdd(Message& other);
 
 	//add front
 	template<typename T>

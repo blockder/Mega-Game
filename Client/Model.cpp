@@ -6,9 +6,10 @@
 #include"Math.h"
 
 
-Model::Model(const char* file, const char* transformFile, const char* texture) : Mesh(texture)
+Model::Model(const char* name, const char* file, const char* texture) : Mesh(texture)
 {
-	loadModel(file, transformFile);
+	this->name = name;
+	loadModel(file);
 
 	loadVBO();
 }
@@ -84,12 +85,12 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 			currentModel.loadVBO();
 			models.push_back(currentModel);
 			currentModel = Model("Textures/blank.png");
-			std::string currentName = splitLine[1];
+			currentModel.name = splitLine[1];
 
 			//set transform
 			for (TransformMesh& t : transforms)
 			{
-				if (t.name == currentName)
+				if (t.name == currentModel.name)
 				{
 					currentModel.center = t.position;
 					currentModel.rotation = Quaternion(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
@@ -131,12 +132,8 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 	return models;
 }
 
-void Model::loadModel(const char* sourceFile, const char* transformFile)
+void Model::loadModel(const char* sourceFile)
 {
-	//get transform
-	TransformMesh t = getTransforms(transformFile)[0];
-	this->center = t.position;
-	this->rotation = Quaternion(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
 
 	//check if file is valid
 	std::ifstream file(sourceFile);
@@ -159,7 +156,6 @@ void Model::loadModel(const char* sourceFile, const char* transformFile)
 		if (firstWord == "v")
 		{
 			points.push_back(glm::vec3(std::stof(splitLine[1]), std::stof(splitLine[2]), std::stof(splitLine[3])));
-			points.back() *= t.scale;
 		}
 		if (firstWord == "vt")
 			texCoord.push_back(glm::vec2(std::stof(splitLine[1]), std::stof(splitLine[2])));
@@ -305,4 +301,13 @@ void Model::draw(Shader& shaderProgram, Camera& camera)
 	glUniform3fv(glGetUniformLocation(shaderProgram.id, "cameraLoc"), 1, glm::value_ptr(camera.location));
 
 	Mesh::draw(shaderProgram);
+}
+
+void Model::setColor(glm::vec3 color)
+{
+	for (Vertex& vertex : vertices)
+	{
+		vertex.color = color;
+	}
+	loadVBO();
 }

@@ -4,7 +4,7 @@
 #include<glm/glm.hpp>
 #include"Client.h"
 #include"Mesh.h"
-#include"Hitbox.h"
+#include"Mesh.h"
 #include"Camera.h"
 #include"RigidBody.h"
 #include"Math.h"
@@ -13,6 +13,7 @@
 #include"Tank.h"
 #include"Model.h"
 #include"Grid.h"
+#include"TargetState.h"
 
 
 //window settings
@@ -34,7 +35,7 @@ World world;
 
 //functions
 void gameTick(float time);
-void frameTick(float time, RigidBody& emp);
+void frameTick(float time);
 void draw(Shader& shaderProgram);
 void listen();
 void handleEvents(Message& events);
@@ -84,18 +85,14 @@ int main()
 	Shader renderDefault("Shaders/default.vert", "Shaders/default.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	camera.location.z = 2.0f;
-
-	Hitbox hitbox(glm::vec3(0, 3 ,0 ), 0.5, 0.25, 1.0, "Textures/wood.png");
-	Hitbox floorHB(glm::vec3(0,-1,0), 3.0, 0.2, 6.0, "Textures/wood.png");
-	Hitbox floorHB2(glm::vec3(4.87,0.000,0), 2.5, 0.2, 1.5, "Textures/wood.png");
-	Hitbox floorHB3(glm::vec3(8.45,1.175,0), 1.5, 0.2, 1.5, "Textures/wood.png");
 	
-	//hitbox.rotation = Quaternion(glm::vec3(0,0,1), -0.5f);
-	//floorHB.rotation = Quaternion(glm::vec3(1,0,0), -0.5f);
-	//floorHB2.rotation = Quaternion(glm::vec3(0,0,1), 0.5f);
-	RigidBody emp(0, &floorHB);
 
-	Tank player(hitbox, Model(), 1);
+	Hitbox playerHitbox(glm::vec3(0,3,0), 0.895, 0.895, 1.92, "Textures/blank.png");
+	Tank player(playerHitbox, world.getModel("tank"), 10.0, 0, true);
+	
+	
+	//send player to server
+	player.sendTank(client);
 	
 	
 	
@@ -115,8 +112,7 @@ int main()
 	//player
 	world.player = &player;
 
-	Message g("good");
-	client.addEvent(g, false);
+
 
 
 	//game loop
@@ -148,7 +144,7 @@ int main()
 		{
 			prevFrame = currentTime;
 			fpsCounter++;
-			frameTick(1.0 / FPS, emp);
+			frameTick(1.0 / FPS);
 			draw(render3d);
 		}
 
@@ -167,10 +163,18 @@ int main()
 void gameTick(float time)
 {
 	listen();
+
+	//send player movement
+	world.player->sendMovement(client);
+
+
+
+	//send messages to server
 	client.sendEvents();
+	client.sendUpdates();
 }
-bool f = true;
-void frameTick(float time, RigidBody& emp)
+
+void frameTick(float time)
 {
 	Tank& player = *world.player;
 	
@@ -180,8 +184,15 @@ void frameTick(float time, RigidBody& emp)
 	player.physics.addForce(glm::vec3(0,-1,0) * 10.0f / player.physics.inverseMass );
 	
 
-	
+	//integrate players
 	player.physics.integrate(time);
+	
+
+	//interpolate
+	for (Tank& player : world.players)
+	{
+		player.interpolate((float)TPS / FPS);
+	}
 
 	//collision detection
 	std::vector<int> chunkList = world.chunks.getData(player.hitbox);
@@ -189,10 +200,16 @@ void frameTick(float time, RigidBody& emp)
 	{
 		Collision::inside(player.physics, world.collisionMap[i]);
 	}
+	//collision between players
+	for (Tank& otherPlayer : world.players)
+	{
+		Collision::inside(player.physics, otherPlayer.physics);
+	}
 
 	
 	//collision resolution
 	Collision::applyCollision();
+
 	
 	camera.move(player);
 
@@ -204,7 +221,6 @@ void draw(Shader& shaderProgram)
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 	
 	
-
 	//draw map
 	for (Model& model : world.map)
 	{
@@ -212,8 +228,13 @@ void draw(Shader& shaderProgram)
 	}
 
 	//draw player
-	world.player->hitbox.draw(shaderProgram, camera);
-	
+	world.player->model.draw(shaderProgram, camera);
+
+	//draw all players
+	for (Tank& player : world.players)
+	{
+		player.model.draw(shaderProgram, camera);
+	}
 
 	// display what was drawn
 	glfwSwapBuffers(window);
@@ -247,7 +268,35 @@ void handleEvents(Message& events)
 		int messageId = event.readSimple<int>();
 
 		std::string header = event.read();
-		std::cout << header << std::endl;
+		if (header == "player")
+		{
+			int playerId = event.readSimple<int>();
+			header = event.read();
+			if (header == "new player")
+			{
+				Packet::Hitbox hb = event.readSimple<Packet::Hitbox>();
+				std::string modelName = event.read();
+				float mass = event.readSimple<float>();
+
+				//create player
+				world.players.emplace_back(Hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png"), world.getModel(modelName), mass, playerId, false);
+			}
+			if (header == "setId")
+			{
+				world.player->id = playerId;
+			}
+			if (header == "disconnect")
+			{
+				for (int i = 0; i < world.players.size(); i++)
+				{
+					if (world.players[i].id == playerId)
+					{
+						world.players.erase(world.players.begin() + i);
+						break;
+					}
+				}
+			}
+		}
 	}
 }
 void handleUpdates(Message& updates)
@@ -256,6 +305,25 @@ void handleUpdates(Message& updates)
 	{
 		Message update = updates.readMessage();
 		std::string header = update.read();
+
+		if (header == "player")
+		{
+			int id = update.readSimple<int>();
+
+			header = update.read();
+			if (header == "movement")
+			{
+				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
+				Tank& player = world.getPlayer(id);
+				//check if it's main player
+				if (player.id == 0)
+					continue;
+				player.ts = TargetState(player.hitbox.center, bodyState.position, player.hitbox.rotation, bodyState.rotation);
+				player.physics.velocity = bodyState.velocity;
+				player.physics.angularVelocity = bodyState.angularVelocity;
+			}
+			continue;
+		}
 	}
 }
 

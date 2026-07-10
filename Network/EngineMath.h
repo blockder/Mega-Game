@@ -1,8 +1,8 @@
 #pragma once
-#include<glm/glm.hpp>
-#include<iostream>
+#include<cmath>
 #include"Quaternion.h"
-#include<vector>
+#include<glm/glm.hpp>
+
 
 class Math
 {

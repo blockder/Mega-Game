@@ -20,12 +20,17 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Client.h" />
+    <ClInclude Include="EngineMath.h" />
     <ClInclude Include="Message.h" />
+    <ClInclude Include="Packets.h" />
+    <ClInclude Include="Quaternion.h" />
     <ClInclude Include="Server.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp" />
+    <ClCompile Include="EngineMath.cpp" />
     <ClCompile Include="Message.cpp" />
+    <ClCompile Include="Quaternion.cpp" />
     <ClCompile Include="Server.cpp" />
   </ItemGroup>
   <PropertyGroup Label="Globals">

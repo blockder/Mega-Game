@@ -1,0 +1,32 @@
+#pragma once
+#include<cmath>
+#include"Quaternion.h"
+#include<glm/glm.hpp>
+
+
+namespace Packet
+{
+	struct BodyState
+	{
+		glm::vec3 position;
+		Quaternion rotation;
+		glm::vec3 velocity;
+		glm::vec3 angularVelocity;
+		BodyState() = default;
+		BodyState(glm::vec3 position, Quaternion rotation, glm::vec3 velocity, glm::vec3 angularVelocity)
+			: position(position), rotation(rotation), velocity(velocity), angularVelocity(angularVelocity) {}
+	};
+	struct Hitbox
+	{
+		glm::vec3 position;
+		Quaternion rotation;
+		float width;
+		float height;
+		float depth;
+		Hitbox() = default;
+		Hitbox(glm::vec3 position, Quaternion rotation, float width, float height, float depth)
+			: position(position), rotation(rotation), width(width), height(height), depth(depth) { }
+	};
+
+	
+}

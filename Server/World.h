@@ -9,4 +9,6 @@ class World
 public:
 	std::vector<Player> playerlist;
 
+	Player& getPlayer(int playerId);
+
 };

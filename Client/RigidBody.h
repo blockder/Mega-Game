@@ -24,12 +24,14 @@ public:
 	glm::vec3 netForce;
 	glm::vec3 netTorque;
 
+
 	RigidBody() = default;
-	RigidBody(float mass, Mesh* mesh);
+	RigidBody(float mass, Mesh* mesh, bool modifable);
 	
 
 	void integrate(float time);
 	void addForce(glm::vec3 force);
+	void addTorque(glm::vec3 torque);
 	void addForce(glm::vec3 force, glm::vec3 point);
 	glm::vec3 getVelocity(glm::vec3 pRel);
 	void applyImpulse(glm::vec3 impulse, glm::vec3 pRel);
@@ -37,6 +39,8 @@ public:
 	glm::vec3 pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 pRel);
 	void applyPush(glm::vec3 push, glm::vec3 pRel);
 private:
+	//extra
+	bool modifable = false;
 	void calculateInverseInersia();
 	glm::mat3 getInverseInersia();
 	float maxPushAngle = 0.0f;

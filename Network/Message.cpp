@@ -55,6 +55,15 @@ void Message::addMessage(Message& other)
 	length += other.length;
 }
 
+void Message::silentAdd(Message& other)
+{
+	//add buffer
+	buffer.insert(buffer.end(), other.buffer.begin(), other.buffer.end());
+
+	//add length
+	length += other.length;
+}
+
 
 
 

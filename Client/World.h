@@ -15,10 +15,13 @@ public:
 	Tank* player;
 	Grid chunks;
 
+
 	World() = default;
 	World(float chunkSize);
 
+	Model getModel(std::string name);
+	Tank& getPlayer(int playerId);
 
 private:
-
+	std::vector<Model> preloaded;
 };

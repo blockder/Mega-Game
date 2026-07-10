@@ -21,6 +21,7 @@ public:
 	Mesh() = default;
 	Mesh(const char* texture);
 	glm::vec3 worldSpace(glm::vec3 point);
+	
 
 protected:
 	void loadVBO();

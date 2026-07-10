@@ -1,8 +1,8 @@
 #include"Collision.h"
-#include"Math.h"
+#include "EngineMath.h"
 
 std::vector<Contact> Collision::globalContacts;
-RigidBody empty(0, new Mesh());
+RigidBody empty(0, new Mesh(), false);
 float maxRadious(Mesh& m);
 
 void Collision::applyCollision()

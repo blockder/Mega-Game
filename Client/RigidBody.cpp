@@ -1,9 +1,10 @@
 #include "RigidBody.h"
-#include"Math.h"
+#include "EngineMath.h"
 
 
-RigidBody::RigidBody(float mass, Mesh* geom)
+RigidBody::RigidBody(float mass, Mesh* geom, bool modifable)
 {
+	this->modifable = modifable;
 	this->geometry = geom;
 	velocity = glm::vec3(0);
 	angularVelocity = glm::vec3(0);
@@ -55,6 +56,10 @@ void RigidBody::addForce(glm::vec3 force, glm::vec3 point)
 	netForce += force;
 	netTorque += glm::cross(force, geometry->center - point);
 }
+void RigidBody::addTorque(glm::vec3 torque)
+{
+	netTorque += torque;
+}
 void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 pRel)
 {
 	this->velocity += inverseMass * impulse;
@@ -94,7 +99,7 @@ glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 
 
 void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
 {
-	if (glm::length(push) == 0)
+	if (glm::length(push) == 0 || !modifable)
 		return;
 	glm::vec3 linearChange = push * inverseMass;
 	glm::vec3 angularChange = worldInverseInersia * glm::cross(push, -pRel);

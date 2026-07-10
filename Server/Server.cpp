@@ -5,6 +5,7 @@
 #include<vector>
 #include"World.h"
 #include"Player.h"
+#include"Packets.h"
 
 
 //network settings
@@ -53,6 +54,7 @@ void gameTick()
 {
 	listen();
 	server.sendEvents(false);
+	server.sendUpdates();
 }
 
 void listen()
@@ -82,10 +84,78 @@ void handleEvents(Message& events, int client)
 	{
 		Message event = events.readMessage();
 		int messageId = event.readSimple<int>();
+
 		std::string header = event.read();
-		std::cout << header << std::endl;
-		Message n("hello");
-		server.addEvent(n, client, Network::Target::ONE, false);
+		if (header == "player")
+		{
+			header = event.read();
+			if (header == "new player")
+			{
+				//create new player
+				Packet::Hitbox hitboxP = event.readSimple<Packet::Hitbox>();
+				std::string modelName = event.read();
+				float mass = event.readSimple<float>();
+				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
+				world.playerlist.push_back(Player (client, playerHitbox, modelName, mass));
+				int newPlayerId = world.playerlist.back().id;
+
+				std::cout << modelName << " " << newPlayerId << " logged in" << std::endl;
+
+				//send new player to all clients
+				Message output("player");
+				output.addSimple(newPlayerId);
+				output.add("new player");
+				output.addSimple(hitboxP);
+				output.add(modelName);
+				output.addSimple(mass);
+				server.addEvent(output, client, Network::ALL, false);
+
+				//send new player all online players
+				for (int i = 0; i < world.playerlist.size() - 1; i++)
+				{
+					Player& player = world.playerlist[i];
+					Packet::Hitbox pHitbox(player.hitbox.center, player.hitbox.rotation, player.hitbox.scale.x, player.hitbox.scale.y, player.hitbox.scale.z);
+					Message output2("player");
+					output2.addSimple(player.id);
+					output2.add("new player");
+					output2.addSimple(pHitbox);
+					output2.add(player.modelName);
+					output2.addSimple(mass);
+					server.addEvent(output2, client, Network::ONE, false);
+				}
+
+				//send new player id
+				Message output3("player");
+				output3.addSimple(newPlayerId);
+				output3.add("setId");
+				server.addEvent(output3, client, Network::ONE, false);
+
+			}
+			if (header == "disconnect")
+			{
+				int id = 0;
+				//delete player
+				for (int i = 0; i < world.playerlist.size(); i++)
+				{
+					if (world.playerlist[i].client == client)
+					{
+						id = world.playerlist[i].id;
+						world.playerlist.erase(world.playerlist.begin() + i);
+						break;
+					}
+				}
+				server.DisconnectClient(client);
+
+				//send all players to delete player
+				Message output("player");
+				output.addSimple(id);
+				output.add("disconnect");
+				server.addEvent(output, client, Network::ALL, false);
+			}
+			continue;
+
+			
+		}
 	}
 }
 void handleUpdates(Message& updates, int client)
@@ -94,5 +164,33 @@ void handleUpdates(Message& updates, int client)
 	{
 		Message update = updates.readMessage();
 		std::string header = update.read();
+
+		if (header == "player")
+		{
+			//get player
+			int id = update.readSimple<int>();
+			
+
+			header = update.read();
+			if (header == "movement")
+			{
+				Player& player = world.getPlayer(id);
+				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
+
+				//update player
+				player.hitbox.center = bodyState.position;
+				player.hitbox.rotation = bodyState.rotation;
+				player.velocity = bodyState.velocity;
+				player.angularVelocity = bodyState.angularVelocity;
+
+				//send update to other players
+				Message output("player");
+				output.addSimple(id);
+				output.add("movement");
+				output.addSimple(bodyState);
+				server.addUpdate(output, client, Network::ALL);
+
+			}
+		}
 	}
 }
