@@ -9,6 +9,7 @@ Hitbox::Hitbox(glm::vec3 pos, float width, float height, float depth, const char
 	this->width = width;
 	this->height = height;
 	this->depth = depth;
+	scale = glm::vec3(width, height, depth);
 
 	
 
@@ -20,14 +21,14 @@ Hitbox::Hitbox(glm::vec3 pos, float width, float height, float depth, const char
 void Hitbox::createHitBox()
 {
 	//points
-	glm::vec3 lbd(-width, -height, -depth);
-	glm::vec3 ltd(-width, -height, depth);
-	glm::vec3 rtd(width, -height, depth);
-	glm::vec3 rbd(width, -height, -depth);
-	glm::vec3 lbu(-width, height, -depth);
-	glm::vec3 ltu(-width, height, depth);
-	glm::vec3 rtu(width, height, depth);
-	glm::vec3 rbu(width, height, -depth);
+	glm::vec3 lbd(-1, -1, -1);
+	glm::vec3 ltd(-1, -1, 1);
+	glm::vec3 rtd(1, -1, 1);
+	glm::vec3 rbd(1, -1, -1);
+	glm::vec3 lbu(-1, 1, -1);
+	glm::vec3 ltu(-1, 1, 1);
+	glm::vec3 rtu(1, 1, 1);
+	glm::vec3 rbu(1, 1, -1);
 	points.push_back(lbd);
 	points.push_back(ltd);
 	points.push_back(rtd);

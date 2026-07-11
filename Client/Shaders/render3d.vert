@@ -13,11 +13,12 @@ out vec2 texCoord;
 
 uniform mat4 rotation;
 uniform mat4 movement;
+uniform mat4 scale;
 uniform mat4 camera;
 
 void main()
 {
-	position = vec3(movement * rotation * vec4(aPos, 1.0f));
+	position = vec3(movement * rotation * scale * vec4(aPos, 1.0f));
 	normal = vec3(rotation * vec4(aNormal, 1.0f));
 	color = aColor;
 	texCoord = aTex;

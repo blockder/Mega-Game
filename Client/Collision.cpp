@@ -122,7 +122,7 @@ float maxRadious(Mesh& m)
 	float maxR = 0;
 	for (glm::vec3& point : m.points)
 	{
-		maxR = std::max(maxR, glm::length(point));
+		maxR = std::max(maxR, glm::length(point * m.scale));
 	}
 	return maxR;
 }

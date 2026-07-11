@@ -17,7 +17,7 @@ public:
 
 	void draw(Shader& shaderProgram, Camera& camera);
 
-	void setColor(glm::vec3 color);
+	
 private:
 	void loadModel(const char* file);
 	static std::vector<TransformMesh> getTransforms(const char* file);

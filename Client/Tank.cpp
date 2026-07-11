@@ -10,7 +10,10 @@ Tank::Tank(Hitbox hitbox, Model model, float mass, int id, bool modifable)
 	//visual
 	this->model = model;
 
+	//properties
 	this->id = id;
+	health = 10;
+
 }
 
 void Tank::movement(GLFWwindow* window, float time)

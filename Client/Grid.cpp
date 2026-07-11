@@ -9,7 +9,7 @@ sphere::sphere(Mesh& mesh)
 	center = mesh.center;
 	for (glm::vec3& point : mesh.points)
 	{
-		radious = std::max(radious, glm::length(point));
+		radious = std::max(radious, glm::length(point * mesh.scale));
 	}
 }
 

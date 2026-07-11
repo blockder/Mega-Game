@@ -1,0 +1,23 @@
+#pragma once
+#include"Square.h"
+
+class Bar
+{
+public:
+	glm::vec2 center;
+	float width;
+	float height;
+	Square square;
+	float speed;
+
+	Bar() = default;
+	Bar(glm::vec2 center, float width, float height, glm::vec3 color);
+	
+	void draw(Shader& shaderProgram);
+	void setProgress(float t);
+	float getProgress();
+	void progress();
+
+private:
+	float t;
+};

@@ -148,6 +148,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="..\..\minigame multiplayer\glad.c" />
+    <ClCompile Include="Bar.cpp" />
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="Collision.cpp" />
@@ -158,6 +159,7 @@
     <ClCompile Include="MyCompiler.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="Square.cpp" />
     <ClCompile Include="Tank.cpp" />
     <ClCompile Include="TargetState.cpp" />
     <ClCompile Include="World.cpp" />
@@ -168,6 +170,7 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Bar.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="DoubleArray.h" />
@@ -178,6 +181,7 @@
     <ClInclude Include="MyCompiler.h" />
     <ClInclude Include="RigidBody.h" />
     <ClInclude Include="Shader.h" />
+    <ClInclude Include="Square.h" />
     <ClInclude Include="Tank.h" />
     <ClInclude Include="TargetState.h" />
     <ClInclude Include="TransformMesh.h" />
@@ -187,8 +191,8 @@
   <ItemGroup>
     <None Include="Shaders\render3d.frag" />
     <None Include="Shaders\render3d.vert" />
-    <None Include="Shaders\default.frag" />
-    <None Include="Shaders\default.vert" />
+    <None Include="Shaders\render2d.frag" />
+    <None Include="Shaders\render2d.vert" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

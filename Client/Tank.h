@@ -4,6 +4,7 @@
 #include"Model.h"
 #include"Packets.h"
 #include"TargetState.h"
+#include"Bar.h"
 namespace Network { class Client; }
 
 
@@ -17,10 +18,13 @@ public:
 
 	//visual
 	Model model;
+	Bar hpBar;
+	Bar ammoBar;
 
 	//properties
 	int id;
 	TargetState ts;
+	int health;
 
 	Tank() = default;
 	Tank(Hitbox hitbox, Model model, float mass, int id, bool modifable);

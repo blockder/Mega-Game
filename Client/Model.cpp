@@ -42,7 +42,6 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 	std::vector<glm::vec3> normals;
 	std::vector<glm::vec3> points;
 	Model currentModel;
-	glm::vec3 currentScale = glm::vec3(1);
 	std::string line;
 	while (std::getline(file, line))
 	{
@@ -53,7 +52,6 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 		if (firstWord == "v")
 		{
 			glm::vec3 point(std::stof(splitLine[1]), std::stof(splitLine[2]), std::stof(splitLine[3]));
-			point = currentScale *  point;
 			points.push_back(point);
 			currentModel.points.push_back(point);
 		}
@@ -94,7 +92,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 				{
 					currentModel.center = t.position;
 					currentModel.rotation = Quaternion(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
-					currentScale = t.scale;
+					currentModel.scale = t.scale;
 					break;
 				}
 			}
@@ -303,11 +301,3 @@ void Model::draw(Shader& shaderProgram, Camera& camera)
 	Mesh::draw(shaderProgram);
 }
 
-void Model::setColor(glm::vec3 color)
-{
-	for (Vertex& vertex : vertices)
-	{
-		vertex.color = color;
-	}
-	loadVBO();
-}

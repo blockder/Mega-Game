@@ -7,6 +7,7 @@
 Mesh::Mesh(const char* texture) : Mesh()
 {
 	center = glm::vec3(0);
+	scale = glm::vec3(1);
 
 	//create VAO, and VBO
 	glCreateVertexArrays(1, &VAO);
@@ -56,6 +57,9 @@ void Mesh::draw(Shader& shaderProgram)
 
 	//send rotation to shader
 	glUniformMatrix4fv(glGetUniformLocation(shaderProgram.id, "rotation"), 1, GL_FALSE, glm::value_ptr(rotation.getMatrix()));
+
+	//send scale to shader
+	glUniformMatrix4fv(glGetUniformLocation(shaderProgram.id, "scale"), 1, GL_FALSE, glm::value_ptr(glm::scale(glm::mat4(1), scale)));
 
 	//draw call
 	glDrawArrays(GL_TRIANGLES, 0, vertices.size());
@@ -114,5 +118,13 @@ void Mesh::setTexture(const char* file)
 }
 glm::vec3 Mesh::worldSpace(glm::vec3 point)
 {
-	return rotation.rotate(point) + center;
+	return rotation.rotate(scale * point) + center;
+}
+void Mesh::setColor(glm::vec3 color)
+{
+	for (Vertex& vertex : vertices)
+	{
+		vertex.color = color;
+	}
+	loadVBO();
 }

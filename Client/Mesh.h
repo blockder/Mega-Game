@@ -13,6 +13,7 @@ public:
 	//state
 	glm::vec3 center;
 	Quaternion rotation;
+	glm::vec3 scale;
 	
 	//model
 	std::vector<Vertex> vertices;
@@ -21,7 +22,7 @@ public:
 	Mesh() = default;
 	Mesh(const char* texture);
 	glm::vec3 worldSpace(glm::vec3 point);
-	
+	void setColor(glm::vec3 color);
 
 protected:
 	void loadVBO();

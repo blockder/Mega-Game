@@ -14,6 +14,7 @@
 #include"Model.h"
 #include"Grid.h"
 #include"TargetState.h"
+#include"Square.h"
 
 
 //window settings
@@ -36,7 +37,7 @@ World world;
 //functions
 void gameTick(float time);
 void frameTick(float time);
-void draw(Shader& shaderProgram);
+void draw(Shader& render3d, Shader& render2d);
 void listen();
 void handleEvents(Message& events);
 void handleUpdates(Message& updates);
@@ -81,14 +82,17 @@ int main()
 
 	world = World(chunkSize);
 	
-
-	Shader renderDefault("Shaders/default.vert", "Shaders/default.frag");
+	//load shaders
+	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	camera.location.z = 2.0f;
 	
-
+	//create player
 	Hitbox playerHitbox(glm::vec3(0,3,0), 0.895, 0.895, 1.92, "Textures/blank.png");
 	Tank player(playerHitbox, world.getModel("tank"), 10.0, 0, true);
+	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1,0,0));
+	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0,1,0));
+	player.hpBar.speed = -0.001f;
 	
 	
 	//send player to server
@@ -112,6 +116,7 @@ int main()
 	//player
 	world.player = &player;
 
+	
 
 
 
@@ -145,7 +150,7 @@ int main()
 			prevFrame = currentTime;
 			fpsCounter++;
 			frameTick(1.0 / FPS);
-			draw(render3d);
+			draw(render3d, render2d);
 		}
 
 		glfwPollEvents();
@@ -215,7 +220,7 @@ void frameTick(float time)
 
 }
 
-void draw(Shader& shaderProgram)
+void draw(Shader& render3d, Shader& render2d)
 {
 	// Clean the back buffer and assign the new color to it
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -224,17 +229,22 @@ void draw(Shader& shaderProgram)
 	//draw map
 	for (Model& model : world.map)
 	{
-		model.draw(shaderProgram, camera);
+		model.draw(render3d, camera);
 	}
 
 	//draw player
-	world.player->model.draw(shaderProgram, camera);
+	world.player->model.draw(render3d, camera);
+	world.player->hpBar.progress();
+	world.player->hpBar.draw(render2d);
+	world.player->ammoBar.draw(render2d);
 
 	//draw all players
 	for (Tank& player : world.players)
 	{
-		player.model.draw(shaderProgram, camera);
+		player.model.draw(render3d, camera);
 	}
+
+	
 
 	// display what was drawn
 	glfwSwapBuffers(window);
