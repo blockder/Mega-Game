@@ -11,7 +11,9 @@ public:
 	int id;
 	int client;
 	Mesh hitbox;
-	std::string modelName;
+	std::string baseName;
+	std::string topName;
+
 
 	
 	//properties
@@ -22,5 +24,5 @@ public:
 	glm::vec3 angularVelocity;
 
 
-	Player(int client, Mesh hitbox, std::string modelName, float mass);
+	Player(int client, Mesh hitbox, std::string baseName, std::string topName, float mass);
 };

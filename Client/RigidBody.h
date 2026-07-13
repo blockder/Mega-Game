@@ -43,5 +43,9 @@ private:
 	bool modifable = false;
 	void calculateInverseInersia();
 	glm::mat3 getInverseInersia();
+
+	//properties
 	float maxPushAngle = 0.0f;
+	float linearDamping = 0.9f;
+	float angularDamping = 0.9f;
 };

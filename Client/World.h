@@ -1,10 +1,14 @@
 #pragma once
 #include<vector>
 #include"Grid.h"
+#include <memory>
+
 class Hitbox;
 class Model;
 class RigidBody;
 class Tank;
+class TankBase;
+class Gun;
 
 class World
 {
@@ -21,7 +25,11 @@ public:
 
 	Model getModel(std::string name);
 	Tank& getPlayer(int playerId);
+	TankBase getBase(std::string baseName);
+	std::unique_ptr<Gun> getGun(std::string topname);
 
 private:
 	std::vector<Model> preloaded;
+	std::vector<TankBase> bases;
+	std::vector<std::unique_ptr<Gun>> guns;
 };

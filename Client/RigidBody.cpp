@@ -34,7 +34,9 @@ void RigidBody::integrate(float time)
 
 	//velocity
 	velocity += acceleration * time;
+	velocity *= glm::pow(linearDamping, time);
 	angularVelocity += angularAcceleration * time;
+	angularVelocity *= glm::pow(angularDamping, time);
 
 	//position
 	geometry->center += velocity * time;
@@ -126,15 +128,16 @@ void RigidBody::calculateInverseInersia()
 	//calculate inersia in all 3 axis
 	float Ix = 0, Iy = 0, Iz = 0, Ixy = 0, Ixz = 0, Iyz = 0;
 	float m = 1 / inverseMass / points.size();
-	for (int i = 0; i < points.size(); i++)
+	for (glm::vec3 point : points)
 	{
-		Ix += m * (points[i].y * points[i].y + points[i].z * points[i].z);
-		Iy += m * (points[i].x * points[i].x + points[i].z * points[i].z);
-		Iz += m * (points[i].y * points[i].y + points[i].x * points[i].x);
+		point = point * geometry->scale;
+		Ix += m * (point.y * point.y + point.z * point.z);
+		Iy += m * (point.x * point.x + point.z * point.z);
+		Iz += m * (point.y * point.y + point.x * point.x);
 
-		Ixy += m * (points[i].x * points[i].y);
-		Ixz += m * (points[i].x * points[i].z);
-		Iyz += m * (points[i].y * points[i].z);
+		Ixy += m * (point.x * point.y);
+		Ixz += m * (point.x * point.z);
+		Iyz += m * (point.y * point.z);
 	}
 	inInersia[0] = glm::vec3(Ix, -Ixy, -Ixz);
 	inInersia[1] = glm::vec3(-Ixy, Iy, -Iyz);

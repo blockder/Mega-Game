@@ -153,14 +153,17 @@
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="Grid.cpp" />
+    <ClCompile Include="Gun.cpp" />
     <ClCompile Include="Hitbox.cpp" />
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="MyCompiler.cpp" />
+    <ClCompile Include="Pistol.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="Square.cpp" />
     <ClCompile Include="Tank.cpp" />
+    <ClCompile Include="TankBase.cpp" />
     <ClCompile Include="TargetState.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
@@ -171,6 +174,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bar.h" />
+    <ClInclude Include="Pistol.h" />
+    <ClInclude Include="TankBase.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
     <ClInclude Include="DoubleArray.h" />
@@ -183,6 +188,7 @@
     <ClInclude Include="Shader.h" />
     <ClInclude Include="Square.h" />
     <ClInclude Include="Tank.h" />
+    <ClInclude Include="Gun.h" />
     <ClInclude Include="TargetState.h" />
     <ClInclude Include="TransformMesh.h" />
     <ClInclude Include="Vertex.h" />

@@ -2,13 +2,14 @@
 
 static int playerId = 1;
 
-Player::Player(int client, Mesh hitbox, std::string modelName, float mass)
+Player::Player(int client, Mesh hitbox, std::string baseName, std::string topName, float mass)
 {
 	id = playerId;
 	playerId++;
 	this->client = client;
 	this->hitbox = hitbox;
-	this->modelName = modelName;
+	this->baseName = baseName;
+	this->topName = topName;
 	this->mass = mass;
 	velocity = glm::vec3(0);
 	angularVelocity = glm::vec3(0);

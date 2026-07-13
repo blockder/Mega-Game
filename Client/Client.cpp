@@ -89,10 +89,10 @@ int main()
 	
 	//create player
 	Hitbox playerHitbox(glm::vec3(0,3,0), 0.895, 0.895, 1.92, "Textures/blank.png");
-	Tank player(playerHitbox, world.getModel("tank"), 10.0, 0, true);
+	Tank player(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 10.0, 0, true);
 	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1,0,0));
 	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0,1,0));
-	player.hpBar.speed = -0.001f;
+	
 	
 	
 	//send player to server
@@ -233,15 +233,16 @@ void draw(Shader& render3d, Shader& render2d)
 	}
 
 	//draw player
-	world.player->model.draw(render3d, camera);
-	world.player->hpBar.progress();
+	world.player->base.model.draw(render3d, camera);
+	world.player->gun->model.draw(render3d, camera);
 	world.player->hpBar.draw(render2d);
 	world.player->ammoBar.draw(render2d);
 
 	//draw all players
 	for (Tank& player : world.players)
 	{
-		player.model.draw(render3d, camera);
+		player.base.model.draw(render3d, camera);
+		player.gun->model.draw(render3d, camera);
 	}
 
 	
@@ -285,11 +286,13 @@ void handleEvents(Message& events)
 			if (header == "new player")
 			{
 				Packet::Hitbox hb = event.readSimple<Packet::Hitbox>();
-				std::string modelName = event.read();
+				std::string baseName = event.read();
+				std::string topName = event.read();
 				float mass = event.readSimple<float>();
 
 				//create player
-				world.players.emplace_back(Hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png"), world.getModel(modelName), mass, playerId, false);
+				Hitbox hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png");
+				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), mass, playerId, false);
 			}
 			if (header == "setId")
 			{
@@ -324,11 +327,14 @@ void handleUpdates(Message& updates)
 			if (header == "movement")
 			{
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
+				Quaternion topRotation = update.readSimple<Quaternion>();
+
 				Tank& player = world.getPlayer(id);
 				//check if it's main player
 				if (player.id == 0)
 					continue;
 				player.ts = TargetState(player.hitbox.center, bodyState.position, player.hitbox.rotation, bodyState.rotation);
+				player.tstop = TargetState(player.gun->model.center, bodyState.position, player.gun->model.rotation, topRotation);
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;
 			}

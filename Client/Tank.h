@@ -5,6 +5,10 @@
 #include"Packets.h"
 #include"TargetState.h"
 #include"Bar.h"
+#include"TankBase.h"
+#include"Gun.h"
+#include <memory>
+
 namespace Network { class Client; }
 
 
@@ -17,26 +21,26 @@ public:
 	RigidBody physics;
 
 	//visual
-	Model model;
+	TankBase base;
+	std::unique_ptr<Gun> gun;
 	Bar hpBar;
 	Bar ammoBar;
+	
 
 	//properties
 	int id;
 	TargetState ts;
+	TargetState tstop;
 	int health;
 
 	Tank() = default;
-	Tank(Hitbox hitbox, Model model, float mass, int id, bool modifable);
+	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable);
 
 	void movement(GLFWwindow* window, float time);
 	void interpolate(float jump);
 	void sendTank(Network::Client& client);
 	void sendMovement(Network::Client& client);
 private:
-	//movement
-	float speed = 250.0f;
-	float turnAngle = 2.0f;
-	void friction(GLFWwindow* window, float time);
+	
 
 };

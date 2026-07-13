@@ -27,6 +27,14 @@ namespace Packet
 		Hitbox(glm::vec3 position, Quaternion rotation, float width, float height, float depth)
 			: position(position), rotation(rotation), width(width), height(height), depth(depth) { }
 	};
+	struct Model
+	{
+		glm::vec3 center;
+		Quaternion rotation;
+		Model() = default;
+		Model(glm::vec3 center, Quaternion rotation)
+			: center(center), rotation(rotation) {}
+	};
 
 	
 }

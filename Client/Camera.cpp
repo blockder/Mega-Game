@@ -72,19 +72,19 @@ void Camera::move(GLFWwindow* window)
 void Camera::move(Tank& player)
 {
 	glm::vec3 up(0, 1, 0);
-	glm::vec3 localFront = player.hitbox.rotation.rotate(glm::vec3(0, 0, 1));
+	glm::vec3 localFront = player.gun->model.rotation.rotate(glm::vec3(0, 0, 1));
 	localFront -= up * glm::dot(localFront, up);
 	localFront = glm::normalize(localFront);
 	glm::vec3 right = glm::normalize(glm::cross(up, localFront));
 	
 
 	//update location
-	glm::vec3 offset = glm::vec3(0, 1, 0) * 2.0f + localFront * 2.0f;
+	glm::vec3 offset = glm::vec3(0, 1, 0) * 1.5f + localFront * 3.0f;
 	location = player.hitbox.center + offset;
 
 	//update direction
 	glm::mat3 globalRot = glm::mat3(right, up, localFront);
-	glm::mat3 localRot = glm::mat3(glm::rotate(glm::mat4(1), -1.0f, glm::vec3(1, 0, 0)));
+	glm::mat3 localRot = glm::mat3(glm::rotate(glm::mat4(1), -0.5f, glm::vec3(1, 0, 0)));
 	rotation = globalRot * localRot;
 
 

@@ -91,26 +91,30 @@ void handleEvents(Message& events, int client)
 			header = event.read();
 			if (header == "new player")
 			{
-				//create new player
+				//read message
 				Packet::Hitbox hitboxP = event.readSimple<Packet::Hitbox>();
-				std::string modelName = event.read();
+				std::string baseName = event.read();
+				std::string topName = event.read();
 				float mass = event.readSimple<float>();
+
+				//create new player
 				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
-				world.playerlist.push_back(Player (client, playerHitbox, modelName, mass));
+				world.playerlist.push_back(Player (client, playerHitbox, baseName, topName, mass));
 				int newPlayerId = world.playerlist.back().id;
 
-				std::cout << modelName << " " << newPlayerId << " logged in" << std::endl;
+				std::cout << topName << " " << newPlayerId << " logged in" << std::endl;
 
 				//send new player to all clients
 				Message output("player");
 				output.addSimple(newPlayerId);
 				output.add("new player");
 				output.addSimple(hitboxP);
-				output.add(modelName);
+				output.add(baseName);
+				output.add(topName);
 				output.addSimple(mass);
 				server.addEvent(output, client, Network::ALL, false);
 
-				//send new player all online players
+				//send all online players to new player
 				for (int i = 0; i < world.playerlist.size() - 1; i++)
 				{
 					Player& player = world.playerlist[i];
@@ -119,12 +123,13 @@ void handleEvents(Message& events, int client)
 					output2.addSimple(player.id);
 					output2.add("new player");
 					output2.addSimple(pHitbox);
-					output2.add(player.modelName);
+					output2.add(player.baseName);
+					output2.add(player.topName);
 					output2.addSimple(mass);
 					server.addEvent(output2, client, Network::ONE, false);
 				}
 
-				//send new player id
+				//send id to new player
 				Message output3("player");
 				output3.addSimple(newPlayerId);
 				output3.add("setId");
@@ -176,6 +181,7 @@ void handleUpdates(Message& updates, int client)
 			{
 				Player& player = world.getPlayer(id);
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
+				Quaternion topRotation = update.readSimple<Quaternion>();
 
 				//update player
 				player.hitbox.center = bodyState.position;
@@ -188,6 +194,7 @@ void handleUpdates(Message& updates, int client)
 				output.addSimple(id);
 				output.add("movement");
 				output.addSimple(bodyState);
+				output.addSimple(topRotation);
 				server.addUpdate(output, client, Network::ALL);
 
 			}
