@@ -20,17 +20,23 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Client.h" />
+    <ClInclude Include="DoubleArray.h" />
     <ClInclude Include="EngineMath.h" />
+    <ClInclude Include="Grid.h" />
     <ClInclude Include="Message.h" />
+    <ClInclude Include="MyCompiler.h" />
     <ClInclude Include="Packets.h" />
     <ClInclude Include="Quaternion.h" />
     <ClInclude Include="Server.h" />
     <ClInclude Include="Timer.h" />
+    <ClInclude Include="TransformMesh.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="EngineMath.cpp" />
+    <ClCompile Include="Grid.cpp" />
     <ClCompile Include="Message.cpp" />
+    <ClCompile Include="MyCompiler.cpp" />
     <ClCompile Include="Quaternion.cpp" />
     <ClCompile Include="Server.cpp" />
     <ClCompile Include="Timer.cpp" />

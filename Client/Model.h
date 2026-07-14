@@ -20,6 +20,7 @@ public:
 	
 private:
 	void loadModel(const char* file);
+	static Vertex readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoord, std::vector<glm::vec3>& points);
 	static std::vector<TransformMesh> getTransforms(const char* file);
 	static std::vector<Material> getMaterials(const char* file);
 	

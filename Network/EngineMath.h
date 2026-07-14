@@ -14,6 +14,7 @@ public:
 	static glm::vec3 planeIntersection(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 p, glm::vec3 direction);
 	static bool insideEdge(glm::vec3 l1, glm::vec3 l2, glm::vec3 p);
 	static bool insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 p);
+	static bool interTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 loc, glm::vec3 direction, glm::vec3& inter);
 	static bool insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 l1, glm::vec3 l2, glm::vec3& inter);
 	static float planeDistance(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 point);
 private:

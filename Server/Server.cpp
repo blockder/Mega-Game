@@ -35,7 +35,8 @@ int main()
 	server = Network::Server("127.0.0.1", 5555, 1);
 
 	//create world
-	world = World();
+	world = World(10);
+	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
 
 	//game loop
 	double currentTime = 0, prevTick = 0;
@@ -158,8 +159,29 @@ void handleEvents(Message& events, int client)
 				server.addEvent(output, client, Network::ALL, false);
 			}
 			continue;
-
+		}
+		if (header == "bullet")
+		{
+			Packet::Bullet bullet = event.readSimple<Packet::Bullet>();
 			
+			//check if hit player
+			int playerId;
+			float playerDis;
+			if (world.hitPlayer(bullet.playerId, bullet.loc, bullet.direction, playerId, playerDis))
+			{
+				//check if hit a block
+				float blockDis;
+				if (world.hitMap(bullet.loc, bullet.direction, blockDis) && blockDis < playerDis)
+					continue;
+				
+				//send hit message
+				Message output("player");
+				output.addSimple(playerId);
+				output.add("hit");
+				output.addSimple(bullet.damage);
+				server.addEvent(output, world.getPlayer(playerId).client, Network::ONE, false);
+			}
+			continue;
 		}
 	}
 }

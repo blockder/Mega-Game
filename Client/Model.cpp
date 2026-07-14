@@ -3,7 +3,7 @@
 #include"Model.h"
 #include"Camera.h"
 #include"MyCompiler.h"
-#include"Math.h"
+
 
 
 Model::Model(const char* name, const char* file, const char* texture) : Mesh(texture)
@@ -64,16 +64,16 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 		if (firstWord == "f")
 		{
 			//triangle 1
-			currentModel.vertices.push_back(MyCompiler::readFace(splitLine[1], normals, texCoord, points));
-			currentModel.vertices.push_back(MyCompiler::readFace(splitLine[2], normals, texCoord, points));
-			currentModel.vertices.push_back(MyCompiler::readFace(splitLine[3], normals, texCoord, points));
+			currentModel.vertices.push_back(readFace(splitLine[1], normals, texCoord, points));
+			currentModel.vertices.push_back(readFace(splitLine[2], normals, texCoord, points));
+			currentModel.vertices.push_back(readFace(splitLine[3], normals, texCoord, points));
 			if (splitLine.size() == 5)
 			{
 
 				//triangle 2
-				currentModel.vertices.push_back(MyCompiler::readFace(splitLine[1], normals, texCoord, points));
-				currentModel.vertices.push_back(MyCompiler::readFace(splitLine[3], normals, texCoord, points));
-				currentModel.vertices.push_back(MyCompiler::readFace(splitLine[4], normals, texCoord, points));
+				currentModel.vertices.push_back(readFace(splitLine[1], normals, texCoord, points));
+				currentModel.vertices.push_back(readFace(splitLine[3], normals, texCoord, points));
+				currentModel.vertices.push_back(readFace(splitLine[4], normals, texCoord, points));
 			}
 		}
 
@@ -164,16 +164,16 @@ void Model::loadModel(const char* sourceFile)
 		if (firstWord == "f")
 		{
 			//triangle 1
-			vertices.push_back(MyCompiler::readFace(splitLine[1], normals, texCoord, points));
-			vertices.push_back(MyCompiler::readFace(splitLine[2], normals, texCoord, points));
-			vertices.push_back(MyCompiler::readFace(splitLine[3], normals, texCoord, points));
+			vertices.push_back(readFace(splitLine[1], normals, texCoord, points));
+			vertices.push_back(readFace(splitLine[2], normals, texCoord, points));
+			vertices.push_back(readFace(splitLine[3], normals, texCoord, points));
 			if (splitLine.size() == 5)
 			{
 
 				//triangle 2
-				vertices.push_back(MyCompiler::readFace(splitLine[1], normals, texCoord, points));
-				vertices.push_back(MyCompiler::readFace(splitLine[3], normals, texCoord, points));
-				vertices.push_back(MyCompiler::readFace(splitLine[4], normals, texCoord, points));
+				vertices.push_back(readFace(splitLine[1], normals, texCoord, points));
+				vertices.push_back(readFace(splitLine[3], normals, texCoord, points));
+				vertices.push_back(readFace(splitLine[4], normals, texCoord, points));
 			}
 		}
 	}
@@ -284,6 +284,14 @@ std::vector<Material> Model::getMaterials(const char* sourceFile)
 }
 
 
+Vertex Model::readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoord, std::vector<glm::vec3>& points)
+{
+	std::vector<std::string> v_vt_vn = MyCompiler::splitLine(face, "/");
+	glm::vec3 v = points[std::stoi(v_vt_vn[0]) - 1];
+	glm::vec2 vt = texCoord[std::stoi(v_vt_vn[1]) - 1];
+	glm::vec3 vn = normals[std::stoi(v_vt_vn[2]) - 1];
+	return Vertex(v, vn, glm::vec3(1), vt);
+}
 
 
 

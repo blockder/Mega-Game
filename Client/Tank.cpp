@@ -14,6 +14,7 @@ Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, i
 	//properties
 	this->id = id;
 	health = base.maxHealth;
+	spacePress = false;
 
 }
 
@@ -74,4 +75,19 @@ void Tank::interpolate(float jump)
 	tstop.interpolate(jump, em, gun->model.rotation);
 	gun->model.center = hitbox.center;
 
+}
+
+void Tank::fire(Network::Client& client, GLFWwindow* window)
+{
+	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE)
+		spacePress = false;
+	if (!spacePress && glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+	{
+		spacePress = true;
+		Packet::Bullet bullet(id, hitbox.center, gun->model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
+		Message fire("bullet");
+		fire.addSimple(bullet);
+		client.addEvent(fire, false);
+
+	}
 }

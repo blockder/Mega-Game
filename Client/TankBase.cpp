@@ -11,6 +11,7 @@ TankBase::TankBase(Model baseModel, glm::vec3 size, float mass, float speed, flo
 	this->speed = speed;
 	this->turnAngle = turnAngle;
 	this->maxHealth = maxHealth;
+
 }
 
 void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics)

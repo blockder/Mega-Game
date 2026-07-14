@@ -128,3 +128,13 @@ void Mesh::setColor(glm::vec3 color)
 	}
 	loadVBO();
 }
+
+float Mesh::getRadious()
+{
+	float radious = 0;
+	for (glm::vec3& point : points)
+	{
+		radious = glm::max(radious, glm::length(point * scale));
+	}
+	return radious;
+}

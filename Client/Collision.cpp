@@ -3,7 +3,7 @@
 
 std::vector<Contact> Collision::globalContacts;
 RigidBody empty(0, new Mesh(), false);
-float maxRadious(Mesh& m);
+
 
 void Collision::applyCollision()
 {
@@ -33,8 +33,8 @@ void Collision::applyCollision()
 bool Collision::inside(RigidBody& r, Mesh& mesh)
 {
 	//sphere check
-	float radious1 = maxRadious(*r.geometry);
-	float radious2 = maxRadious(mesh);
+	float radious1 = r.geometry->getRadious();
+	float radious2 = mesh.getRadious();
 	float distance = glm::distance(r.geometry->center, mesh.center);
 	if (distance > radious1 + radious2)
 		return false;
@@ -64,8 +64,8 @@ bool Collision::inside(RigidBody& r, Mesh& mesh)
 bool Collision::inside(RigidBody& r1, RigidBody& r2)
 {
 	//sphere check
-	float radious1 = maxRadious(*r1.geometry);
-	float radious2 = maxRadious(*r2.geometry);
+	float radious1 = r1.geometry->getRadious();
+	float radious2 = r2.geometry->getRadious();
 	float distance = glm::distance(r1.geometry->center, r2.geometry->center);
 	if (distance > radious1 + radious2)
 		return false;
@@ -116,16 +116,7 @@ void Collision::sort(std::vector<ContactGroup>& groups)
 
 
 
-float maxRadious(Mesh& m)
-{
-	//in local space
-	float maxR = 0;
-	for (glm::vec3& point : m.points)
-	{
-		maxR = std::max(maxR, glm::length(point * m.scale));
-	}
-	return maxR;
-}
+
 
 std::vector<glm::vec3> Collision::pointsInsideBody(Mesh& body, Mesh& other)
 {

@@ -51,9 +51,6 @@
     <ClCompile Include="Camera.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="MyCompiler.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Bar.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -78,9 +75,6 @@
     <ClCompile Include="Shader.cpp">
       <Filter>Source Files\mesh</Filter>
     </ClCompile>
-    <ClCompile Include="Grid.cpp">
-      <Filter>Source Files\world</Filter>
-    </ClCompile>
     <ClCompile Include="World.cpp">
       <Filter>Source Files\world</Filter>
     </ClCompile>
@@ -102,9 +96,6 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="MyCompiler.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Bar.h">
@@ -134,16 +125,7 @@
     <ClInclude Include="Vertex.h">
       <Filter>Header Files\mesh</Filter>
     </ClInclude>
-    <ClInclude Include="TransformMesh.h">
-      <Filter>Header Files\mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="Grid.h">
-      <Filter>Header Files\world</Filter>
-    </ClInclude>
     <ClInclude Include="World.h">
-      <Filter>Header Files\world</Filter>
-    </ClInclude>
-    <ClInclude Include="DoubleArray.h">
       <Filter>Header Files\world</Filter>
     </ClInclude>
     <ClInclude Include="Tank.h">

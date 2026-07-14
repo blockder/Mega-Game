@@ -23,6 +23,7 @@ public:
 	Mesh(const char* texture);
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
+	float getRadious();
 
 protected:
 	void loadVBO();

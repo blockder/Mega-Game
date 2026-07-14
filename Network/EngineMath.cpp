@@ -42,6 +42,15 @@ bool Math::insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 p)
 	return glm::dot(normal, glm::cross(p - t3, t1 - t3)) >= 0;
 }
 
+bool Math::interTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 loc, glm::vec3 direction, glm::vec3& inter)
+{
+	glm::vec3 normal = getNormal(t1, t2, t3);
+	if (glm::dot(normal, direction) == 0)
+		return false;
+	inter = planeIntersection(t1, normal, loc, direction);
+	return insideTriangle(t1, t2, t3, inter);
+}
+
 bool Math::insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 l1, glm::vec3 l2, glm::vec3& inter)
 {
 	glm::vec3 planeN = getNormal(t1, t2, t3);

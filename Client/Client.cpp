@@ -80,7 +80,11 @@ int main()
 	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
 	client.Connect("127.0.0.1:5555", 1);
 
+	//world
 	world = World(chunkSize);
+	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
+
+
 	
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
@@ -93,25 +97,9 @@ int main()
 	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1,0,0));
 	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0,1,0));
 	
-	
-	
 	//send player to server
 	player.sendTank(client);
 	
-	
-	
-	
-	//world
-	//collision map
-	world.collisionMap = Model::loadModels("Models/testerMap.obj", "Models/transform.json", "Models/testerMap.mtl");
-
-
-	//map
-	world.map = world.collisionMap;
-	
-
-	//grid
-	world.chunks.insert(world.collisionMap);
 
 	//player
 	world.player = &player;
@@ -184,6 +172,7 @@ void frameTick(float time)
 	Tank& player = *world.player;
 	
 	player.movement(window, time);
+	player.fire(client, window);
 
 	//gravity
 	player.physics.addForce(glm::vec3(0,-1,0) * 10.0f / player.physics.inverseMass );
@@ -200,7 +189,8 @@ void frameTick(float time)
 	}
 
 	//collision detection
-	std::vector<int> chunkList = world.chunks.getData(player.hitbox);
+	Sphere playerBoundingBox(player.hitbox.center, player.hitbox.getRadious());
+	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
 	for (int& i : chunkList)
 	{
 		Collision::inside(player.physics, world.collisionMap[i]);
@@ -308,6 +298,13 @@ void handleEvents(Message& events)
 						break;
 					}
 				}
+			}
+			if (header == "hit")
+			{
+				float damage = event.readSimple<float>();
+				world.player->health -= damage;
+				world.player->hpBar.setProgress(world.player->health / world.player->base.maxHealth);
+
 			}
 		}
 	}

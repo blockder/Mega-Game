@@ -35,6 +35,16 @@ namespace Packet
 		Model(glm::vec3 center, Quaternion rotation)
 			: center(center), rotation(rotation) {}
 	};
+	struct Bullet
+	{
+		int playerId;
+		glm::vec3 loc;
+		glm::vec3 direction;
+		float damage;
+		Bullet() = default;
+		Bullet(int playerId, glm::vec3 loc, glm::vec3 direction, float damage)
+			: playerId(playerId), loc(loc), direction(direction), damage(damage) {}
+	};
 
 	
 }

@@ -1,19 +1,13 @@
 #include"Grid.h"
-#include"Math.h"
-#include"Mesh.h"
-#include"Model.h"
-#include"Hitbox.h"
 
-sphere::sphere(Mesh& mesh)
+
+Sphere::Sphere(glm::vec3 center, float radious)
 {
-	center = mesh.center;
-	for (glm::vec3& point : mesh.points)
-	{
-		radious = std::max(radious, glm::length(point * mesh.scale));
-	}
+	this->center = center;
+	this->radious = radious;
 }
 
-bool sphere::touch(sphere& other)
+bool Sphere::touch(Sphere& other)
 {
 	return glm::distance(center, other.center) < radious + other.radious;
 }
@@ -23,7 +17,7 @@ int roundUp(float num)
 		return (int)(num + 1);
 	return (int)(num - 1);
 }
-void sphere::getChunks(float chunkSize, int& minX, int& maxX, int& minY, int& maxY, int& minZ, int& maxZ)
+void Sphere::getChunks(float chunkSize, int& minX, int& maxX, int& minY, int& maxY, int& minZ, int& maxZ)
 {
 	minX = roundUp((center.x - radious) / chunkSize);
 	maxX = roundUp((center.x + radious) / chunkSize);
@@ -36,16 +30,9 @@ Grid::Grid(float chunkSize)
 {
 	this->chunkSize = chunkSize;
 }
-void Grid::insert(std::vector<Model>& list)
+
+void Grid::insert(Sphere& boundingBox, int listIndex)
 {
-	for (int i = 0; i < list.size(); i++)
-	{
-		insert(list[i], i);
-	}
-}
-void Grid::insert(Mesh& hitbox, int listIndex)
-{
-	sphere boundingBox(hitbox);
 	int minX, maxX, minY, maxY, minZ, maxZ;
 	boundingBox.getChunks(chunkSize, minX, maxX, minY, maxY, minZ, maxZ);
 
@@ -67,11 +54,10 @@ void Grid::insert(Mesh& hitbox, int listIndex)
 	}
 }
 
-std::vector<int> Grid::getData(Mesh& hitbox)
+std::vector<int> Grid::getData(Sphere& boundingBox)
 {
 	std::vector<int> result;
 	std::vector<bool> indication;
-	sphere boundingBox(hitbox);
 	int minX, maxX, minY, maxY, minZ, maxZ;
 	boundingBox.getChunks(chunkSize, minX, maxX, minY, maxY, minZ, maxZ);
 

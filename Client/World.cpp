@@ -26,6 +26,22 @@ World::World(float chunkSize)
 	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), 2, 5, 10)));
 }
 
+void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)
+{
+	//load collision map
+	this->collisionMap = Model::loadModels(collisionMapFile, transform, materials);
+
+	//load grid
+	for (int i = 0; i < collisionMap.size(); i++)
+	{
+		Sphere boundingBox(collisionMap[i].center, collisionMap[i].getRadious());
+		chunks.insert(boundingBox, i);
+	}
+
+	//load map
+	this->map = collisionMap;
+
+}
 Model World::getModel(std::string name)
 {
 	for (Model& model : preloaded)

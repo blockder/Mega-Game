@@ -31,7 +31,7 @@ public:
 	int id;
 	TargetState ts;
 	TargetState tstop;
-	int health;
+	float health;
 
 	Tank() = default;
 	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable);
@@ -40,7 +40,8 @@ public:
 	void interpolate(float jump);
 	void sendTank(Network::Client& client);
 	void sendMovement(Network::Client& client);
+	void fire(Network::Client& client, GLFWwindow* window);
 private:
-	
+	bool spacePress;
 
 };

@@ -3,14 +3,6 @@
 
 
 
-Vertex MyCompiler::readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoord, std::vector<glm::vec3>& points)
-{
-	std::vector<std::string> v_vt_vn = splitLine(face, "/");
-	glm::vec3 v = points[std::stoi(v_vt_vn[0]) - 1];
-	glm::vec2 vt = texCoord[std::stoi(v_vt_vn[1]) - 1];
-	glm::vec3 vn = normals[std::stoi(v_vt_vn[2]) - 1];
-	return Vertex(v, vn, glm::vec3(1), vt);
-}
 
 bool MyCompiler::search(std::ifstream& file, std::streampos startPos,  char start, char end, std::string& result)
 {

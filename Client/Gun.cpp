@@ -1,10 +1,12 @@
 #include"Gun.h"
+#include"Client.h"
 
 Gun::Gun(Model gunModel, GunType type, float turnAngle)
 {
 	this->model = gunModel;
 	this->type = type;
 	this->turnAngle = turnAngle;
+	
 }
 
 void Gun::draw(Shader& shaderProgram, Camera& camera)

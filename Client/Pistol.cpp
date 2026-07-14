@@ -12,7 +12,3 @@ std::unique_ptr<Gun> Pistol::clone()
 	return std::make_unique<Pistol>(*this);
 }
 
-void Pistol::fire(GLFWwindow* window)
-{
-
-}

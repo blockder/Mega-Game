@@ -23,6 +23,7 @@ public:
 	World() = default;
 	World(float chunkSize);
 
+	void loadMap(const char* collisionMap, const char* transform, const char* materials);
 	Model getModel(std::string name);
 	Tank& getPlayer(int playerId);
 	TankBase getBase(std::string baseName);
