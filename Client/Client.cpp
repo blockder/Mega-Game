@@ -193,12 +193,16 @@ void frameTick(float time)
 	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
 	for (int& i : chunkList)
 	{
-		Collision::inside(player.physics, world.collisionMap[i]);
+		bool collide = Collision::inside(player.physics, world.collisionMap[i]);
+		if (collide)
+			player.base.onGround = true;
 	}
 	//collision between players
 	for (Tank& otherPlayer : world.players)
 	{
-		Collision::inside(player.physics, otherPlayer.physics);
+		bool collide = Collision::inside(player.physics, otherPlayer.physics);
+		if (collide)
+			player.base.onGround = true;
 	}
 
 	

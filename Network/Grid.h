@@ -27,6 +27,7 @@ public:
 	void insert(Sphere& boundingBox, int listIndex);
 
 	std::vector<int> getData(Sphere& boundingBox);
+	std::vector<int> getData(int x, int y, int z);
 
 private:
 	doubleArray<doubleArray<doubleArray<std::vector<int>>>> grid;

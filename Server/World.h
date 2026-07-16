@@ -20,5 +20,5 @@ public:
 	Player& getPlayer(int playerId);
 
 	bool hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId, float& distance);
-	bool hitMap(glm::vec3 loc, glm::vec3 ray, float& distance);
+	bool hitMap(glm::vec3 loc, glm::vec3 ray, float& hitDistance, int renderDistance);
 };

@@ -9,6 +9,7 @@ public:
 	int maxHealth;
 	float mass;
 	glm::vec3 size;
+	bool onGround;
 
 
 	TankBase() = default;

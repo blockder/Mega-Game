@@ -1,4 +1,5 @@
 #include"Grid.h"
+#include"EngineMath.h"
 
 
 Sphere::Sphere(glm::vec3 center, float radious)
@@ -11,20 +12,15 @@ bool Sphere::touch(Sphere& other)
 {
 	return glm::distance(center, other.center) < radious + other.radious;
 }
-int roundUp(float num)
-{
-	if (num > 0)
-		return (int)(num + 1);
-	return (int)(num - 1);
-}
+
 void Sphere::getChunks(float chunkSize, int& minX, int& maxX, int& minY, int& maxY, int& minZ, int& maxZ)
 {
-	minX = roundUp((center.x - radious) / chunkSize);
-	maxX = roundUp((center.x + radious) / chunkSize);
-	minY = roundUp((center.y - radious) / chunkSize);
-	maxY = roundUp((center.y + radious) / chunkSize);
-	minZ = roundUp((center.z - radious) / chunkSize);
-	maxZ = roundUp((center.z + radious) / chunkSize);
+	minX = Math::roundUp((center.x - radious) / chunkSize);
+	maxX = Math::roundUp((center.x + radious) / chunkSize);
+	minY = Math::roundUp((center.y - radious) / chunkSize);
+	maxY = Math::roundUp((center.y + radious) / chunkSize);
+	minZ = Math::roundUp((center.z - radious) / chunkSize);
+	maxZ = Math::roundUp((center.z + radious) / chunkSize);
 }
 Grid::Grid(float chunkSize)
 {
@@ -100,4 +96,21 @@ void Grid::addData(std::vector<int>& data, std::vector<bool>& indication, std::v
 		indication[newIndex] = true;
 		data.push_back(newIndex);
 	}
+}
+
+std::vector<int> Grid::getData(int x, int y, int z)
+{
+	//check valid x
+	if (x >= grid.positive.size() || -x >= grid.negative.size())
+		return std::vector<int>();
+
+	//check valid y
+	if(y >= grid[x].positive.size() || -y >= grid[x].negative.size())
+		return std::vector<int>();
+
+	//check valid z
+	if(z >= grid[x][y].positive.size() || -z >= grid[x][y].negative.size())
+		return std::vector<int>();
+
+	return grid[x][y][z];
 }

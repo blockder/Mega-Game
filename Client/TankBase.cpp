@@ -11,15 +11,20 @@ TankBase::TankBase(Model baseModel, glm::vec3 size, float mass, float speed, flo
 	this->speed = speed;
 	this->turnAngle = turnAngle;
 	this->maxHealth = maxHealth;
+	onGround = false;
 
 }
 
 void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics)
 {
+	if (!onGround) return;
+	onGround = false;
 	Mesh& hitbox = *physics.geometry;
 	friction(window, time, physics);
 	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
 		return;
+	
+
 	glm::vec3 front = hitbox.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = hitbox.rotation.rotate(glm::vec3(0, 1, 0));
 

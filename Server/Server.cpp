@@ -171,7 +171,7 @@ void handleEvents(Message& events, int client)
 			{
 				//check if hit a block
 				float blockDis;
-				if (world.hitMap(bullet.loc, bullet.direction, blockDis) && blockDis < playerDis)
+				if (world.hitMap(bullet.loc, bullet.direction, blockDis, 10) && blockDis < playerDis)
 					continue;
 				
 				//send hit message

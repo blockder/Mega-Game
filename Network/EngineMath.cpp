@@ -80,7 +80,72 @@ float Math::planeDistance(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 point)
 	return glm::dot(planeN, point - planeP);
 }
 
+
 glm::vec3 Math::getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3)
 {
 	return glm::normalize(glm::cross(t2 -t1, t1 - t3));
+}
+
+std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float chunkSize, int amount)
+{
+	std::vector<glm::vec3> chunkList;
+	glm::vec3 n;
+
+	//find first chunk
+	n.x = roundUp(loc.x / chunkSize);
+	n.y = roundUp(loc.y / chunkSize);
+	n.z = roundUp(loc.z / chunkSize);
+	chunkList.push_back(n);
+	amount--;
+
+	//find more chunks
+	int xStep = direction.x > 0 ? 1 : -1;
+	int yStep = direction.y > 0 ? 1 : -1;
+	int zStep = direction.z > 0 ? 1 : -1;
+	while (amount > 0)
+	{
+		//find t
+		float tx, ty, tz;
+		if (direction.x != 0) tx = ((n.x + xStep) * chunkSize - loc.x) / direction.x;
+		else tx = 2 * chunkSize;
+		if (direction.y != 0) ty = ((n.y + yStep) * chunkSize - loc.y) / direction.y;
+		else ty = 2 * chunkSize;
+		if (direction.z != 0) tz = ((n.z + zStep) * chunkSize - loc.z) / direction.z;
+		else tz = 2 * chunkSize;
+
+		//find minimun t
+		if (tx < ty)
+		{
+			if (tx < tz)
+				n.x += xStep;
+			
+			else
+				n.z += zStep;
+		}
+		else
+		{
+			if (ty < tz)
+				n.y += yStep;
+	
+			else
+				n.z += zStep;
+		}
+
+		//check if n is zero
+		if (n.x == 0) n.x += xStep;
+		if (n.y == 0) n.y += yStep;
+		if (n.z == 0) n.z += zStep;
+
+		//update n
+		chunkList.push_back(n);
+		amount--;
+	}
+	return chunkList;
+}
+
+int Math::roundUp(float num)
+{
+	if (num > 0)
+		return (int)(num + 1);
+	return (int)(num - 1);
 }

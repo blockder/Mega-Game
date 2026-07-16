@@ -55,36 +55,57 @@ bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId
 	return hitPlayer;
 }
 
-bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance)
+bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance, int renderDistance)
 {
-	bool hitMap = false;
-	int i = 0;
-	//find first hit
-	for (; i < collisionMap.size(); i++)
-	{
-		Mesh& block = collisionMap[i];
-		glm::vec3 hit;
-		if (block.touchRay(loc, ray, hit))
-		{
-			minDistance = glm::distance(loc, hit);
-			hitMap = true;
-			break;
-		}
-	}
+	//get all chunks to be checked
+	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, renderDistance);
 
-	//check for closer hits
-	for (; i < collisionMap.size(); i++)
+	bool hitMap = false;
+	int chunkNum = 0;
+	int i = 0;
+
+	//find first hit
+	for (; chunkNum < chunkList.size(); chunkNum++)
 	{
-		Mesh& block = collisionMap[i];
-		glm::vec3 hit;
-		if (block.touchRay(loc, ray, hit))
+		glm::vec3& chunkCoordinate = chunkList[chunkNum];
+		std::vector<int> blocks = chunks.getData(chunkCoordinate.x, chunkCoordinate.y, chunkCoordinate.z);
+		for (; i < blocks.size(); i++)
 		{
-			float distance = glm::distance(loc, hit);
-			if (distance < minDistance)
+			Mesh& block = collisionMap[blocks[i]];
+			glm::vec3 hit;
+			if (block.touchRay(loc, ray, hit))
 			{
-				minDistance = distance;
+				minDistance = glm::distance(loc, hit);
+				hitMap = true;
+				break;
 			}
 		}
+		if (hitMap)
+			break;
+		i = 0;
+	}
+	
+
+	//check for closer hits
+	for (; chunkNum < chunkList.size(); chunkNum++)
+	{
+		glm::vec3& chunkCoordinate = chunkList[chunkNum];
+		std::vector<int> blocks = chunks.getData(chunkCoordinate.x, chunkCoordinate.y, chunkCoordinate.z);
+		
+		for (; i < blocks.size(); i++)
+		{
+			Mesh& block = collisionMap[blocks[i]];
+			glm::vec3 hit;
+			if (block.touchRay(loc, ray, hit))
+			{
+				float distance = glm::distance(loc, hit);
+				if (distance < minDistance)
+				{
+					minDistance = distance;
+				}
+			}
+		}
+		i = 0;
 	}
 	return hitMap;
 }
