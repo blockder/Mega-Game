@@ -1,6 +1,7 @@
 #include"Gun.h"
 #include"Client.h"
 
+
 Gun::Gun(Model gunModel, GunType type, float turnAngle)
 {
 	this->model = gunModel;

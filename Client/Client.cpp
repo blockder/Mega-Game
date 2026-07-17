@@ -13,7 +13,7 @@
 #include"Tank.h"
 #include"Model.h"
 #include"Grid.h"
-#include"TargetState.h"
+#include"Interpolator.h"
 #include"Square.h"
 
 
@@ -334,8 +334,10 @@ void handleUpdates(Message& updates)
 				//check if it's main player
 				if (player.id == 0)
 					continue;
-				player.ts = TargetState(player.hitbox.center, bodyState.position, player.hitbox.rotation, bodyState.rotation);
-				player.tstop = TargetState(player.gun->model.center, bodyState.position, player.gun->model.rotation, topRotation);
+				player.tsPos = Interpolator(player.hitbox.center, bodyState.position);
+				player.tsRot = Interpolator(player.hitbox.rotation, bodyState.rotation);
+				player.tsTopRot = Interpolator(player.gun->model.rotation, topRotation);
+				
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;
 			}

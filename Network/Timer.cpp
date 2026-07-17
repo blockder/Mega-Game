@@ -1,16 +1,21 @@
 #include"Timer.h"
 
-Timer::Timer(int cooldown)
+Timer::Timer()
 {
-	this->cooldown = cooldown;
-	timer = 0;
+	time = 0;
+	duration = 0;
+}
+Timer::Timer(int duration)
+{
+	this->duration = duration;
+	time = duration;
 }
 
 bool Timer::step()
 {
-	if(timer > 0)
+	if(time > 0)
 	{
-		timer--;
+		time--;
 		return true;
 	}
 	return false;
@@ -18,5 +23,5 @@ bool Timer::step()
 
 void Timer::reset()
 {
-	this->timer = cooldown;
+	this->time = duration;
 }

@@ -23,7 +23,7 @@ World::World(float chunkSize)
 	bases.push_back(TankBase(getModel("base1"),glm::vec3(1,1,1), 10, 250, 2, 10));
 
 	//load guns
-	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), 2, 5, 10)));
+	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), 2, 5, 10, 120)));
 }
 
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)

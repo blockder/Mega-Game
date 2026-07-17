@@ -87,7 +87,7 @@
     <ClCompile Include="TankBase.cpp">
       <Filter>Source Files\tank</Filter>
     </ClCompile>
-    <ClCompile Include="TargetState.cpp">
+    <ClCompile Include="Interpolator.cpp">
       <Filter>Source Files\tank</Filter>
     </ClCompile>
     <ClCompile Include="Pistol.cpp">
@@ -134,7 +134,7 @@
     <ClInclude Include="TankBase.h">
       <Filter>Header Files\tank</Filter>
     </ClInclude>
-    <ClInclude Include="TargetState.h">
+    <ClInclude Include="Interpolator.h">
       <Filter>Header Files\tank</Filter>
     </ClInclude>
     <ClInclude Include="Gun.h">

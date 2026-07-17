@@ -5,6 +5,8 @@
 #include"Client.h"
 #include"Packets.h"
 
+class Tank;
+
 
 enum class GunType
 {
@@ -22,6 +24,7 @@ public:
 
 	virtual void draw(Shader& shaderProgram, Camera& camera);
 	void movement(GLFWwindow* window, float time);
+	virtual void fire(Tank& tank, Network::Client& client, GLFWwindow* window) = 0;
 	Quaternion getRotation();
 private:
 	Quaternion rotation;

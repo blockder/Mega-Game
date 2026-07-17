@@ -2,10 +2,12 @@
 
 class Timer
 {
-	int timer;
-	int cooldown;
+public:
+	int time;
+	int duration;
 
-	Timer(int cooldown);
+	Timer();
+	Timer(int duration);
 	bool step();
 	void reset();
 };

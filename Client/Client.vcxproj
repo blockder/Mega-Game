@@ -162,7 +162,7 @@
     <ClCompile Include="Square.cpp" />
     <ClCompile Include="Tank.cpp" />
     <ClCompile Include="TankBase.cpp" />
-    <ClCompile Include="TargetState.cpp" />
+    <ClCompile Include="Interpolator.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -184,7 +184,7 @@
     <ClInclude Include="Square.h" />
     <ClInclude Include="Tank.h" />
     <ClInclude Include="Gun.h" />
-    <ClInclude Include="TargetState.h" />
+    <ClInclude Include="Interpolator.h" />
     <ClInclude Include="Vertex.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>

@@ -3,7 +3,7 @@
 #include"RigidBody.h"
 #include"Model.h"
 #include"Packets.h"
-#include"TargetState.h"
+#include"Interpolator.h"
 #include"Bar.h"
 #include"TankBase.h"
 #include"Gun.h"
@@ -29,15 +29,16 @@ public:
 
 	//properties
 	int id;
-	TargetState ts;
-	TargetState tstop;
 	float health;
+	Interpolator tsPos;
+	Interpolator tsRot;
+	Interpolator tsTopRot;
 
 	Tank() = default;
 	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable);
 
 	void movement(GLFWwindow* window, float time);
-	void interpolate(float jump);
+	void interpolate(float step);
 	void sendTank(Network::Client& client);
 	void sendMovement(Network::Client& client);
 	void fire(Network::Client& client, GLFWwindow* window);

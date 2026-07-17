@@ -1,5 +1,6 @@
 #include"Tank.h"
 #include"Client.h"
+#include"Pistol.h"
 
 Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable)
 {
@@ -63,31 +64,31 @@ void Tank::sendMovement(Network::Client& client)
 
 
 
-void Tank::interpolate(float jump)
+void Tank::interpolate(float step)
 {
-	//interpolate hitbox
-	ts.interpolate(jump, hitbox.center, hitbox.rotation);
-	base.model.center = hitbox.center;
-	base.model.rotation = hitbox.rotation;
+	if (tsPos.size == 0 || tsRot.size == 0 || tsTopRot.size == 0)
+		return;
 
-	//interpolate top model
-	glm::vec3 em;
-	tstop.interpolate(jump, em, gun->model.rotation);
-	gun->model.center = hitbox.center;
+	//interpolate
+	std::vector<float> newPos = tsPos.interpolate(step);
+	std::vector<float> newRotation = tsRot.interpolate(step);
+	std::vector<float> newTopRotation = tsTopRot.interpolate(step);
+
+	//get position and rotations
+	glm::vec3 pos(newPos[0], newPos[1], newPos[2]);
+	Quaternion rotation(newRotation[0], newRotation[1], newRotation[2], newRotation[3]);
+	Quaternion topRotation(newTopRotation[0], newTopRotation[1], newTopRotation[2], newTopRotation[3]);
+
+	hitbox.center = pos;
+	hitbox.rotation = rotation;
+	base.model.center = pos;
+	base.model.rotation = rotation;
+	gun->model.center = pos;
+	gun->model.rotation = topRotation;
 
 }
 
 void Tank::fire(Network::Client& client, GLFWwindow* window)
 {
-	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE)
-		spacePress = false;
-	if (!spacePress && glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
-	{
-		spacePress = true;
-		Packet::Bullet bullet(id, hitbox.center, gun->model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
-		Message fire("bullet");
-		fire.addSimple(bullet);
-		client.addEvent(fire, false);
-
-	}
+	gun->fire(*this, client, window);
 }
