@@ -157,5 +157,11 @@
     <None Include="Shaders\render3d.frag">
       <Filter>Source Files\Shaders</Filter>
     </None>
+    <None Include="Shaders\effect3d.frag">
+      <Filter>Source Files\Shaders</Filter>
+    </None>
+    <None Include="Shaders\effect3d.vert">
+      <Filter>Source Files\Shaders</Filter>
+    </None>
   </ItemGroup>
 </Project>

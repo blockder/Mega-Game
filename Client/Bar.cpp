@@ -24,6 +24,10 @@ void Bar::setProgress(float t)
 	square.scale.x = square.width;
 	square.center.x = center.x * t + (center.x - width) * (1 - t);
 }
+void Bar::addProgress(float step)
+{
+	setProgress(t + step);
+}
 
 float Bar::getProgress()
 {

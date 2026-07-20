@@ -10,7 +10,7 @@ Gun::Gun(Model gunModel, GunType type, float turnAngle)
 	
 }
 
-void Gun::draw(Shader& shaderProgram, Camera& camera)
+void Gun::draw(Shader& shaderProgram, Shader& effect, Camera& camera)
 {
 	model.draw(shaderProgram, camera);
 }

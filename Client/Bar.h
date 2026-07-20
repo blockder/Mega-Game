@@ -15,6 +15,7 @@ public:
 	
 	void draw(Shader& shaderProgram);
 	void setProgress(float t);
+	void addProgress(float step);
 	float getProgress();
 	void progress();
 

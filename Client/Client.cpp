@@ -37,7 +37,7 @@ World world;
 //functions
 void gameTick(float time);
 void frameTick(float time);
-void draw(Shader& render3d, Shader& render2d);
+void draw(Shader& render3d, Shader& render2d, Shader& effect3d);
 void listen();
 void handleEvents(Message& events);
 void handleUpdates(Message& updates);
@@ -89,6 +89,7 @@ int main()
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
+	Shader effect3d("Shaders/effect3d.vert", "Shaders/effect3d.frag");
 	camera.location.z = 2.0f;
 	
 	//create player
@@ -105,7 +106,6 @@ int main()
 	world.player = &player;
 
 	
-
 
 
 	//game loop
@@ -138,7 +138,7 @@ int main()
 			prevFrame = currentTime;
 			fpsCounter++;
 			frameTick(1.0 / FPS);
-			draw(render3d, render2d);
+			draw(render3d, render2d, effect3d);
 		}
 
 		glfwPollEvents();
@@ -210,11 +210,11 @@ void frameTick(float time)
 	Collision::applyCollision();
 
 	
-	camera.move(player);
+	camera.move(window);
 
 }
 
-void draw(Shader& render3d, Shader& render2d)
+void draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 {
 	// Clean the back buffer and assign the new color to it
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -228,7 +228,7 @@ void draw(Shader& render3d, Shader& render2d)
 
 	//draw player
 	world.player->base.model.draw(render3d, camera);
-	world.player->gun->model.draw(render3d, camera);
+	world.player->gun->draw(render3d, effect3d,  camera);
 	world.player->hpBar.draw(render2d);
 	world.player->ammoBar.draw(render2d);
 
@@ -236,7 +236,7 @@ void draw(Shader& render3d, Shader& render2d)
 	for (Tank& player : world.players)
 	{
 		player.base.model.draw(render3d, camera);
-		player.gun->model.draw(render3d, camera);
+		player.gun->draw(render3d, effect3d, camera);
 	}
 
 	
@@ -309,6 +309,10 @@ void handleEvents(Message& events)
 				world.player->health -= damage;
 				world.player->hpBar.setProgress(world.player->health / world.player->base.maxHealth);
 
+			}
+			if (header == "fire")
+			{
+				world.getPlayer(playerId).gun->startAnimation();
 			}
 		}
 	}

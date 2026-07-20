@@ -1,8 +1,9 @@
 #include"Pistol.h"
 #include"Tank.h"
 
-Pistol::Pistol(Model gunModel, float turnAngle, int maxAmmo, int shootDelay, int reloadTime) : Gun(gunModel, GunType::pistol, turnAngle)
+Pistol::Pistol(Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime) : Gun(gunModel, GunType::pistol, turnAngle)
 {
+	this->muzzleFlash = muzzleFlash;
 	this->maxAmmo = maxAmmo;
 	ammo = maxAmmo;
 	this->shootDelay = shootDelay;
@@ -10,6 +11,7 @@ Pistol::Pistol(Model gunModel, float turnAngle, int maxAmmo, int shootDelay, int
 
 	reload = Timer(reloadTime);
 	shootInterval = Timer(shootDelay);
+	flashTimer = Timer(5);
 }
 
 std::unique_ptr<Gun> Pistol::clone()
@@ -17,20 +19,33 @@ std::unique_ptr<Gun> Pistol::clone()
 	return std::make_unique<Pistol>(*this);
 }
 
+void Pistol::draw(Shader& shaderProgram, Shader& effect, Camera& camera)
+{
+	Gun::draw(shaderProgram, effect, camera);
+
+	//draw muzzle flash
+	if (flashTimer.step())
+	{
+		muzzleFlash.scale = (1 - (float)flashTimer.time/flashTimer.duration) * glm::vec3(0.8, 0.8, 0.5) * 1.5f;
+		glDepthMask(GL_FALSE);
+		muzzleFlash.draw(effect, camera);
+		glDepthMask(GL_TRUE);
+	}
+	
+}
+
 void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
 {
 	if (ammo == 0)
 	{
-		tank.ammoBar.speed = 1.0 / reloadTime;
 		if (reload.step())
 		{
-			tank.ammoBar.progress();
+			tank.ammoBar.addProgress(1.0 / reloadTime);
 			return;
 		}
 		ammo = maxAmmo;
 		reload.reset();
 	}
-	tank.ammoBar.speed = 0;
 	if (shootInterval.step())
 		return;
 	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE)
@@ -40,6 +55,7 @@ void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
 	shootInterval.reset();
 	ammo--;
 	tank.ammoBar.setProgress((float)ammo / maxAmmo);
+	startAnimation();
 
 	//send message
 	Packet::Bullet bullet(tank.id, tank.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
@@ -47,5 +63,14 @@ void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
 	fire.addSimple(bullet);
 	client.addEvent(fire, false);
 
+}
+
+void Pistol::startAnimation()
+{
+	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
+	muzzleFlash.center = model.center + front * 2.7f + up * 0.3f;
+	muzzleFlash.rotation = model.rotation * Quaternion(0, -1, 0, 0);
+	flashTimer.reset();
 }
 

@@ -189,6 +189,8 @@
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\effect3d.frag" />
+    <None Include="Shaders\effect3d.vert" />
     <None Include="Shaders\render3d.frag" />
     <None Include="Shaders\render3d.vert" />
     <None Include="Shaders\render2d.frag" />

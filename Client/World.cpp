@@ -14,6 +14,7 @@ World::World(float chunkSize)
 	chunks = Grid(chunkSize);
 
 	//load models
+	preloaded.push_back(Model("muzzle", "Models/muzzle_flash.obj", "Textures/muzzle_flash_texture.png"));
 	preloaded.push_back(Model("turret1", "Models/turret1.obj", "Textures/blank.png"));
 	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
 	preloaded.push_back(Model("base1", "Models/base1.obj", "Textures/blank.png"));
@@ -23,7 +24,7 @@ World::World(float chunkSize)
 	bases.push_back(TankBase(getModel("base1"),glm::vec3(1,1,1), 10, 250, 2, 10));
 
 	//load guns
-	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), 2, 5, 10, 120)));
+	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
 }
 
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)

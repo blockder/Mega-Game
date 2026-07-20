@@ -162,7 +162,14 @@ void handleEvents(Message& events, int client)
 		}
 		if (header == "bullet")
 		{
+			//read message
 			Packet::Bullet bullet = event.readSimple<Packet::Bullet>();
+			
+			//tell everyone player shot
+			Message playerShot("player");
+			playerShot.addSimple(bullet.playerId);
+			playerShot.add("fire");
+			server.addEvent(playerShot, world.getPlayer(bullet.playerId).client, Network::ALL, false);
 			
 			//check if hit player
 			int playerId;
