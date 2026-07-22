@@ -15,12 +15,12 @@ bool Sphere::touch(Sphere& other)
 
 void Sphere::getChunks(float chunkSize, int& minX, int& maxX, int& minY, int& maxY, int& minZ, int& maxZ)
 {
-	minX = Math::roundUp((center.x - radious) / chunkSize);
-	maxX = Math::roundUp((center.x + radious) / chunkSize);
-	minY = Math::roundUp((center.y - radious) / chunkSize);
-	maxY = Math::roundUp((center.y + radious) / chunkSize);
-	minZ = Math::roundUp((center.z - radious) / chunkSize);
-	maxZ = Math::roundUp((center.z + radious) / chunkSize);
+	minX = Math::roundDown((center.x - radious) / chunkSize);
+	maxX = Math::roundDown((center.x + radious) / chunkSize);
+	minY = Math::roundDown((center.y - radious) / chunkSize);
+	maxY = Math::roundDown((center.y + radious) / chunkSize);
+	minZ = Math::roundDown((center.z - radious) / chunkSize);
+	maxZ = Math::roundDown((center.z + radious) / chunkSize);
 }
 Grid::Grid(float chunkSize)
 {
@@ -35,15 +35,12 @@ void Grid::insert(Sphere& boundingBox, int listIndex)
 	//insert in x
 	for (int x = minX; x <= maxX; x++)
 	{
-		if (x == 0)continue;
 		//insert in y
 		for (int y = minY; y <= maxY; y++)
 		{
-			if (y == 0)continue;
 			//insert in z
 			for (int z = minZ; z <= maxZ; z++)
 			{
-				if (z == 0)continue;
 				grid[x][y][z].push_back(listIndex);
 			}
 		}
@@ -58,20 +55,17 @@ std::vector<int> Grid::getData(Sphere& boundingBox)
 	boundingBox.getChunks(chunkSize, minX, maxX, minY, maxY, minZ, maxZ);
 
 	int cminX = std::max(minX, -(int)grid.negative.size());
-	int cmaxX = std::min(maxX, (int)grid.positive.size());
+	int cmaxX = std::min(maxX, int(grid.positive.size() - 1));
 	for (int x = cminX; x <= cmaxX; x++)
 	{
-		if (x == 0)continue;
 		int cminY = std::max(minY, -(int)grid[x].negative.size());
-		int cmaxY = std::min(maxY, (int)grid[x].positive.size());
+		int cmaxY = std::min(maxY, int(grid[x].positive.size() - 1));
 		for (int y = cminY; y <= cmaxY; y++)
 		{
-			if (y == 0)continue;
 			int cminZ = std::max(minZ, -(int)grid[x][y].negative.size());
-			int cmaxZ = std::min(maxZ, (int)grid[x][y].positive.size());
+			int cmaxZ = std::min(maxZ, int(grid[x][y].positive.size() - 1));
 			for (int z = cminZ; z <= cmaxZ; z++)
 			{
-				if (z == 0)continue;
 				addData(result, indication, grid[x][y][z]);
 			}
 		}
@@ -101,16 +95,20 @@ void Grid::addData(std::vector<int>& data, std::vector<bool>& indication, std::v
 std::vector<int> Grid::getData(int x, int y, int z)
 {
 	//check valid x
-	if (x >= grid.positive.size() || -x >= grid.negative.size())
+	if (x >= (int)grid.positive.size() || -x > (int)grid.negative.size())
 		return std::vector<int>();
 
 	//check valid y
-	if(y >= grid[x].positive.size() || -y >= grid[x].negative.size())
+	if(y >= (int)grid[x].positive.size() || -y > (int)grid[x].negative.size())
 		return std::vector<int>();
 
 	//check valid z
-	if(z >= grid[x][y].positive.size() || -z >= grid[x][y].negative.size())
+	if(z >= (int)grid[x][y].positive.size() || -z > (int)grid[x][y].negative.size())
 		return std::vector<int>();
 
 	return grid[x][y][z];
+}
+std::vector<int> Grid::getData(glm::vec3 chunk)
+{
+	return getData(Math::roundDown(chunk.x), Math::roundDown(chunk.y), Math::roundDown(chunk.z));
 }

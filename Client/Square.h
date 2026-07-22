@@ -1,15 +1,18 @@
 #pragma once
 #include"Mesh.h"
 
+class Camera;
+
 class Square : public Mesh
 {
 public:
 	float width;
 	float height;
 	Square() = default;
-	Square(glm::vec2 center, float width, float height, const char* texture);
+	Square(glm::vec3 center, float width, float height, const char* texture);
 
 	void draw(Shader& shaderProgram);
+	void draw(Shader& shaderProgram, Camera& camera);
 private:
 	void createSquare();
 };

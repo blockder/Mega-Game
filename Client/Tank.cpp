@@ -2,7 +2,7 @@
 #include"Client.h"
 #include"Pistol.h"
 
-Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable)
+Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team)
 {
 	//movement
 	this->hitbox = hitbox;
@@ -14,6 +14,7 @@ Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, i
 
 	//properties
 	this->id = id;
+	this->team = team;
 	health = base.maxHealth;
 	spacePress = false;
 
@@ -44,7 +45,10 @@ void Tank::sendTank(Network::Client& client)
 	output.add(base.model.name);
 	output.add(gun->model.name);
 	output.addSimple(base.mass);
+	output.addSimple(team);
+	output.addSimple(health);
 	client.addEvent(output, false);
+
 
 }
 

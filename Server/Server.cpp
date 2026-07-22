@@ -38,6 +38,7 @@ int main()
 	world = World(10);
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
 
+
 	//game loop
 	double currentTime = 0, prevTick = 0;
 	while (true)
@@ -54,6 +55,10 @@ int main()
 void gameTick()
 {
 	listen();
+
+	world.sendPlayerMovement(server);
+	world.sendFlags(server);
+
 	server.sendEvents(false);
 	server.sendUpdates();
 }
@@ -97,11 +102,14 @@ void handleEvents(Message& events, int client)
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				float mass = event.readSimple<float>();
+				Packet::Team team = event.readSimple<Packet::Team>();
+				float health = event.readSimple<float>();
 
 				//create new player
 				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
-				world.playerlist.push_back(Player (client, playerHitbox, baseName, topName, mass));
+				world.playerlist.push_back(Player (client, playerHitbox, baseName, topName, mass, team, health));
 				int newPlayerId = world.playerlist.back().id;
+
 
 				std::cout << topName << " " << newPlayerId << " logged in" << std::endl;
 
@@ -113,6 +121,8 @@ void handleEvents(Message& events, int client)
 				output.add(baseName);
 				output.add(topName);
 				output.addSimple(mass);
+				output.addSimple(team);
+				output.addSimple(health);
 				server.addEvent(output, client, Network::ALL, false);
 
 				//send all online players to new player
@@ -127,6 +137,8 @@ void handleEvents(Message& events, int client)
 					output2.add(player.baseName);
 					output2.add(player.topName);
 					output2.addSimple(mass);
+					output2.addSimple(player.team);
+					output2.addSimple(player.health);
 					server.addEvent(output2, client, Network::ONE, false);
 				}
 
@@ -135,6 +147,10 @@ void handleEvents(Message& events, int client)
 				output3.addSimple(newPlayerId);
 				output3.add("setId");
 				server.addEvent(output3, client, Network::ONE, false);
+
+				//send flags to new player
+				world.red.sendFlag(server);
+				world.blue.sendFlag(server);
 
 			}
 			if (header == "disconnect")
@@ -181,12 +197,17 @@ void handleEvents(Message& events, int client)
 				if (world.hitMap(bullet.loc, bullet.direction, blockDis, 10) && blockDis < playerDis)
 					continue;
 				
+				//update health
+				Player& player = world.getPlayer(playerId);
+				player.health -= glm::min(player.health, bullet.damage);
+			
+
 				//send hit message
 				Message output("player");
 				output.addSimple(playerId);
 				output.add("hit");
 				output.addSimple(bullet.damage);
-				server.addEvent(output, world.getPlayer(playerId).client, Network::ONE, false);
+				server.addEvent(output, player.client, Network::ONE, false);
 			}
 			continue;
 		}
@@ -215,16 +236,9 @@ void handleUpdates(Message& updates, int client)
 				//update player
 				player.hitbox.center = bodyState.position;
 				player.hitbox.rotation = bodyState.rotation;
+				player.gunRotation = topRotation;
 				player.velocity = bodyState.velocity;
 				player.angularVelocity = bodyState.angularVelocity;
-
-				//send update to other players
-				Message output("player");
-				output.addSimple(id);
-				output.add("movement");
-				output.addSimple(bodyState);
-				output.addSimple(topRotation);
-				server.addUpdate(output, client, Network::ALL);
 
 			}
 		}

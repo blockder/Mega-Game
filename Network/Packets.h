@@ -45,6 +45,21 @@ namespace Packet
 		Bullet(int playerId, glm::vec3 loc, glm::vec3 direction, float damage)
 			: playerId(playerId), loc(loc), direction(direction), damage(damage) {}
 	};
-
+	enum class Team
+	{
+		red,
+		blue,
+	};
+	struct Flag
+	{
+		Team team;
+		glm::vec3 pos;
+		int teamScore;
+		int holder;
+		bool stolen;
+		Flag() = default;
+		Flag(Team team, glm::vec3 pos, int teamScore, int holder, bool stolen)
+			:team(team), pos (pos), teamScore(teamScore), holder(holder), stolen(stolen) {}
+	};
 	
 }

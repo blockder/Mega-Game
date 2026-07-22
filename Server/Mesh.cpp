@@ -323,10 +323,10 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 		glm::vec3 currentHit;
 		if (Math::interTriangle(t1, t2, t3, loc, ray, currentHit))
 		{
-			touch = true;
 			float distance = glm::distance(loc, currentHit);
 			if (distance < minDistance && glm::dot(currentHit - loc, ray) > 0)
 			{
+				touch = true;
 				minDistance = distance;
 				hit = currentHit;
 			}
@@ -334,4 +334,109 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 	}
 	return touch;
 }
+bool Mesh::inside(Mesh& other)
+{
+	//early check
+	if (glm::distance(center, other.center) > getRadious() + other.getRadious())
+		return false;
 
+	//SAT 
+	std::vector<glm::vec3> axises = findNormals(*this, other);
+
+	for (glm::vec3& axis : axises)
+	{
+		float bmax, bmin, omax, omin;
+		this->projectAxis(axis, bmax, bmin);
+		other.projectAxis(axis, omax, omin);
+
+		float d1 = bmax - omin;
+		float d2 = omax - bmin;
+
+		//return if fine one axis with seperation
+		if (d1 < 0 || d2 < 0)
+			return false;
+
+	}
+	return true;
+	
+}
+std::vector<glm::vec3> Mesh::findNormals(Mesh& mesh1, Mesh& mesh2)
+{
+	std::vector<glm::vec3> normals;
+	std::vector<glm::vec3> normals1;
+	std::vector<glm::vec3> normals2;
+	for (int i = 0; i < mesh1.vertices.size() / 3; i++)
+	{
+		glm::vec3 bodyNormal = mesh1.rotation.rotate(mesh1.vertices[i * 3].normal);
+		bool exist = false;
+		for (glm::vec3& normal : normals1)
+		{
+			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			{
+				exist = true;
+				break;
+			}
+		}
+		if (!exist)
+			normals1.push_back(bodyNormal);
+	}
+	for (int i = 0; i < mesh2.vertices.size() / 3; i++)
+	{
+		glm::vec3 bodyNormal = mesh2.rotation.rotate(mesh2.vertices[i * 3].normal);
+		bool exist = false;
+		for (glm::vec3& normal : normals2)
+		{
+			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			{
+				exist = true;
+				break;
+			}
+		}
+		if (!exist)
+			normals2.push_back(bodyNormal);
+	}
+
+
+	//delete duplicates for both
+	for (int i = 0; i < normals1.size(); i++)
+	{
+		for (int k = 0; k < normals2.size(); k++)
+		{
+			if (std::abs(glm::dot(normals2[k], normals1[i])) == 1)
+			{
+				normals2.erase(normals2.begin() + k);
+				k--;
+			}
+		}
+	}
+
+	//add to everything
+	normals.insert(normals.end(), normals1.begin(), normals1.end());
+	normals.insert(normals.end(), normals2.begin(), normals2.end());
+
+	//add cross product
+	for (glm::vec3& bodyNormal : normals1)
+	{
+		for (glm::vec3& otherNormal : normals2)
+		{
+			glm::vec3 newNormal = glm::cross(bodyNormal, otherNormal);
+			if (glm::length(newNormal) > 0.01f)
+			{
+				newNormal = glm::normalize(newNormal);
+				normals.push_back(newNormal);
+			}
+		}
+	}
+
+	return normals;
+}
+void Mesh::projectAxis(glm::vec3 axis, float& max, float& min)
+{
+	max = min = glm::dot(axis, worldSpace(points[0]));
+	for (glm::vec3& point : points)
+	{
+		float projection = glm::dot(axis, worldSpace(point));
+		max = std::max(max, projection);
+		min = std::min(min, projection);
+	}
+}

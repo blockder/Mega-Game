@@ -19,7 +19,7 @@ public:
 	static bool insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 l1, glm::vec3 l2, glm::vec3& inter);
 	static float planeDistance(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 point);
 	static std::vector<glm::vec3> chunkLine(glm::vec3 loc, glm::vec3 direction, float chunkSize, int amount);
-	static int roundUp(float num);
+	static int roundDown(float num);
 private:
 	static glm::vec3 getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3);
 };

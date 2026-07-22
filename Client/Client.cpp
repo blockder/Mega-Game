@@ -4,7 +4,6 @@
 #include<glm/glm.hpp>
 #include"Client.h"
 #include"Mesh.h"
-#include"Mesh.h"
 #include"Camera.h"
 #include"RigidBody.h"
 #include"Math.h"
@@ -15,6 +14,7 @@
 #include"Grid.h"
 #include"Interpolator.h"
 #include"Square.h"
+#include"Flag.h"
 
 
 //window settings
@@ -31,6 +31,7 @@ int TPS = 20;
 float chunkSize = 1.0f;
 Camera camera(screenWidth, screenHeight);
 World world;
+
 
 
 
@@ -84,7 +85,6 @@ int main()
 	world = World(chunkSize);
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
 
-
 	
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
@@ -94,7 +94,7 @@ int main()
 	
 	//create player
 	Hitbox playerHitbox(glm::vec3(0,3,0), 0.895, 0.895, 1.92, "Textures/blank.png");
-	Tank player(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 10.0, 0, true);
+	Tank player(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 10.0, 0, true, Packet::Team::blue);
 	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1,0,0));
 	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0,1,0));
 	
@@ -188,6 +188,9 @@ void frameTick(float time)
 		player.interpolate((float)TPS / FPS);
 	}
 
+	//update team flags
+	world.updateFlags();
+
 	//collision detection
 	Sphere playerBoundingBox(player.hitbox.center, player.hitbox.getRadious());
 	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
@@ -209,8 +212,9 @@ void frameTick(float time)
 	//collision resolution
 	Collision::applyCollision();
 
+
 	
-	camera.move(window);
+	camera.move(player);
 
 }
 
@@ -239,7 +243,8 @@ void draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 		player.gun->draw(render3d, effect3d, camera);
 	}
 
-	
+	world.red.draw(effect3d, camera);
+	world.blue.draw(effect3d, camera);
 
 	// display what was drawn
 	glfwSwapBuffers(window);
@@ -283,10 +288,13 @@ void handleEvents(Message& events)
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				float mass = event.readSimple<float>();
+				Packet::Team team = event.readSimple<Packet::Team>();
+				int health = event.readSimple<int>();
 
 				//create player
 				Hitbox hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png");
-				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), mass, playerId, false);
+				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), mass, playerId, false, team);
+				world.players.back().health = health;
 			}
 			if (header == "setId")
 			{
@@ -314,6 +322,33 @@ void handleEvents(Message& events)
 			{
 				world.getPlayer(playerId).gun->startAnimation();
 			}
+		}
+		if (header == "flag")
+		{
+			Packet::Flag flag = event.readSimple<Packet::Flag>();
+			if (flag.team == Packet::Team::red)
+			{
+				world.red.teamScore = flag.teamScore;
+				world.red.holder = flag.holder;
+				world.red.stolen = flag.stolen;
+				if (!flag.stolen)
+				{
+					world.red.hitbox.center = flag.pos;
+					world.red.model.center = flag.pos;
+				}
+			}
+			if (flag.team == Packet::Team::blue)
+			{
+				world.blue.teamScore = flag.teamScore;
+				world.blue.holder = flag.holder;
+				world.blue.stolen = flag.stolen;
+				if (!flag.stolen)
+				{
+					world.blue.hitbox.center = flag.pos;
+					world.blue.model.center = flag.pos;
+				}
+			}
+			continue;
 		}
 	}
 }

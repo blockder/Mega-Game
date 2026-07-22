@@ -2,6 +2,7 @@
 #include<vector>
 #include"Grid.h"
 #include <memory>
+#include"Flag.h"
 
 class Hitbox;
 class Model;
@@ -18,6 +19,8 @@ public:
 	std::vector<Tank> players;
 	Tank* player;
 	Grid chunks;
+	Flag red;
+	Flag blue;
 
 
 	World() = default;
@@ -28,9 +31,13 @@ public:
 	Tank& getPlayer(int playerId);
 	TankBase getBase(std::string baseName);
 	std::unique_ptr<Gun> getGun(std::string topname);
+	void updateFlags();
 
 private:
+	glm::vec3 redBase;
+	glm::vec3 blueBase;
 	std::vector<Model> preloaded;
 	std::vector<TankBase> bases;
 	std::vector<std::unique_ptr<Gun>> guns;
+	void createTeamFlags();
 };

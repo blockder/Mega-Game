@@ -8,7 +8,7 @@ Bar::Bar(glm::vec2 center, float width, float height, glm::vec3 color)
 	t = 1;
 	speed = 0;
 
-	square = Square(center, width, height, "Textures/blank.png");
+	square = Square(glm::vec3(center, 0), width, height, "Textures/blank.png");
 	square.setColor(color);
 
 }

@@ -12,15 +12,12 @@ struct doubleArray
 template<typename T>
 inline T& doubleArray<T>::operator[](int i)
 {
-	if (i == 0)
-		throw std::out_of_range("index 0 is not allowed");
-
 	//positive
-	if (i > 0)
+	if (i >= 0)
 	{
-		if (positive.size() < i)
-			positive.resize(i);
-		return positive[i - 1];
+		if (positive.size() <= i)
+			positive.resize(i + 1);
+		return positive[i];
 	}
 
 	//negative

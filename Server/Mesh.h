@@ -23,9 +23,12 @@ public:
 
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
+	bool inside(Mesh& other);
 private:
 	void createHitBox(float width, float height, float depth);
 	void loadMesh(const char* modelFile);
 	static Vertex readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec3>& points);
 	static std::vector<TransformMesh> getTransforms(const char* file);
+	static std::vector<glm::vec3> findNormals(Mesh& mesh1, Mesh& mesh2);
+	void projectAxis(glm::vec3 axis, float& max, float& min);
 };

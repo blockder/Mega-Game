@@ -3,6 +3,15 @@
 World::World(float chunkSize)
 {
 	chunks = Grid(chunkSize);
+
+	//create flags
+	glm::vec3 redBase = glm::vec3(10, 0, 0);
+	glm::vec3 blueBase = glm::vec3(-10, 0, 0);
+	Mesh flagHitbox(glm::vec3(0), 0.25, 1, 0.25);
+	red = Flag(flagHitbox, redBase, Packet::Team::red);
+	blue = Flag(flagHitbox, blueBase, Packet::Team::blue);
+	red.hitbox.center = redBase;
+	blue.hitbox.center = blueBase;
 }
 Player& World::getPlayer(int playerId)
 {
@@ -12,6 +21,7 @@ Player& World::getPlayer(int playerId)
 			return player;
 	}
 
+	std::cout << "player doesn't exist" << std::endl;
 	throw std::invalid_argument("invalid player id");
 }
 
@@ -68,7 +78,7 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance, int renderD
 	for (; chunkNum < chunkList.size(); chunkNum++)
 	{
 		glm::vec3& chunkCoordinate = chunkList[chunkNum];
-		std::vector<int> blocks = chunks.getData(chunkCoordinate.x, chunkCoordinate.y, chunkCoordinate.z);
+		std::vector<int> blocks = chunks.getData(chunkCoordinate);
 		for (; i < blocks.size(); i++)
 		{
 			Mesh& block = collisionMap[blocks[i]];
@@ -120,4 +130,85 @@ void World::loadMap(const char* modelfile, const char* transformFile)
 		Sphere boundingBox(collisionMap[i].center, collisionMap[i].getRadious());
 		chunks.insert(boundingBox, i);
 	}
+}
+void::World::sendPlayerMovement(Network::Server& server)
+{
+	for (Player& player : playerlist)
+	{
+		Packet::BodyState bodyState(player.hitbox.center, player.hitbox.rotation, player.velocity, player.angularVelocity);
+
+		Message output("player");
+		output.addSimple(player.id);
+		output.add("movement");
+		output.addSimple(bodyState);
+		output.addSimple(player.gunRotation);
+		server.addUpdate(output, player.client, Network::ALL);
+	}
+}
+void World::sendFlags(Network::Server& server)
+{
+	//steal red
+	if (stoleFlag(red))
+		red.sendFlag(server);
+
+	//steal blue
+	if (stoleFlag(blue))
+		blue.sendFlag(server);
+
+	//drop red
+	if (red.stolen && getPlayer(red.holder).health == 0)
+	{
+		dropFlag(red);
+		red.sendFlag(server);
+	}
+
+	//drop blue
+	if (blue.stolen && getPlayer(blue.holder).health == 0)
+	{
+		dropFlag(blue);
+		blue.sendFlag(server);
+	}
+}
+
+void World::dropFlag(Flag& flag)
+{
+	Mesh& hitbox = getPlayer(flag.holder).hitbox;
+	float distance;
+	if (hitMap(hitbox.center , glm::vec3(0, -1, 0), distance, 10))
+	{
+		glm::vec3 dropPoint = hitbox.center + glm::vec3(0, -1, 0) * (distance - flag.hitbox.scale.y);
+		flag.hitbox.center = dropPoint;
+	}
+	else
+	{
+		flag.hitbox.center = flag.base;
+	}
+	flag.stolen = false;
+	flag.holder = -1;
+}
+bool World::stoleFlag(Flag& flag)
+{
+	if (flag.stolen)
+		return false;
+
+	for (Player& player : playerlist)
+	{
+		if (player.hitbox.inside(flag.hitbox))
+		{
+			if (player.health == 0)
+				continue;
+
+			if (player.team == flag.team)
+			{
+				flag.hitbox.center = flag.base;
+			}
+			else
+			{
+				flag.holder = player.id;
+				flag.stolen = true;
+			}
+			return true; 
+		}
+	}
+	return false;
 }

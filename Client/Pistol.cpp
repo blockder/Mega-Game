@@ -26,7 +26,7 @@ void Pistol::draw(Shader& shaderProgram, Shader& effect, Camera& camera)
 	//draw muzzle flash
 	if (flashTimer.step())
 	{
-		muzzleFlash.scale = (1 - (float)flashTimer.time/flashTimer.duration) * glm::vec3(0.8, 0.8, 0.5) * 1.5f;
+		muzzleFlash.scale = (1 - (float)flashTimer.time/flashTimer.duration) * glm::vec3(1.5, 1.5, 0.5) * 2.0f;
 		glDepthMask(GL_FALSE);
 		muzzleFlash.draw(effect, camera);
 		glDepthMask(GL_TRUE);

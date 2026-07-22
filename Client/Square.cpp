@@ -1,8 +1,11 @@
 #include"Square.h"
+#include"Camera.h"
+#include<glm/gtc/matrix_transform.hpp>
+#include<glm/gtc/type_ptr.hpp>
 
-Square::Square(glm::vec2 center, float width, float height, const char* texture) : Mesh(texture)
+Square::Square(glm::vec3 center, float width, float height, const char* texture) : Mesh(texture)
 {
-	this->center = glm::vec3(center, 0);
+	this->center = center;
 	this->width = width;
 	this->height = height;
 	this->scale = glm::vec3(width, height, 0);
@@ -38,5 +41,17 @@ void Square::createSquare()
 
 void Square::draw(Shader& shaderProgram)
 {
+	Mesh::draw(shaderProgram);
+}
+void Square::draw(Shader& shaderProgram, Camera& camera)
+{
+	shaderProgram.Active();
+
+	//send camera matrix
+	glUniformMatrix4fv(glGetUniformLocation(shaderProgram.id, "camera"), 1, GL_FALSE, glm::value_ptr(camera.getMatrix()));
+
+	//send camera location
+	glUniform3fv(glGetUniformLocation(shaderProgram.id, "cameraLoc"), 1, glm::value_ptr(camera.location));
+
 	Mesh::draw(shaderProgram);
 }

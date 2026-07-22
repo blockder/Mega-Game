@@ -28,6 +28,7 @@ public:
 
 	std::vector<int> getData(Sphere& boundingBox);
 	std::vector<int> getData(int x, int y, int z);
+	std::vector<int> getData(glm::vec3 chunk);
 
 private:
 	doubleArray<doubleArray<doubleArray<std::vector<int>>>> grid;

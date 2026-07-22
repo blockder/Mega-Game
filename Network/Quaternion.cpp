@@ -30,7 +30,22 @@ Quaternion::Quaternion(glm::vec3 axis, float rads)
 
 	normalize();
 }
+Quaternion::Quaternion(glm::vec3 startRot, glm::vec3 endRot)
+{
+	startRot = glm::normalize(startRot);
+	endRot = glm::normalize(endRot);
+	glm::vec3 rotationAxis = glm::normalize(glm::cross(startRot, endRot));
+	float cosAngle = glm::dot(startRot, endRot);
+	float cos = glm::sqrt((1 + cosAngle)/2);
+	float sin = glm::sqrt((1 - cosAngle)/2);
 
+	w = cos;
+	i = sin * rotationAxis.x;
+	j = sin * rotationAxis.y;
+	k = sin * rotationAxis.z;
+	normalize();
+	
+}
 
 Quaternion Quaternion::operator*(Quaternion q2)
 {

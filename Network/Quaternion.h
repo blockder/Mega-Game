@@ -12,6 +12,7 @@ public:
 	Quaternion();
 	Quaternion(float w, float i, float j, float k);
 	Quaternion(glm::vec3 axis, float rads);
+	Quaternion(glm::vec3 startRot, glm::vec3 endRot);
 
 	Quaternion operator*(Quaternion other);
 

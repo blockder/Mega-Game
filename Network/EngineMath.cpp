@@ -92,60 +92,84 @@ std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float
 	glm::vec3 n;
 
 	//find first chunk
-	n.x = roundUp(loc.x / chunkSize);
-	n.y = roundUp(loc.y / chunkSize);
-	n.z = roundUp(loc.z / chunkSize);
+	n.x = roundDown(loc.x / chunkSize);
+	n.y = roundDown(loc.y / chunkSize);
+	n.z = roundDown(loc.z / chunkSize);
 	chunkList.push_back(n);
 	amount--;
 
 	//find more chunks
-	int xStep = direction.x > 0 ? 1 : -1;
-	int yStep = direction.y > 0 ? 1 : -1;
-	int zStep = direction.z > 0 ? 1 : -1;
+	glm::vec3 chunkOffset(0);
+	int xStep = 1, yStep = 1, zStep = 1;
+	if (direction.x < 0)
+	{
+		xStep = -1;
+		chunkOffset.x = -1;
+		n.x++;
+	}
+	if (direction.y < 0)
+	{
+		yStep = -1;
+		chunkOffset.y = -1;
+		n.y++;
+	}
+	if (direction.z < 0)
+	{
+		zStep = -1;
+		chunkOffset.z = -1;
+		n.z++;
+	}
+	
+	float maxStep = 3 * chunkSize;
 	while (amount > 0)
 	{
 		//find t
-		float tx, ty, tz;
-		if (direction.x != 0) tx = ((n.x + xStep) * chunkSize - loc.x) / direction.x;
-		else tx = 2 * chunkSize;
-		if (direction.y != 0) ty = ((n.y + yStep) * chunkSize - loc.y) / direction.y;
-		else ty = 2 * chunkSize;
-		if (direction.z != 0) tz = ((n.z + zStep) * chunkSize - loc.z) / direction.z;
-		else tz = 2 * chunkSize;
-
+		float tx = maxStep, ty = maxStep, tz = maxStep;
+		if (direction.x != 0)	tx = ((n.x + xStep) * chunkSize - loc.x) / direction.x;
+		if (direction.y != 0)	ty = ((n.y + yStep) * chunkSize - loc.y) / direction.y;
+		if (direction.z != 0)	tz = ((n.z + zStep) * chunkSize - loc.z) / direction.z;
+		
 		//find minimun t
+		float minT;
 		if (tx < ty)
 		{
 			if (tx < tz)
+			{
 				n.x += xStep;
-			
+				minT = tx;
+			}
 			else
+			{
 				n.z += zStep;
+				minT = tz;
+			}
 		}
 		else
 		{
 			if (ty < tz)
+			{
 				n.y += yStep;
-	
+				minT = ty;
+			}
 			else
+			{
 				n.z += zStep;
+				minT = tz;
+			}
 		}
+		//update loc
+		loc += direction * minT;
 
-		//check if n is zero
-		if (n.x == 0) n.x += xStep;
-		if (n.y == 0) n.y += yStep;
-		if (n.z == 0) n.z += zStep;
-
-		//update n
-		chunkList.push_back(n);
+		//add chunk
+		chunkList.push_back(n + chunkOffset);
 		amount--;
 	}
 	return chunkList;
 }
 
-int Math::roundUp(float num)
+int Math::roundDown(float num)
 {
-	if (num > 0)
-		return (int)(num + 1);
-	return (int)(num - 1);
+	if (num >= 0)
+		return int(num);
+	return int(num - 1);
 }

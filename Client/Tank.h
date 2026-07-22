@@ -29,13 +29,15 @@ public:
 
 	//properties
 	int id;
+	Packet::Team team;
 	float health;
 	Interpolator tsPos;
 	Interpolator tsRot;
 	Interpolator tsTopRot;
 
+
 	Tank() = default;
-	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable);
+	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team);
 
 	void movement(GLFWwindow* window, float time);
 	void interpolate(float step);
