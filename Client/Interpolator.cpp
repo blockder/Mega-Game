@@ -1,4 +1,5 @@
 #include "Interpolator.h"
+#include<iostream>
 
 Interpolator::Interpolator()
 {
@@ -50,3 +51,21 @@ std::vector<float> Interpolator::interpolate(float step)
 	}
 	return state;
 }
+
+glm::vec3 Interpolator::toVec(std::vector<float> array)
+{
+	if(array.size() == 3)
+		return glm::vec3(array[0], array[1], array[2]);
+	std::cout << "can't convery array to vec3" << std::endl;
+	return glm::vec3(0);
+}
+
+Quaternion Interpolator::toQuat(std::vector<float> array)
+{
+	if (array.size() == 4)
+		return Quaternion(array[0], array[1], array[2], array[3]);
+	std::cout << "can't convery array to quaternion" << std::endl;
+	return Quaternion();
+}
+
+

@@ -29,6 +29,9 @@ public:
 	void sendFlags(Network::Server& server);
 	void sendPlayerMovement(Network::Server& server);
 private:
-	void dropFlag(Flag& flag);
+	glm::vec3 blueBase;
+	glm::vec3 redBase;
+	bool dropFlag(Flag& flag);
 	bool stoleFlag(Flag& flag);
+	bool score(Flag& flag);
 };

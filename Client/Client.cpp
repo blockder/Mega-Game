@@ -63,12 +63,15 @@ int main()
 	glfwMakeContextCurrent(window);
 	gladLoadGL();
 
+	
+
 	//openGL settings
 	glViewport(0, 0, screenWidth, screenHeight);
 	glClearColor(0.3f, 0.5f, 0.5f, 1.0f);
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	
 
 	//initiate network
 	WSADATA wsaData;
@@ -85,6 +88,7 @@ int main()
 	world = World(chunkSize);
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
 
+	
 	
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
@@ -156,11 +160,26 @@ int main()
 void gameTick(float time)
 {
 	listen();
+	Tank& player = *world.player;
 
 	//send player movement
-	world.player->sendMovement(client);
+	player.sendMovement(client);
 
+	//death progression
+	if (player.health > 0)
+	{
+		player.fire(client, window);
+	}
+	else
+	{
+		player.deathAnimation.deathProgression();
+	}
 
+	for (Tank& otherPlayer : world.players)
+	{
+		if (otherPlayer.health == 0)
+			otherPlayer.deathAnimation.deathProgression();
+	}
 
 	//send messages to server
 	client.sendEvents();
@@ -170,26 +189,15 @@ void gameTick(float time)
 void frameTick(float time)
 {
 	Tank& player = *world.player;
-	
+
 	player.movement(window, time);
-	player.fire(client, window);
 
 	//gravity
-	player.physics.addForce(glm::vec3(0,-1,0) * 10.0f / player.physics.inverseMass );
-	
+	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 
 	//integrate players
 	player.physics.integrate(time);
-	
 
-	//interpolate
-	for (Tank& player : world.players)
-	{
-		player.interpolate((float)TPS / FPS);
-	}
-
-	//update team flags
-	world.updateFlags();
 
 	//collision detection
 	Sphere playerBoundingBox(player.hitbox.center, player.hitbox.getRadious());
@@ -200,22 +208,51 @@ void frameTick(float time)
 		if (collide)
 			player.base.onGround = true;
 	}
-	//collision between players
+
+
+	if (player.health > 0)
+	{
+		player.gun->reloadAnimation(player.ammoBar, (float)FPS / TPS);
+
+		//collision between players
+		for (Tank& otherPlayer : world.players)
+		{
+			if (otherPlayer.health == 0)
+				continue;
+
+			bool collide = Collision::inside(player.physics, otherPlayer.physics);
+			if (collide)
+				player.base.onGround = true;
+		}
+	}
+	else
+	{
+		player.deathAnimation.deathAnimation((float)FPS / TPS);
+		player.deathAnimation.respawn(client, camera, (float)FPS/TPS, glm::vec3(0,3,0));
+
+	}
+
+
+	//other players
 	for (Tank& otherPlayer : world.players)
 	{
-		bool collide = Collision::inside(player.physics, otherPlayer.physics);
-		if (collide)
-			player.base.onGround = true;
+		otherPlayer.interpolate((float)TPS / FPS);
+
+		if (otherPlayer.health == 0)
+		{
+			otherPlayer.deathAnimation.deathAnimation((float)FPS / TPS);
+		}
 	}
 
 	
+
+	//update team flags
+	world.updateFlags();
+
 	//collision resolution
 	Collision::applyCollision();
 
-
-	
 	camera.move(player);
-
 }
 
 void draw(Shader& render3d, Shader& render2d, Shader& effect3d)
@@ -231,16 +268,14 @@ void draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 	}
 
 	//draw player
-	world.player->base.model.draw(render3d, camera);
-	world.player->gun->draw(render3d, effect3d,  camera);
+	world.player->draw(render3d, effect3d, camera);
 	world.player->hpBar.draw(render2d);
 	world.player->ammoBar.draw(render2d);
 
 	//draw all players
 	for (Tank& player : world.players)
 	{
-		player.base.model.draw(render3d, camera);
-		player.gun->draw(render3d, effect3d, camera);
+		player.draw(render3d, effect3d, camera);
 	}
 
 	world.red.draw(effect3d, camera);
@@ -311,13 +346,6 @@ void handleEvents(Message& events)
 					}
 				}
 			}
-			if (header == "hit")
-			{
-				float damage = event.readSimple<float>();
-				world.player->health -= damage;
-				world.player->hpBar.setProgress(world.player->health / world.player->base.maxHealth);
-
-			}
 			if (header == "fire")
 			{
 				world.getPlayer(playerId).gun->startAnimation();
@@ -379,6 +407,17 @@ void handleUpdates(Message& updates)
 				
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;
+			
+			}
+			if (header == "health")
+			{
+				float health = update.readSimple<float>();
+				Tank& player = world.getPlayer(id);
+				player.health = health;
+				player.hpBar.setProgress(player.health / player.base.maxHealth);
+				if(player.health == player.base.maxHealth)
+					player.deathAnimation.respawn();
+
 			}
 			continue;
 		}

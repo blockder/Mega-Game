@@ -152,6 +152,7 @@
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="DeathAnimation.cpp" />
     <ClCompile Include="Flag.cpp" />
     <ClCompile Include="Gun.cpp" />
     <ClCompile Include="Hitbox.cpp" />
@@ -173,6 +174,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bar.h" />
+    <ClInclude Include="DeathAnimation.h" />
     <ClInclude Include="Flag.h" />
     <ClInclude Include="Pistol.h" />
     <ClInclude Include="TankBase.h" />

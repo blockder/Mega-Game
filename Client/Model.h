@@ -13,12 +13,14 @@ public:
 	Model() = default;
 	Model(const char* texture);
 	Model(const char* name, const char* file, const char* texture);
+	Model(const Model& other);
 	static std::vector<Model> loadModels(const char* file, const char* transformFile, const char* materials);
 
 	void draw(Shader& shaderProgram, Camera& camera);
 
 	
 private:
+	std::string textureName;
 	void loadModel(const char* file);
 	static Vertex readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoord, std::vector<glm::vec3>& points);
 	static std::vector<TransformMesh> getTransforms(const char* file);

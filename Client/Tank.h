@@ -8,6 +8,7 @@
 #include"TankBase.h"
 #include"Gun.h"
 #include <memory>
+#include"DeathAnimation.h"
 
 namespace Network { class Client; }
 
@@ -15,6 +16,7 @@ namespace Network { class Client; }
 
 class Tank
 {
+	friend class DeathAnimation;
 public:
 	//movement
 	Hitbox hitbox;
@@ -25,6 +27,7 @@ public:
 	std::unique_ptr<Gun> gun;
 	Bar hpBar;
 	Bar ammoBar;
+	DeathAnimation deathAnimation;
 	
 
 	//properties
@@ -39,6 +42,7 @@ public:
 	Tank() = default;
 	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team);
 
+	void draw(Shader& render3d, Shader& effect, Camera& camera); 
 	void movement(GLFWwindow* window, float time);
 	void interpolate(float step);
 	void sendTank(Network::Client& client);
@@ -46,5 +50,9 @@ public:
 	void fire(Network::Client& client, GLFWwindow* window);
 private:
 	bool spacePress;
+	void setCenter(glm::vec3 center);
+	void setRotation(Quaternion rotation);
+
+
 
 };

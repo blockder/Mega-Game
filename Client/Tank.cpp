@@ -1,6 +1,7 @@
 #include"Tank.h"
 #include"Client.h"
 #include"Pistol.h"
+#include"Camera.h"
 
 Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team)
 {
@@ -11,6 +12,7 @@ Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, i
 	//visual
 	this->base = base;
 	this->gun = std::move(gun);
+	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
 
 	//properties
 	this->id = id;
@@ -18,19 +20,43 @@ Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, i
 	health = base.maxHealth;
 	spacePress = false;
 
+
 }
 
+void Tank::draw(Shader& render3d, Shader& effect, Camera& camera)
+{
+	
+	base.model.draw(render3d, camera);
+	gun->draw(render3d, effect, camera);
+
+}
+void Tank::setCenter(glm::vec3 center)
+{
+	hitbox.center = center;
+	base.model.center = center;
+	gun->model.center = center;
+}
+void Tank::setRotation(Quaternion rotation)
+{
+	hitbox.rotation = rotation;
+	base.model.rotation = rotation;
+	gun->model.rotation = rotation * gun->rotation;
+}
 void Tank::movement(GLFWwindow* window, float time)
 {
+
 	base.movement(window, time, physics);
 	gun->movement(window, time);
 	
 	//set model state
-	base.model.center = hitbox.center;
-	base.model.rotation = hitbox.rotation;
-	gun->model.center = hitbox.center;
-	gun->model.rotation = hitbox.rotation * gun->getRotation();
+	setCenter(hitbox.center);
+	setRotation(hitbox.rotation);
 
+	if (glfwGetKey(window, GLFW_KEY_K) == GLFW_PRESS)
+	{
+		health = 0;
+	}
+	
 }
 
 void Tank::sendTank(Network::Client& client)
@@ -83,11 +109,9 @@ void Tank::interpolate(float step)
 	Quaternion rotation(newRotation[0], newRotation[1], newRotation[2], newRotation[3]);
 	Quaternion topRotation(newTopRotation[0], newTopRotation[1], newTopRotation[2], newTopRotation[3]);
 
-	hitbox.center = pos;
+	setCenter(pos);
 	hitbox.rotation = rotation;
-	base.model.center = pos;
 	base.model.rotation = rotation;
-	gun->model.center = pos;
 	gun->model.rotation = topRotation;
 
 }
@@ -96,3 +120,4 @@ void Tank::fire(Network::Client& client, GLFWwindow* window)
 {
 	gun->fire(*this, client, window);
 }
+

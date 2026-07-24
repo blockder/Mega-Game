@@ -10,6 +10,7 @@ public:
 	float mass;
 	glm::vec3 size;
 	bool onGround;
+	bool locked;
 
 
 	TankBase() = default;

@@ -37,7 +37,9 @@ int main()
 	//create world
 	world = World(10);
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
+	std::cout << "loaded map" << std::endl;
 
+	
 
 	//game loop
 	double currentTime = 0, prevTick = 0;
@@ -58,6 +60,8 @@ void gameTick()
 
 	world.sendPlayerMovement(server);
 	world.sendFlags(server);
+
+	
 
 	server.sendEvents(false);
 	server.sendUpdates();
@@ -205,9 +209,9 @@ void handleEvents(Message& events, int client)
 				//send hit message
 				Message output("player");
 				output.addSimple(playerId);
-				output.add("hit");
-				output.addSimple(bullet.damage);
-				server.addEvent(output, player.client, Network::ONE, false);
+				output.add("health");
+				output.addSimple(player.health);
+				server.addUpdate(output, -1, Network::ALL);
 			}
 			continue;
 		}
@@ -240,6 +244,21 @@ void handleUpdates(Message& updates, int client)
 				player.velocity = bodyState.velocity;
 				player.angularVelocity = bodyState.angularVelocity;
 
+			}
+			if (header == "health")
+			{
+				float health = update.readSimple<float>();
+				Player& player = world.getPlayer(id);
+
+				//update player health
+				player.health = health;
+
+				//send update to everyone
+				Message output("player");
+				output.addSimple(id);
+				output.add("health");
+				output.addSimple(health);
+				server.addUpdate(output, player.client, Network::ALL);
 			}
 		}
 	}

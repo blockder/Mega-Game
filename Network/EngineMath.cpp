@@ -169,7 +169,11 @@ std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float
 
 int Math::roundDown(float num)
 {
+	int round = int(num);
+	if (round == num)
+		return round;
+
 	if (num >= 0)
-		return int(num);
-	return int(num - 1);
+		return round;
+	return round - 1;
 }

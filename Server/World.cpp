@@ -5,8 +5,8 @@ World::World(float chunkSize)
 	chunks = Grid(chunkSize);
 
 	//create flags
-	glm::vec3 redBase = glm::vec3(10, 0, 0);
-	glm::vec3 blueBase = glm::vec3(-10, 0, 0);
+	redBase = glm::vec3(10, 0, 0);
+	blueBase = glm::vec3(-10, 0, 0);
 	Mesh flagHitbox(glm::vec3(0), 0.25, 1, 0.25);
 	red = Flag(flagHitbox, redBase, Packet::Team::red);
 	blue = Flag(flagHitbox, blueBase, Packet::Team::blue);
@@ -70,6 +70,7 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance, int renderD
 	//get all chunks to be checked
 	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, renderDistance);
 
+	
 	bool hitMap = false;
 	int chunkNum = 0;
 	int i = 0;
@@ -79,9 +80,11 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance, int renderD
 	{
 		glm::vec3& chunkCoordinate = chunkList[chunkNum];
 		std::vector<int> blocks = chunks.getData(chunkCoordinate);
+		
 		for (; i < blocks.size(); i++)
 		{
 			Mesh& block = collisionMap[blocks[i]];
+			
 			glm::vec3 hit;
 			if (block.touchRay(loc, ray, hit))
 			{
@@ -155,24 +158,37 @@ void World::sendFlags(Network::Server& server)
 	if (stoleFlag(blue))
 		blue.sendFlag(server);
 
-	//drop red
-	if (red.stolen && getPlayer(red.holder).health == 0)
+	// red
+	if (dropFlag(red))
 	{
-		dropFlag(red);
 		red.sendFlag(server);
-	}
-
-	//drop blue
-	if (blue.stolen && getPlayer(blue.holder).health == 0)
-	{
-		dropFlag(blue);
 		blue.sendFlag(server);
+	}
+	
+
+	// blue
+	if (dropFlag(blue))
+	{
+		blue.sendFlag(server);
+		red.sendFlag(server);
 	}
 }
 
-void World::dropFlag(Flag& flag)
+bool World::dropFlag(Flag& flag)
 {
-	Mesh& hitbox = getPlayer(flag.holder).hitbox;
+	if (!flag.stolen)
+		return false;
+
+	Player& holder = getPlayer(flag.holder);
+
+	//player alive
+	if (holder.health > 0)
+	{
+		return score(flag);
+	}
+
+	//drop flag
+	Mesh& hitbox = holder.hitbox;
 	float distance;
 	if (hitMap(hitbox.center , glm::vec3(0, -1, 0), distance, 10))
 	{
@@ -185,6 +201,9 @@ void World::dropFlag(Flag& flag)
 	}
 	flag.stolen = false;
 	flag.holder = -1;
+
+
+	return true;
 }
 bool World::stoleFlag(Flag& flag)
 {
@@ -211,4 +230,28 @@ bool World::stoleFlag(Flag& flag)
 		}
 	}
 	return false;
+}
+
+bool World::score(Flag& flag)
+{
+	Player& holder = getPlayer(flag.holder);
+
+	//holder flag
+	Flag* holderFlag = &red;
+	if (holder.team == Packet::Team::blue)
+	{
+		holderFlag = &blue;
+	}
+	
+
+	if (glm::distance(holder.hitbox.center, holderFlag->base) < 2.0) 
+	{
+		holderFlag->teamScore++;
+		flag.hitbox.center = flag.base;
+		flag.stolen = false;
+		flag.holder = -1;
+		return true;
+	}
+	return false;
+
 }

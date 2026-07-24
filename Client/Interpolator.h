@@ -18,5 +18,8 @@ public:
 	Interpolator(float start, float end);
 
 	std::vector<float> interpolate(float step);
-
+	static glm::vec3 toVec(std::vector<float> array);
+	static Quaternion toQuat(std::vector<float> array);
 };
+
+

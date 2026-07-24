@@ -9,15 +9,26 @@
 Model::Model(const char* name, const char* file, const char* texture) : Mesh(texture)
 {
 	this->name = name;
+	this->textureName = texture;
 	loadModel(file);
 
 	loadVBO();
 }
 Model::Model(const char* texture) : Mesh(texture)
 {
-
+	this->textureName = texture;
 }
-
+Model::Model(const Model& other) : Mesh(other.textureName.c_str())
+{
+	this->name = other.name;
+	this->textureName = other.textureName;
+	this->center = other.center;
+	this->rotation = other.rotation;
+	this->scale = other.scale;
+	this->vertices = other.vertices;
+	this->points = other.points;
+	loadVBO();
+}
 
 std::vector<Model> Model::loadModels(const char* sourceFile, const char* transformFile,  const char* materialFile)
 {
@@ -41,7 +52,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 	std::vector<glm::vec2> texCoord;
 	std::vector<glm::vec3> normals;
 	std::vector<glm::vec3> points;
-	Model currentModel;
+	Model currentModel("Textures/blank.png");
 	std::string line;
 	while (std::getline(file, line))
 	{
@@ -115,6 +126,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 			}
 
 			//load texture
+			currentModel.textureName = mat.textureName;
 			currentModel.setTexture(mat.textureName.c_str());
 		}
 	}

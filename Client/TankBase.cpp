@@ -12,12 +12,12 @@ TankBase::TankBase(Model baseModel, glm::vec3 size, float mass, float speed, flo
 	this->turnAngle = turnAngle;
 	this->maxHealth = maxHealth;
 	onGround = false;
-
+	locked = false;
 }
 
 void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics)
 {
-	if (!onGround) return;
+	if (!onGround || locked) return;
 	onGround = false;
 	Mesh& hitbox = *physics.geometry;
 	friction(window, time, physics);

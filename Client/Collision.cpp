@@ -2,14 +2,11 @@
 #include "EngineMath.h"
 
 std::vector<Contact> Collision::globalContacts;
-RigidBody empty(0, new Mesh(), false);
+RigidBody emptyBody(0, new Mesh(), false);
 
 
 void Collision::applyCollision()
 {
-	//generate contacts
-	
-
 	std::vector<ContactGroup> groups;
 	sort(groups);
 
@@ -56,8 +53,8 @@ bool Collision::inside(RigidBody& r, Mesh& mesh)
 		return false;
 
 	//generate contacts
-	generateContacts(r, empty, *r.geometry, insideR, normal);
-	generateContacts(empty, r, mesh, insideM, -normal);
+	generateContacts(r, emptyBody, *r.geometry, insideR, normal);
+	generateContacts(emptyBody, r, mesh, insideM, -normal);
 	
 	return true;
 }

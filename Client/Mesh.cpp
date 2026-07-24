@@ -4,7 +4,7 @@
 #include"stb/stb_image.h"
 
 
-Mesh::Mesh(const char* texture) : Mesh()
+Mesh::Mesh(const char* texture)
 {
 	center = glm::vec3(0);
 	scale = glm::vec3(1);
@@ -40,6 +40,8 @@ Mesh::Mesh(const char* texture) : Mesh()
 }
 
 
+
+
 void Mesh::draw(Shader& shaderProgram)
 {
 	shaderProgram.Active();
@@ -51,6 +53,9 @@ void Mesh::draw(Shader& shaderProgram)
 
 	//send texture to shader
 	glUniform1i(glGetUniformLocation(shaderProgram.id, "texUnit"), textureUnit);
+
+	//send opacity to shader
+	glUniform1f(glGetUniformLocation(shaderProgram.id, "opacity"), opacity);
 
 	//send movement to shader
 	glUniformMatrix4fv(glGetUniformLocation(shaderProgram.id, "movement"), 1, GL_FALSE, glm::value_ptr(glm::translate(glm::mat4(1.0f), center)));
@@ -127,6 +132,16 @@ void Mesh::setColor(glm::vec3 color)
 		vertex.color = color;
 	}
 	loadVBO();
+}
+
+glm::vec3 Mesh::getColor()
+{
+	return vertices[0].color;
+}
+
+void Mesh::setOpacity(float opacity)
+{
+	this->opacity = opacity;
 }
 
 float Mesh::getRadious()

@@ -15,7 +15,6 @@ Camera::Camera(int screenWidth, int screenHeight)
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 	aspectRatio = (float)screenWidth / screenHeight;
-	
 }
 
 glm::mat4 Camera::getMatrix()
@@ -71,6 +70,9 @@ void Camera::move(GLFWwindow* window)
 }
 void Camera::move(Tank& player)
 {
+	if (player.base.locked)
+		return;
+
 	glm::vec3 up(0, 1, 0);
 	glm::vec3 localFront = player.gun->model.rotation.rotate(glm::vec3(0, 0, 1));
 	localFront -= up * glm::dot(localFront, up);

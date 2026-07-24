@@ -96,6 +96,9 @@
     <ClCompile Include="Flag.cpp">
       <Filter>Source Files\mesh</Filter>
     </ClCompile>
+    <ClCompile Include="DeathAnimation.cpp">
+      <Filter>Source Files\tank</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Camera.h">
@@ -148,6 +151,9 @@
     </ClInclude>
     <ClInclude Include="Flag.h">
       <Filter>Header Files\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="DeathAnimation.h">
+      <Filter>Header Files\tank</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

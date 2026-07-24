@@ -28,7 +28,3 @@ void Gun::movement(GLFWwindow* window, float time)
 	}
 }
 
-Quaternion Gun::getRotation()
-{
-	return rotation;
-}

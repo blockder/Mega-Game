@@ -80,7 +80,9 @@ TankBase World::getBase(std::string baseName)
 	{
 		if (base.model.name == baseName)
 		{
-			return base;
+			TankBase newBase = base;
+			newBase.model = Model(base.model);
+			return newBase;
 		}
 	}
 
@@ -94,7 +96,9 @@ std::unique_ptr<Gun> World::getGun(std::string topname)
 	{
 		if (gun->model.name == topname)
 		{
-			return gun->clone();
+			std::unique_ptr<Gun> newGun = gun->clone();
+			newGun->model = Model(gun->model);
+			return newGun;
 		}
 	}
 

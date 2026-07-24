@@ -23,9 +23,12 @@ public:
 	Mesh(const char* texture);
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
+	glm::vec3 getColor();
+	void setOpacity(float opacity);
 	float getRadious();
 
 protected:
+	float opacity = 1;
 	void loadVBO();
 	void setTexture(const char* file);
 	virtual void draw(Shader& shaderProgram);
