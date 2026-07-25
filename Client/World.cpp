@@ -34,6 +34,8 @@ World::World(float chunkSize)
 
 }
 
+
+
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)
 {
 	//load collision map

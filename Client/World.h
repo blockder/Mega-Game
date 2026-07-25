@@ -3,12 +3,11 @@
 #include"Grid.h"
 #include <memory>
 #include"Flag.h"
+#include"Tank.h"
 
 class Hitbox;
 class Model;
 class RigidBody;
-class Tank;
-class TankBase;
 class Gun;
 
 class World
@@ -25,6 +24,7 @@ public:
 
 	World() = default;
 	World(float chunkSize);
+	
 
 	void loadMap(const char* collisionMap, const char* transform, const char* materials);
 	Model getModel(std::string name);

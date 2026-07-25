@@ -11,7 +11,7 @@ public:
 	glm::vec3 location;
 	glm::mat3 rotation;
 	
-
+	Camera() = default;
 	Camera(int screenWidth, int screenHeight);
 
 	glm::mat4 getMatrix();

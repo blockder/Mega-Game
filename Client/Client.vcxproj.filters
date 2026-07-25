@@ -13,32 +13,38 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Source Files\Shaders">
-      <UniqueIdentifier>{6cf87e7d-701b-4ba9-a6f9-cda2671caf34}</UniqueIdentifier>
+    <Filter Include="Source Files\Game">
+      <UniqueIdentifier>{63fa810d-6248-4e2f-a187-61f42562854f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\mesh">
-      <UniqueIdentifier>{6ef00ba7-7435-4e22-bfb6-b3957fce9efa}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\mesh">
+    <Filter Include="Source Files\Game\mesh">
       <UniqueIdentifier>{09e86e20-2d2e-4a22-87a7-6cae2db43513}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\physics">
-      <UniqueIdentifier>{a27aae2c-5ce9-4515-bb61-833c8c03d63a}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Source Files\physics">
+    <Filter Include="Source Files\Game\physics">
       <UniqueIdentifier>{25ed3804-4882-423d-aea5-cce9a34ba87f}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\world">
-      <UniqueIdentifier>{beb6a141-51e0-42ee-8933-a7306b78d757}</UniqueIdentifier>
+    <Filter Include="Source Files\Game\Shaders">
+      <UniqueIdentifier>{6cf87e7d-701b-4ba9-a6f9-cda2671caf34}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\world">
+    <Filter Include="Source Files\Game\tank">
+      <UniqueIdentifier>{e2241e45-e642-4cbb-b639-ac1a32b2d96e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Game\world">
       <UniqueIdentifier>{066c7334-dfa0-487d-9caf-16b454a5e89d}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\tank">
+    <Filter Include="Header Files\Game">
+      <UniqueIdentifier>{dc337ea1-6f09-4910-87ca-776bbe65aabc}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Game\mesh">
+      <UniqueIdentifier>{6ef00ba7-7435-4e22-bfb6-b3957fce9efa}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Game\physics">
+      <UniqueIdentifier>{a27aae2c-5ce9-4515-bb61-833c8c03d63a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Game\tank">
       <UniqueIdentifier>{c6bacdc7-8a5a-41bf-bf9c-b9456a240366}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\tank">
-      <UniqueIdentifier>{e2241e45-e642-4cbb-b639-ac1a32b2d96e}</UniqueIdentifier>
+    <Filter Include="Header Files\Game\world">
+      <UniqueIdentifier>{beb6a141-51e0-42ee-8933-a7306b78d757}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -48,132 +54,138 @@
     <ClCompile Include="..\..\minigame multiplayer\glad.c">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Camera.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Hitbox.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="Mesh.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="Model.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="Collision.cpp">
-      <Filter>Source Files\physics</Filter>
+      <Filter>Source Files\Game\physics</Filter>
     </ClCompile>
     <ClCompile Include="RigidBody.cpp">
-      <Filter>Source Files\physics</Filter>
+      <Filter>Source Files\Game\physics</Filter>
     </ClCompile>
     <ClCompile Include="Square.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="Shader.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="World.cpp">
-      <Filter>Source Files\world</Filter>
+      <Filter>Source Files\Game\world</Filter>
     </ClCompile>
     <ClCompile Include="Gun.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
     <ClCompile Include="Tank.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
     <ClCompile Include="TankBase.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
     <ClCompile Include="Interpolator.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
     <ClCompile Include="Pistol.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
     <ClCompile Include="Bar.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="Flag.cpp">
-      <Filter>Source Files\mesh</Filter>
+      <Filter>Source Files\Game\mesh</Filter>
     </ClCompile>
     <ClCompile Include="DeathAnimation.cpp">
-      <Filter>Source Files\tank</Filter>
+      <Filter>Source Files\Game\tank</Filter>
+    </ClCompile>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Game.cpp">
+      <Filter>Source Files\Game</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Camera.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Mesh.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="Hitbox.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="Model.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="RigidBody.h">
-      <Filter>Header Files\physics</Filter>
+      <Filter>Header Files\Game\physics</Filter>
     </ClInclude>
     <ClInclude Include="Collision.h">
-      <Filter>Header Files\physics</Filter>
+      <Filter>Header Files\Game\physics</Filter>
     </ClInclude>
     <ClInclude Include="Square.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="Shader.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="Vertex.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="World.h">
-      <Filter>Header Files\world</Filter>
+      <Filter>Header Files\Game\world</Filter>
     </ClInclude>
     <ClInclude Include="Tank.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
     <ClInclude Include="TankBase.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
     <ClInclude Include="Interpolator.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
     <ClInclude Include="Gun.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
     <ClInclude Include="Pistol.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
     <ClInclude Include="Bar.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="Flag.h">
-      <Filter>Header Files\mesh</Filter>
+      <Filter>Header Files\Game\mesh</Filter>
     </ClInclude>
     <ClInclude Include="DeathAnimation.h">
-      <Filter>Header Files\tank</Filter>
+      <Filter>Header Files\Game\tank</Filter>
+    </ClInclude>
+    <ClInclude Include="Camera.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Game.h">
+      <Filter>Header Files\Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\render2d.frag">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\render2d.vert">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\render3d.vert">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\render3d.frag">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\effect3d.frag">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\effect3d.vert">
-      <Filter>Source Files\Shaders</Filter>
+      <Filter>Source Files\Game\Shaders</Filter>
     </None>
   </ItemGroup>
 </Project>

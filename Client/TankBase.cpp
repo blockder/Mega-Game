@@ -1,5 +1,6 @@
 #include"TankBase.h"
 #include"RigidBody.h"
+#include"EngineMath.h"
 
 
 
@@ -67,5 +68,5 @@ void TankBase::friction(GLFWwindow* window, float time, RigidBody& physics)
 	//anti pitch
 	float pitch = -glm::dot(up, physics.angularVelocity) * 7.0f;
 	if (std::abs(pitch) > 0.1f)
-		physics.addTorque(up * pitch * 8.0f);
+		physics.addTorque(up * pitch * 40.0f);
 }
