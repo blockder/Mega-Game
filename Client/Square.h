@@ -13,6 +13,7 @@ public:
 
 	void draw(Shader& shaderProgram);
 	void draw(Shader& shaderProgram, Camera& camera);
+	bool inside(glm::vec2 point);
 private:
 	void createSquare();
 };

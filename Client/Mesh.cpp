@@ -121,6 +121,10 @@ void Mesh::setTexture(const char* file)
 
 	stbi_image_free(bytes);
 }
+void Mesh::setTexture(GLuint textureId)
+{
+	Texture = textureId;
+}
 glm::vec3 Mesh::worldSpace(glm::vec3 point)
 {
 	return rotation.rotate(scale * point) + center;

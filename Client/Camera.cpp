@@ -110,3 +110,19 @@ glm::vec2 Camera::getMouse(GLFWwindow* window)
 
 	return glm::vec2(mouseX, mouseY);
 }
+
+glm::vec3 Camera::rayCast(glm::vec2 mouse)
+{
+	float fov = glm::tan(FOV / 2.0);
+	float z = -1;
+	float y = fov * mouse.y;
+	float x = fov * aspectRatio * mouse.x;
+	glm::vec3 ray(x, y, z);
+
+	//normalize ray
+	ray = glm::normalize(ray);
+
+	//rotate to match camera  direction
+	ray = rotation * ray;
+	return ray;
+}

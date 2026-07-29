@@ -3,11 +3,11 @@
 #include"Pistol.h"
 #include"Camera.h"
 
-Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team)
+Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
 {
 	//movement
 	this->hitbox = hitbox;
-	physics = RigidBody(mass, &this->hitbox, modifable);
+	physics = RigidBody(base.mass, &this->hitbox, modifable);
 
 	//visual
 	this->base = base;
@@ -70,7 +70,6 @@ void Tank::sendTank(Network::Client& client)
 	output.addSimple(hbPack);
 	output.add(base.model.name);
 	output.add(gun->model.name);
-	output.addSimple(base.mass);
 	output.addSimple(team);
 	output.addSimple(health);
 	client.addEvent(output, false);

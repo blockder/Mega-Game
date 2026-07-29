@@ -105,13 +105,12 @@ void handleEvents(Message& events, int client)
 				Packet::Hitbox hitboxP = event.readSimple<Packet::Hitbox>();
 				std::string baseName = event.read();
 				std::string topName = event.read();
-				float mass = event.readSimple<float>();
 				Packet::Team team = event.readSimple<Packet::Team>();
 				float health = event.readSimple<float>();
 
 				//create new player
 				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
-				world.playerlist.push_back(Player (client, playerHitbox, baseName, topName, mass, team, health));
+				world.playerlist.push_back(Player (client, playerHitbox, baseName, topName, team, health));
 				int newPlayerId = world.playerlist.back().id;
 
 
@@ -124,7 +123,6 @@ void handleEvents(Message& events, int client)
 				output.addSimple(hitboxP);
 				output.add(baseName);
 				output.add(topName);
-				output.addSimple(mass);
 				output.addSimple(team);
 				output.addSimple(health);
 				server.addEvent(output, client, Network::ALL, false);
@@ -140,7 +138,6 @@ void handleEvents(Message& events, int client)
 					output2.addSimple(pHitbox);
 					output2.add(player.baseName);
 					output2.add(player.topName);
-					output2.addSimple(mass);
 					output2.addSimple(player.team);
 					output2.addSimple(player.health);
 					server.addEvent(output2, client, Network::ONE, false);

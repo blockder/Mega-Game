@@ -2,7 +2,7 @@
 
 static int playerId = 1;
 
-Player::Player(int client, Mesh hitbox, std::string baseName, std::string topName, float mass, Packet::Team team, float health)
+Player::Player(int client, Mesh hitbox, std::string baseName, std::string topName, Packet::Team team, float health)
 {
 	id = playerId;
 	playerId++;
@@ -10,7 +10,6 @@ Player::Player(int client, Mesh hitbox, std::string baseName, std::string topNam
 	this->hitbox = hitbox;
 	this->baseName = baseName;
 	this->topName = topName;
-	this->mass = mass;
 	this->team = team;
 	this->health = health;
 	velocity = glm::vec3(0);

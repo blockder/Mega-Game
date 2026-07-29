@@ -40,7 +40,7 @@ public:
 
 
 	Tank() = default;
-	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, float mass, int id, bool modifable, Packet::Team team);
+	Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team);
 
 	void draw(Shader& render3d, Shader& effect, Camera& camera); 
 	void movement(GLFWwindow* window, float time);

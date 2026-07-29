@@ -48,7 +48,7 @@ int Game::enter()
 
 	//create player
 	Hitbox playerHitbox(glm::vec3(0, 3, 0), 0.895, 0.895, 1.92, "Textures/blank.png");
-	Tank player = Tank(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 10.0, 0, true, Packet::Team::blue);
+	Tank player = Tank(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 0, true, Packet::Team::blue);
 	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
 	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
 	world.player = &player;
@@ -265,13 +265,12 @@ void Game::handleEvents(Message& events)
 				Packet::Hitbox hb = event.readSimple<Packet::Hitbox>();
 				std::string baseName = event.read();
 				std::string topName = event.read();
-				float mass = event.readSimple<float>();
 				Packet::Team team = event.readSimple<Packet::Team>();
 				int health = event.readSimple<int>();
 
 				//create player
 				Hitbox hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png");
-				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), mass, playerId, false, team);
+				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), playerId, false, team);
 				world.players.back().health = health;
 			}
 			if (header == "setId")

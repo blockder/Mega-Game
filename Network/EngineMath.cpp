@@ -1,4 +1,5 @@
 #include "EngineMath.h"
+#include<GLFW/glfw3.h>
 #include<vector>
 #include<iostream>
 #include<glm/gtc/matrix_transform.hpp>
@@ -11,6 +12,10 @@ void Math::print(float parameter, const char* description)
 	std::cout << description << ": " << parameter << std::endl;
 }
 
+void Math::print(glm::vec2 vector, const char* description)
+{
+	std::cout << description << ": " << vector.x << ", " << vector.y << ", " << std::endl;
+}
 void Math::print(glm::vec3 vector, const char* description)
 {
 	std::cout << description << ": " << vector.x << ", " << vector.y << ", " << vector.z << std::endl;
@@ -176,4 +181,48 @@ int Math::roundDown(float num)
 	if (num >= 0)
 		return round;
 	return round - 1;
+}
+
+bool Math::sphereIntersection(glm::vec3 center, float radious, glm::vec3 loc, glm::vec3 ray, glm::vec3& inter)
+{
+	glm::vec3 m = loc - center;
+	glm::vec3 v = glm::normalize(ray);
+
+	//compute delta
+	float delta = glm::pow(glm::dot(v, m), 2) + glm::pow(radious, 2) - glm::pow(glm::length(m), 2);
+
+	if (delta < 0)
+		return false;
+
+	//find t
+	float t1 = -glm::dot(v, m) + glm::sqrt(delta);
+	float t2 = -glm::dot(v, m) - glm::sqrt(delta);
+	
+	//find closest intersection to loc
+	float t = glm::min(t1, t2);
+
+	if (t < 0)
+		return false;
+
+	inter = loc + v * t;
+	return true;
+}
+glm::vec2 Math::getMouse(GLFWwindow* window, int screenWidth, int screenHeight)
+{
+	double mouseX, mouseY;
+	glfwGetCursorPos(window, &mouseX, &mouseY);
+
+	//step 1 normalize
+	mouseX /= screenWidth;
+	mouseY /= screenHeight;
+
+	//step 2 multiply
+	mouseX *= 2;
+	mouseY *= -2;
+
+	//step 3 move
+	mouseX -= 1;
+	mouseY += 1;
+
+	return glm::vec2(mouseX, mouseY);
 }

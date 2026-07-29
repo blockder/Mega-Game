@@ -34,8 +34,10 @@ Quaternion::Quaternion(glm::vec3 startRot, glm::vec3 endRot)
 {
 	startRot = glm::normalize(startRot);
 	endRot = glm::normalize(endRot);
-	glm::vec3 rotationAxis = glm::normalize(glm::cross(startRot, endRot));
-	float cosAngle = glm::dot(startRot, endRot);
+	glm::vec3 rotationAxis = glm::cross(startRot, endRot);
+	if (glm::length(rotationAxis) > 0.01)
+		rotationAxis = glm::normalize(rotationAxis);
+	float cosAngle = glm::clamp(glm::dot(startRot, endRot), -1.0f, 1.0f);
 	float cos = glm::sqrt((1 + cosAngle)/2);
 	float sin = glm::sqrt((1 - cosAngle)/2);
 

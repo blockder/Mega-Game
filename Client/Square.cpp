@@ -55,3 +55,10 @@ void Square::draw(Shader& shaderProgram, Camera& camera)
 
 	Mesh::draw(shaderProgram);
 }
+
+bool Square::inside(glm::vec2 point)
+{
+	bool xRange = point.x < center.x + width && point.x > center.x - width;
+	bool yRange = point.y < center.y + height && point.y > center.y - height;
+	return xRange && yRange;
+}

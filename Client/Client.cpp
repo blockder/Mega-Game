@@ -3,6 +3,8 @@
 #include<glm/glm.hpp>
 #include <iostream>
 #include"Game.h"
+#include"Lobby.h"
+#include"MouseScroll.h"
 
 //window settings
 GLFWwindow* window;
@@ -31,6 +33,7 @@ int main()
 	}
 	glfwMakeContextCurrent(window);
 	gladLoadGL();
+	glfwSetScrollCallback(window, MouseScroll::scroll_callback);
 
 	//initiate network
 	WSADATA wsaData;
@@ -44,9 +47,11 @@ int main()
 	Game game = Game(window, screenWidth, screenHeight);
 
 	//create lobby
+	Lobby lobby(window, screenWidth, screenHeight);
 
 	//loop
-	game.enter();
+	//game.enter();
+	lobby.enter();
 
 
 	//close window, glfw, network

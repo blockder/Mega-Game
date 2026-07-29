@@ -19,7 +19,6 @@ public:
 
 	
 	//properties
-	float mass;
 	float health;
 
 	//movment
@@ -27,5 +26,5 @@ public:
 	glm::vec3 angularVelocity;
 
 
-	Player(int client, Mesh hitbox, std::string baseName, std::string topName, float mass, Packet::Team team, float health);
+	Player(int client, Mesh hitbox, std::string baseName, std::string topName, Packet::Team team, float health);
 };

@@ -20,6 +20,7 @@ public:
 	void move(Tank& player);
 
 	glm::vec2 getMouse(GLFWwindow* window);
+	glm::vec3 rayCast(glm::vec2 mouse);
 private:
 	int screenWidth;
 	int screenHeight;

@@ -24,6 +24,7 @@ public:
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
 	glm::vec3 getColor();
+	void setTexture(GLuint textureId);
 	void setOpacity(float opacity);
 	float getRadious();
 
