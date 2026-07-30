@@ -5,6 +5,7 @@
 #include"Game.h"
 #include"Lobby.h"
 #include"MouseScroll.h"
+#include"Client.h"
 
 //window settings
 GLFWwindow* window;
@@ -42,12 +43,17 @@ int main()
 	else
 		std::cout << "something went wrong with initialization" << std::endl;
 
+	Network::Client client;
+
+	//connect to server
+	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
+	client.Connect("127.0.0.1:5555", 1);
 
 	//create game
-	Game game = Game(window, screenWidth, screenHeight);
+	Game game = Game(window, client, screenWidth, screenHeight);
 
 	//create lobby
-	Lobby lobby(window, screenWidth, screenHeight);
+	Lobby lobby(window, client, screenWidth, screenHeight);
 
 	//loop
 	//game.enter();

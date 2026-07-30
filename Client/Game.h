@@ -13,7 +13,7 @@ public:
 	int screenHeight;
 
 	//network settings
-	Network::Client client;
+	Network::Client* client;
 
 	//game settings
 	int FPS = 60;
@@ -23,7 +23,7 @@ public:
 	World world;
 
 	
-	Game(GLFWwindow* window, int screenWidth, int screenHeight);
+	Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight);
 
 	int enter();
 private:

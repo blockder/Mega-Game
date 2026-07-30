@@ -1,14 +1,17 @@
-#include"Game.h"
+#include "Game.h"
 #include"Tank.h"
 #include"Collision.h"
 
-Game::Game(GLFWwindow* window, int screenWidth, int screenHeight)
+Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight)
 {
 	this->window = window;
+	this->client = &client;
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 
 }
+
+
 
 void Game::start()
 {
@@ -18,10 +21,6 @@ void Game::start()
 	glEnable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-	//connect to server
-	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
-	client.Connect("127.0.0.1:5555", 1);
 
 	//create camera
 	camera = Camera(screenWidth, screenHeight);
@@ -54,7 +53,7 @@ int Game::enter()
 	world.player = &player;
 
 	//send player to server
-	player.sendTank(client);
+	player.sendTank(*client);
 
 	
 
@@ -93,7 +92,7 @@ int Game::enter()
 		glfwPollEvents();
 	}
 	//disconnect client
-	client.Disconnect();
+	client->Disconnect();
 	return 0;
 
 }
@@ -104,12 +103,12 @@ void Game::gameTick(float time)
 	Tank& player = *world.player;
 
 	//send player movement
-	player.sendMovement(client);
+	player.sendMovement(*client);
 
 	//death progression
 	if (player.health > 0)
 	{
-		player.fire(client, window);
+		player.fire(*client, window);
 	}
 	else
 	{
@@ -123,8 +122,8 @@ void Game::gameTick(float time)
 	}
 
 	//send messages to server
-	client.sendEvents();
-	client.sendUpdates();
+	client->sendEvents();
+	client->sendUpdates();
 }
 
 void Game::frameTick(float time)
@@ -170,7 +169,7 @@ void Game::frameTick(float time)
 	{
 		// player death animation
 		player.deathAnimation.deathAnimation((float)FPS / TPS);
-		player.deathAnimation.respawn(client, camera, (float)FPS / TPS, glm::vec3(0, 3, 0));
+		player.deathAnimation.respawn(*client, camera, (float)FPS / TPS, glm::vec3(0, 3, 0));
 
 	}
 
@@ -228,9 +227,10 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 	glfwSwapBuffers(window);
 }
 
+
 void Game::listen()
 {
-	std::vector<Message> megaMessages = client.getRequests();
+	std::vector<Message> megaMessages = client->getRequests();
 	for (Message& megaMessage : megaMessages)
 	{
 		std::string type = megaMessage.read();

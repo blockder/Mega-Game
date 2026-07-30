@@ -14,7 +14,7 @@ public:
 	int screenHeight;
 
 	//network settings
-	Network::Client client;
+	Network::Client* client;
 	
 	//lobby settings
 	int FPS = 60;
@@ -25,7 +25,7 @@ public:
 	Profile user;
 
 
-	Lobby(GLFWwindow* window, int screenWidth, int screenHeight);
+	Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight);
 
 	int enter();
 private:

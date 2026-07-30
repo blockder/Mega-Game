@@ -12,6 +12,6 @@ public:
 
 private:
 	void createButtons() override;
-	
+	void sendPlayer();
 
 };

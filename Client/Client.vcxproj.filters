@@ -52,6 +52,12 @@
     <Filter Include="Source Files\Lobby">
       <UniqueIdentifier>{d1bef8da-8b5a-4b40-b235-cce79dffaf29}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Lobby\Pages">
+      <UniqueIdentifier>{c3a403ba-2a48-41d0-bc32-044d5cad738c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Lobby\Pages">
+      <UniqueIdentifier>{a8148dba-da32-4e2b-b98d-44ffc80121ba}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Client.cpp">
@@ -117,16 +123,7 @@
     <ClCompile Include="Button.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
-    <ClCompile Include="Page.cpp">
-      <Filter>Source Files\Lobby</Filter>
-    </ClCompile>
-    <ClCompile Include="MainPage.cpp">
-      <Filter>Source Files\Lobby</Filter>
-    </ClCompile>
     <ClCompile Include="Lobby.cpp">
-      <Filter>Source Files\Lobby</Filter>
-    </ClCompile>
-    <ClCompile Include="ProfilePage.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
     <ClCompile Include="Profile.cpp">
@@ -137,6 +134,21 @@
     </ClCompile>
     <ClCompile Include="MouseScroll.cpp">
       <Filter>Source Files\Lobby</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerButton.cpp">
+      <Filter>Source Files\Lobby</Filter>
+    </ClCompile>
+    <ClCompile Include="MainPage.cpp">
+      <Filter>Source Files\Lobby\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="MatchMaker.cpp">
+      <Filter>Source Files\Lobby\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="ProfilePage.cpp">
+      <Filter>Source Files\Lobby\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="Page.cpp">
+      <Filter>Source Files\Lobby\Pages</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -203,15 +215,6 @@
     <ClInclude Include="Lobby.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
-    <ClInclude Include="Page.h">
-      <Filter>Header Files\Lobby</Filter>
-    </ClInclude>
-    <ClInclude Include="MainPage.h">
-      <Filter>Header Files\Lobby</Filter>
-    </ClInclude>
-    <ClInclude Include="ProfilePage.h">
-      <Filter>Header Files\Lobby</Filter>
-    </ClInclude>
     <ClInclude Include="Profile.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
@@ -220,6 +223,21 @@
     </ClInclude>
     <ClInclude Include="MouseScroll.h">
       <Filter>Header Files\Lobby</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerButton.h">
+      <Filter>Header Files\Lobby</Filter>
+    </ClInclude>
+    <ClInclude Include="Page.h">
+      <Filter>Header Files\Lobby\Pages</Filter>
+    </ClInclude>
+    <ClInclude Include="ProfilePage.h">
+      <Filter>Header Files\Lobby\Pages</Filter>
+    </ClInclude>
+    <ClInclude Include="MatchMaker.h">
+      <Filter>Header Files\Lobby\Pages</Filter>
+    </ClInclude>
+    <ClInclude Include="MainPage.h">
+      <Filter>Header Files\Lobby\Pages</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

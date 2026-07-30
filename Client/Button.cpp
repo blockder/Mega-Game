@@ -1,26 +1,25 @@
 #include"Button.h"
 #include"EngineMath.h"
 
-Button::Button(Square square, int screenWidth, int screenHeight, std::function<void()> onClick)
+Button::Button(Square square, std::function<void()> onClick)
 {
 	this->square = square;
 	active = true;
 	lockGroup = -1;
-	this->screenWidth = screenWidth;
-	this->screenHeight = screenHeight;
 	this->onClick = onClick;
 	pressed = false;
 	pressedInside = false;
 	link_cursor = glfwCreateStandardCursor(GLFW_POINTING_HAND_CURSOR);
 }
 
-bool Button::clicked(GLFWwindow* window)
+bool Button::clicked(GLFWwindow* window, int screenWidth, int screenHeight)
 {
 	if (!active)
 		return false;
 
-	glm::vec2 mousePos = getMouse(window);
+	glm::vec2 mousePos = Math::getMouse(window, screenWidth, screenHeight);
 	bool inside = square.inside(mousePos);
+
 
 	//if already pressed amd mouse released
 	if (pressed && glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
@@ -72,25 +71,7 @@ void Button::changeColor(bool press)
 		square.setColor(glm::vec3(1.0f));
 }
 
-glm::vec2 Button::getMouse(GLFWwindow* window)
-{
-	double mouseX, mouseY;
-	glfwGetCursorPos(window, &mouseX, &mouseY);
 
-	//step 1 normalize
-	mouseX /= screenWidth;
-	mouseY /= screenHeight;
-
-	//step 2 multiply
-	mouseX *= 2;
-	mouseY *= -2;
-
-	//step 3 move
-	mouseX -= 1;
-	mouseY += 1;
-
-	return glm::vec2(mouseX, mouseY);
-}
 
 void Button::lock()
 {
