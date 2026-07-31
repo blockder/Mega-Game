@@ -5,6 +5,7 @@
 class Button
 {
 public:
+	int id;
 	bool active;
 	int lockGroup;
 	Square square;

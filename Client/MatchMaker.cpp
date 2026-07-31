@@ -5,7 +5,7 @@ MatchMaker::MatchMaker(Lobby* lobby, int screenWidth, int screenHeight) : Page(l
 {
 	createButtons();
 	myId = -1;
-	addPlayerPool(myId);
+
 	
 }
 
@@ -110,18 +110,10 @@ void MatchMaker::handleEvent(Message events)
 			int playerId = event.readSimple<int>();
 			addPlayerPool(playerId);
 		}
-		if (header == "set id")
+		if (header == "my id")
 		{
 			int id = event.readSimple<int>();
-			for (PlayerButton& player : playerPool)
-			{
-				if (player.id == myId)
-				{
-					myId = id;
-					player.id = id;
-					break;
-				}
-			}
+			myId = id;
 		}
 		if (header == "add team")
 		{
@@ -167,6 +159,6 @@ void MatchMaker::addTeam(int playerId, Packet::Team team)
 	if (team == Packet::Team::blue)
 	{
 		float y = 0.8f - blueTeam.size() * 0.15f;
-		blueTeam.push_back(Square(glm::vec3(-0.4, y, 0), 0.1, 0.05, "Textures/button.png"));
+		blueTeam.push_back(Square(glm::vec3(0.0, y, 0), 0.1, 0.05, "Textures/button.png"));
 	}
 }

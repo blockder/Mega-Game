@@ -19,6 +19,12 @@
     <Filter Include="Source Files\Game">
       <UniqueIdentifier>{ab466a13-57bc-43c9-9b90-b9691f2e7431}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Lobby">
+      <UniqueIdentifier>{5d3e5e56-6049-4b22-98e5-111fc8f0945e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Lobby">
+      <UniqueIdentifier>{96be8787-f98c-45f7-bd81-a921e21317ad}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="World.cpp">
@@ -40,10 +46,10 @@
       <Filter>Source Files\Game</Filter>
     </ClCompile>
     <ClCompile Include="Lobby.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Lobby</Filter>
     </ClCompile>
     <ClCompile Include="PlayerSlot.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>Source Files\Lobby</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -66,10 +72,10 @@
       <Filter>Header Files\Game</Filter>
     </ClInclude>
     <ClInclude Include="Lobby.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Lobby</Filter>
     </ClInclude>
     <ClInclude Include="PlayerSlot.h">
-      <Filter>Header Files</Filter>
+      <Filter>Header Files\Lobby</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

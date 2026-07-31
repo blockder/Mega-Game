@@ -3,6 +3,7 @@
 
 Button::Button(Square square, std::function<void()> onClick)
 {
+	id = -1;
 	this->square = square;
 	active = true;
 	lockGroup = -1;

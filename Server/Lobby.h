@@ -19,7 +19,18 @@ private:
 	//pre game state
 	std::vector<PlayerSlot> playerPool;
 	bool pregame;
-	PlayerSlot& getPlayer(int playerId);
+	int getPlayer(int playerId);
 	void pre_game(std::vector<Message> megaMessages, int client);
+
+	//choosing teams
+	bool chooseTeam;
+	bool redPick;
+	bool bluePick;
+	std::vector<PlayerSlot> redTeam;
+	std::vector<PlayerSlot> blueTeam;
+
+	void chooseTeams(std::vector<Message> megaMessages, int client);
+	void pickCaptains();
+	void switchPick();
 
 };
