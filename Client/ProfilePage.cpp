@@ -1,7 +1,7 @@
 #include "ProfilePage.h"
 #include"Lobby.h"
 #include"EngineMath.h"
-#include"MouseScroll.h"
+#include"Input.h"
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
 #include<glm/gtx/rotate_vector.hpp>
@@ -181,7 +181,7 @@ void ProfilePage::moveCamera(GLFWwindow* window)
 		return;
 
 	//zoom
-	camera.location -= camera.rotation[2] * (float)MouseScroll::deltaScroll;
+	camera.location -= camera.rotation[2] * (float)Input::scroll;
 
 	//exit if not press
 	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
@@ -218,7 +218,7 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 	if (preview.inside(Math::getMouse(window, screenWidth, screenHeight)))
 		return;
 
-	int deltaScroll = MouseScroll::deltaScroll;
+	int deltaScroll = Input::scroll;
 
 	//gun selection
 	if (selectGuns)

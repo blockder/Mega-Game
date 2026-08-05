@@ -77,5 +77,8 @@
     <ClInclude Include="PlayerSlot.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
+    <ClInclude Include="Session.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

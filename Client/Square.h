@@ -10,10 +10,12 @@ public:
 	float height;
 	Square() = default;
 	Square(glm::vec3 center, float width, float height, const char* texture);
+	Square(glm::vec3 center, float width, float height, GLuint texture);
 
 	void draw(Shader& shaderProgram);
 	void draw(Shader& shaderProgram, Camera& camera);
 	bool inside(glm::vec2 point);
+	void setScale(float width, float height);
 private:
 	void createSquare();
 };

@@ -1,20 +1,28 @@
 #include "Lobby.h"
 #include"MainPage.h"
 #include"ProfilePage.h"
-#include"MouseScroll.h"
+#include"Input.h"
 #include"MatchMaker.h"
+#include"CreateAccount.h"
 
-Lobby::Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight)
+Lobby::Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
 {
 	this->window = window;
 	this->client = &client;
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
+	this->session = &session;
 	user = Profile("allon", "base1", "turret1");
+
+	//create pages
+	pages.push_back(std::make_unique<MainPage>(this, screenWidth, screenHeight));
+	pages.push_back(std::make_unique<ProfilePage>(this, screenWidth, screenHeight));
+	pages.push_back(std::make_unique<MatchMaker>(this, screenWidth, screenHeight));
+	pages.push_back(std::make_unique<CreateAccount>(this, screenWidth, screenHeight));
 
 }
 
-void Lobby::start()
+void Lobby::start(int startingPage)
 {
 	//openGL settings
 	glViewport(0, 0, screenWidth, screenHeight);
@@ -23,19 +31,16 @@ void Lobby::start()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-	//reset pages
-	currentPage = 0;
-	pages.clear();
-	pages.push_back(std::make_unique<MainPage>(this, screenWidth, screenHeight));
-	pages.push_back(std::make_unique<ProfilePage>(this, screenWidth, screenHeight));
-	pages.push_back(std::make_unique<MatchMaker>(this, screenWidth, screenHeight));
+	//reset matchMaker page
+	currentPage = startingPage;
+	pages[2] = std::make_unique<MatchMaker>(this, screenWidth, screenHeight);
 
 }
 
 
-int Lobby::enter()
+int Lobby::enter(int startingPage)
 {
-	start();
+	start(startingPage);
 
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
@@ -44,7 +49,7 @@ int Lobby::enter()
 
 	//loop
 	double currentTime = 0, prevFrame = 0;
-	while (!glfwWindowShouldClose(window))
+	while (!glfwWindowShouldClose(window) && session->mode == 0)
 	{
 		currentTime = glfwGetTime();
 
@@ -59,15 +64,14 @@ int Lobby::enter()
 		glfwPollEvents();
 	}
 
-	//disconnect client
-	client->Disconnect();
 	return 0;
 }
 
 void Lobby::update(float time)
 {
 	pages[currentPage]->update(window, time);
-	MouseScroll::deltaScroll = 0;
+	Input::scroll = 0;
+	Input::character = 0;
 	client->sendEvents();
 }
 
@@ -81,4 +85,12 @@ void Lobby::draw(Shader& render3d, Shader& render2d)
 
 	// display what was drawn
 	glfwSwapBuffers(window);
+}
+
+void Lobby::exit()
+{
+	session->mode = 1;
+	session->username = user.username;
+	session->baseName = user.baseName;
+	session->gunName = user.gunName;
 }

@@ -32,8 +32,10 @@ std::vector<std::string> MyCompiler::splitLine(std::string line, std::string del
 	while (line.find(delimiter) != std::string::npos)
 	{
 		int pos = line.find(delimiter);
-		words.push_back(line.substr(0, pos));
+		if (pos > 0)
+			words.push_back(line.substr(0, pos));
 		line.erase(0, pos + delimiter.size());
+		
 	}
 
 	//add last word

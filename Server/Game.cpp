@@ -1,8 +1,9 @@
 #include"Game.h"
 
-Game::Game(Network::Server* server)
+Game::Game(Network::Server* server, Session& session)
 {
 	this->server = server;
+	this->session = &session;
 }
 
 void Game::enter()
@@ -15,7 +16,7 @@ void Game::enter()
 
 	//game loop
 	double currentTime = 0, prevTick = 0;
-	while (true)
+	while (session->mode == 1)
 	{
 		currentTime = glfwGetTime();
 		if (currentTime - prevTick > 1.0 / TPS)
@@ -32,7 +33,8 @@ void Game::gameTick()
 	world.sendPlayerMovement(*server);
 	world.sendFlags(*server);
 
-
+	//check to finish game
+	finishGame();
 
 	server->sendEvents(false);
 	server->sendUpdates();
@@ -74,6 +76,7 @@ void Game::handleEvents(Message& events, int client)
 			{
 				//read message
 				Packet::Hitbox hitboxP = event.readSimple<Packet::Hitbox>();
+				std::string name = event.read();
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				Packet::Team team = event.readSimple<Packet::Team>();
@@ -81,43 +84,29 @@ void Game::handleEvents(Message& events, int client)
 
 				//create new player
 				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
-				world.playerlist.push_back(Player(client, playerHitbox, baseName, topName, team, health));
+				world.playerlist.push_back(Player(client, playerHitbox, name, baseName, topName, team, health));
 				int newPlayerId = world.playerlist.back().id;
 
 
-				std::cout << topName << " " << newPlayerId << " logged in" << std::endl;
+				std::cout << name << " " << newPlayerId << " logged in" << std::endl;
 
 				//send new player to all clients
-				Message output("player");
-				output.addSimple(newPlayerId);
-				output.add("new player");
-				output.addSimple(hitboxP);
-				output.add(baseName);
-				output.add(topName);
-				output.addSimple(team);
-				output.addSimple(health);
-				server->addEvent(output, client, Network::ALL, false);
+				Message newPlayer = world.playerlist.back().sendPlayer();
+				server->addEvent(newPlayer, client, Network::ALL, false);
 
 				//send all online players to new player
 				for (int i = 0; i < world.playerlist.size() - 1; i++)
 				{
 					Player& player = world.playerlist[i];
-					Packet::Hitbox pHitbox(player.hitbox.center, player.hitbox.rotation, player.hitbox.scale.x, player.hitbox.scale.y, player.hitbox.scale.z);
-					Message output2("player");
-					output2.addSimple(player.id);
-					output2.add("new player");
-					output2.addSimple(pHitbox);
-					output2.add(player.baseName);
-					output2.add(player.topName);
-					output2.addSimple(player.team);
-					output2.addSimple(player.health);
-					server->addEvent(output2, client, Network::ONE, false);
+					Message oldPlayer = player.sendPlayer();
+					server->addEvent(oldPlayer, client, Network::ONE, false);
+					
 				}
 
 				//send id to new player
 				Message output3("player");
 				output3.addSimple(newPlayerId);
-				output3.add("setId");
+				output3.add("myId");
 				server->addEvent(output3, client, Network::ONE, false);
 
 				//send flags to new player
@@ -231,4 +220,18 @@ void Game::handleUpdates(Message& updates, int client)
 			}
 		}
 	}
+}
+
+void Game::finishGame()
+{
+	if (world.blue.teamScore < 3 && world.red.teamScore < 3)
+		return;
+	Message gameOver("game over");
+	server->addEvent(gameOver, -1, Network::ALL, false);
+	exit();
+}
+
+void Game::exit()
+{
+	this->session->mode = 0;
 }

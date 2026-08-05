@@ -4,6 +4,7 @@
 #include"Packets.h"
 #include"Game.h"
 #include"Lobby.h"
+#include"Session.h"
 
 
 
@@ -22,16 +23,31 @@ int main()
 	//create server
 	Network::Server server = Network::Server("127.0.0.1", 5555, 1);
 
+	//create Session
+	Session session;
+	session.mode = 0;
+
 	//create game
-	Game game(&server);
+	Game game(&server, session);
 
 	//create lobby
-	Lobby lobby(server);
+	Lobby lobby(server, session);
 
 	//loop
-	//game.enter();
-	lobby.enter();
+	while (true)
+	{
+		if(session.mode == 0)
+			lobby.enter();
+		if (session.mode == 1)
+		{
+			game.enter();
+			std::cout << "game server" << std::endl;
+		}
+
+	}
 }
+
+
 
 
 

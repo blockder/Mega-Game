@@ -4,6 +4,7 @@
 #include"Client.h"
 #include"Page.h"
 #include"Profile.h"
+#include"Session.h"
 
 class Lobby
 {
@@ -20,16 +21,18 @@ public:
 	int FPS = 60;
 
 	//lobby objects
+	Session* session;
 	std::vector<std::unique_ptr<Page>> pages;
 	int currentPage;
 	Profile user;
 
 
-	Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight);
+	Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session);
 
-	int enter();
+	int enter(int startingPage);
+	void exit();
 private:
-	void start();
+	void start(int startingPage);
 	void update(float time);
 	void draw(Shader& render3d, Shader& render2d);
 

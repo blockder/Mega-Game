@@ -127,7 +127,8 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 
 			//load texture
 			currentModel.textureName = mat.textureName;
-			currentModel.setTexture(mat.textureName.c_str());
+			currentModel.setTexture(Mesh::loadTexture(mat.textureName.c_str()));
+			
 		}
 	}
 

@@ -4,8 +4,11 @@
 #include <iostream>
 #include"Game.h"
 #include"Lobby.h"
-#include"MouseScroll.h"
 #include"Client.h"
+#include"Session.h"
+#include"Text.h"
+#include"Input.h"
+
 
 //window settings
 GLFWwindow* window;
@@ -34,7 +37,13 @@ int main()
 	}
 	glfwMakeContextCurrent(window);
 	gladLoadGL();
-	glfwSetScrollCallback(window, MouseScroll::scroll_callback);
+
+	//initialize inputs
+	glfwSetScrollCallback(window, Input::scroll_callback);
+	Text::loadChars("Models/font.fnt");
+	glfwSetKeyCallback(window, Input::key_callback);
+	glfwSetCharCallback(window, Input::character_callback);
+	
 
 	//initiate network
 	WSADATA wsaData;
@@ -49,18 +58,34 @@ int main()
 	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
 	client.Connect("127.0.0.1:5555", 1);
 
+	//create session
+	Session session;
+	session.mode = 0;
+	session.baseName = "base1";
+	session.gunName = "turret1";
+	session.username = "allon";
+	session.team = Packet::Team::red;
+
 	//create game
-	Game game = Game(window, client, screenWidth, screenHeight);
+	Game game = Game(window, client, screenWidth, screenHeight, session);
 
 	//create lobby
-	Lobby lobby(window, client, screenWidth, screenHeight);
+	Lobby lobby(window, client, screenWidth, screenHeight, session);
+
+
 
 	//loop
-	//game.enter();
-	lobby.enter();
+	while (!glfwWindowShouldClose(window))
+	{
+		if(session.mode == 0)
+			lobby.enter(3);
+		if(session.mode == 1)
+			game.enter();
+	}
 
 
 	//close window, glfw, network
+	client.Disconnect();
 	glfwDestroyWindow(window);
 	glfwTerminate();
 	WSACleanup();

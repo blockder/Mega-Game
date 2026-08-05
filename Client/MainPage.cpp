@@ -5,10 +5,17 @@ MainPage::MainPage(Lobby* lobby, int screenWidth, int screenHeight) : Page(lobby
 {
 	//create buttons
 	createButtons();
+
+	//create squares
+	hello  = Text("hello " + lobby->user.username, glm::vec3(0.9 - lobby->user.username.length() * 0.03, 0.9, 0), 0.05);
+	hello.setColor(glm::vec3(0, 0, 0.1));
+
 }
 
 void MainPage::update(GLFWwindow* window, float time)
 {
+	glfwSetCursor(window, NULL);
+
 	for(Button& button : buttons)
 	{
 		if (button.clicked(window, screenWidth, screenHeight))
@@ -26,6 +33,8 @@ void MainPage::draw(Shader& render3d, Shader& render2d)
 	{
 		button.draw(render2d);
 	}
+
+	hello.draw(render2d);
 }
 
 void MainPage::createButtons()
@@ -42,6 +51,7 @@ void MainPage::createButtons()
 void MainPage::sendPlayer()
 {
 	Message start("new player pool");
+	start.add(lobby->user.username);
 	lobby->client->addEvent(start, false);
 
 }

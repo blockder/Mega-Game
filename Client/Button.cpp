@@ -10,6 +10,7 @@ Button::Button(Square square, std::function<void()> onClick)
 	this->onClick = onClick;
 	pressed = false;
 	pressedInside = false;
+	enableEffect = true;
 	link_cursor = glfwCreateStandardCursor(GLFW_POINTING_HAND_CURSOR);
 }
 
@@ -50,7 +51,7 @@ bool Button::clicked(GLFWwindow* window, int screenWidth, int screenHeight)
 	}
 
 	//set cursor
-	if (inside)
+	if (inside && enableEffect)
 	{
 		glfwSetCursor(window, link_cursor);
 	}
@@ -66,6 +67,8 @@ void Button::draw(Shader& shaderProgram)
 
 void Button::changeColor(bool press)
 {
+	if (!enableEffect)
+		return;
 	if(press)
 		square.setColor(glm::vec3(2.5f));
 	else
@@ -77,7 +80,8 @@ void Button::changeColor(bool press)
 void Button::lock()
 {
 	active = false;
-	changeColor(true);
+	if(enableEffect)
+		changeColor(true);
 }
 
 void Button::unLock()

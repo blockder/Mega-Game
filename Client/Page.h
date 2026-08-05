@@ -1,5 +1,6 @@
 #pragma once
 #include"Button.h"
+#include"TextButton.h"
 
 class Lobby;
 class Page

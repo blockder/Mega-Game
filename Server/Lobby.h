@@ -1,6 +1,7 @@
 #pragma once
 #include"Server.h"
 #include"PlayerSlot.h"
+#include"Session.h"
 
 class Lobby
 {
@@ -8,10 +9,12 @@ public:
 	//lobby settings
 	int TPS = 20;
 	Network::Server* server;
+	Session* session;
 
-	Lobby(Network::Server& server);
+	Lobby(Network::Server& server, Session& session);
 
 	void enter();
+	void exit();
 private:
 	void gameTick();
 	std::vector<Message> listen(int& client);

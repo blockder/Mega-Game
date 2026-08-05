@@ -12,6 +12,8 @@ World::World(float chunkSize)
 {
 	collisionMap.reserve(100);
 	chunks = Grid(chunkSize);
+	tab = Tab(this);
+	myId = -1;
 
 	//create team flags
 	redBase = glm::vec3(10, 0, 0);
@@ -73,7 +75,8 @@ Tank& World::getPlayer(int playerId)
 	}
 
 	//if didn't find id return player
-	return *player;
+	//std::cout << "couldn't find player" << std::endl;
+	return players[0];
 }
 
 TankBase World::getBase(std::string baseName)

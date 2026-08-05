@@ -3,7 +3,7 @@
 #include"Pistol.h"
 #include"Camera.h"
 
-Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
+Tank::Tank(std::string name, Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
 {
 	//movement
 	this->hitbox = hitbox;
@@ -13,10 +13,15 @@ Tank::Tank(Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool 
 	this->base = base;
 	this->gun = std::move(gun);
 	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
+	nameTag = Text(name, hitbox.center + glm::vec3(0,1,0), 0.2);
+	nameTag.setColor(glm::vec3(1, 0, 0));
+	if (team == Packet::Team::blue)
+		nameTag.setColor(glm::vec3(0, 0, 1));
 
 	//properties
 	this->id = id;
 	this->team = team;
+	this->name = name;
 	health = base.maxHealth;
 	spacePress = false;
 
@@ -35,6 +40,7 @@ void Tank::setCenter(glm::vec3 center)
 	hitbox.center = center;
 	base.model.center = center;
 	gun->model.center = center;
+	nameTag.setPos(center + hitbox.rotation.rotate(glm::vec3(0,1,0)) * 1.0f);
 }
 void Tank::setRotation(Quaternion rotation)
 {
@@ -68,18 +74,18 @@ void Tank::sendTank(Network::Client& client)
 	Message output("player");
 	output.add("new player");
 	output.addSimple(hbPack);
+	output.add(name);
 	output.add(base.model.name);
 	output.add(gun->model.name);
 	output.addSimple(team);
 	output.addSimple(health);
 	client.addEvent(output, false);
 
-
 }
 
 void Tank::sendMovement(Network::Client& client)
 {
-	if (id == 0)
+	if (id == -1)
 		return;
 	Packet::BodyState bodyState(hitbox.center, hitbox.rotation, physics.velocity, physics.angularVelocity);
 	

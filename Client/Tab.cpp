@@ -1,0 +1,82 @@
+#include"Tab.h"
+#include"World.h"
+#include"EngineMath.h"
+
+Tab::Tab(World* world)
+{
+	this->world = world;
+
+	//background
+	background = Square(glm::vec3(0,0.5,0), 0.5, 0.5, "Textures/blank.png");
+	background.setColor(glm::vec3(0));
+	background.setOpacity(0.5);
+
+	//score
+	redScore = Text("0", glm::vec3(-0.25,0,0), 0.1);
+	blueScore = Text("0", glm::vec3(0.25,0,0), 0.1);
+	updateSize();
+}
+
+void Tab::updatePlayerlist()
+{
+	redTeam.clear();
+	blueTeam.clear();
+
+	for (int i = 0; i < world->players.size(); i++)
+	{
+		Tank& player = world->players[i];
+		if (player.team == Packet::Team::red)
+		{
+			float y = 0.9 - int(redTeam.size()) * 0.1f;
+			redTeam.push_back(Text(player.name, glm::vec3(redScore.center.x, y, 0), 0.05));
+			redTeam.back().setColor(glm::vec3(1, 0, 0));
+		}
+		if (player.team == Packet::Team::blue)
+		{
+			float y = 0.9 - int(blueTeam.size()) * 0.1f;
+			blueTeam.push_back(Text(player.name, glm::vec3(blueScore.center.x, y, 0), 0.05));
+			blueTeam.back().setColor(glm::vec3(0, 0, 1));
+		}
+	}
+
+	updateSize();
+}
+
+
+
+void Tab::updateScore()
+{
+	redScore = Text(std::to_string(world->red.teamScore), redScore.center, 0.1);
+	blueScore = Text(std::to_string(world->blue.teamScore), blueScore.center, 0.1);
+}
+
+void Tab::draw(Shader& shaderProgram)
+{
+	//background
+	background.draw(shaderProgram);
+
+	//player list
+	for (Text& player : blueTeam)
+		player.draw(shaderProgram);
+	for (Text& player : redTeam)
+		player.draw(shaderProgram);
+	
+
+	//score
+	redScore.draw(shaderProgram);
+	blueScore.draw(shaderProgram);
+}
+
+void Tab::updateSize()
+{
+	//update background 
+	float height = glm::max((int)redTeam.size(), (int)blueTeam.size()) * 0.05f + redScore.height + 0.1f;
+	background.setScale(background.width, height);
+	background.center.y = 1 - height;
+
+	//update score
+	redScore.setPos(glm::vec3(redScore.center.x, 1 - 2 * height + redScore.height + 0.05f, 0));
+	blueScore.setPos(glm::vec3(blueScore.center.x, 1 - 2 * height + blueScore.height + 0.05f, 0));
+
+}
+

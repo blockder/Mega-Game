@@ -4,6 +4,7 @@
 #include <memory>
 #include"Flag.h"
 #include"Tank.h"
+#include"Tab.h"
 
 class Hitbox;
 class Model;
@@ -16,10 +17,11 @@ public:
 	std::vector<Model> map;
 	std::vector<Model> collisionMap;
 	std::vector<Tank> players;
-	Tank* player;
+	int myId;
 	Grid chunks;
 	Flag red;
 	Flag blue;
+	Tab tab;
 
 
 	World() = default;

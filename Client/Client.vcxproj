@@ -153,29 +153,33 @@
     <ClCompile Include="Camera.cpp" />
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="Collision.cpp" />
+    <ClCompile Include="CreateAccount.cpp" />
     <ClCompile Include="DeathAnimation.cpp" />
     <ClCompile Include="Flag.cpp" />
     <ClCompile Include="Framebuffer.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Gun.cpp" />
     <ClCompile Include="Hitbox.cpp" />
+    <ClCompile Include="Input.cpp" />
     <ClCompile Include="Lobby.cpp" />
     <ClCompile Include="MainPage.cpp" />
     <ClCompile Include="MatchMaker.cpp" />
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="Model.cpp" />
-    <ClCompile Include="MouseScroll.cpp" />
     <ClCompile Include="Page.cpp" />
+    <ClCompile Include="Partical.cpp" />
     <ClCompile Include="Pistol.cpp" />
-    <ClCompile Include="PlayerButton.cpp" />
     <ClCompile Include="Profile.cpp" />
     <ClCompile Include="ProfilePage.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
     <ClCompile Include="Square.cpp" />
+    <ClCompile Include="Tab.cpp" />
     <ClCompile Include="Tank.cpp" />
     <ClCompile Include="TankBase.cpp" />
     <ClCompile Include="Interpolator.cpp" />
+    <ClCompile Include="Text.cpp" />
+    <ClCompile Include="TextButton.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -186,19 +190,23 @@
   <ItemGroup>
     <ClInclude Include="Bar.h" />
     <ClInclude Include="Button.h" />
+    <ClInclude Include="CreateAccount.h" />
     <ClInclude Include="DeathAnimation.h" />
     <ClInclude Include="Flag.h" />
+    <ClInclude Include="FontChar.h" />
     <ClInclude Include="Framebuffer.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Input.h" />
     <ClInclude Include="Lobby.h" />
     <ClInclude Include="MainPage.h" />
     <ClInclude Include="MatchMaker.h" />
-    <ClInclude Include="MouseScroll.h" />
     <ClInclude Include="Page.h" />
+    <ClInclude Include="Partical.h" />
     <ClInclude Include="Pistol.h" />
-    <ClInclude Include="PlayerButton.h" />
     <ClInclude Include="Profile.h" />
     <ClInclude Include="ProfilePage.h" />
+    <ClInclude Include="Session.h" />
+    <ClInclude Include="Tab.h" />
     <ClInclude Include="TankBase.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Collision.h" />
@@ -211,6 +219,8 @@
     <ClInclude Include="Tank.h" />
     <ClInclude Include="Gun.h" />
     <ClInclude Include="Interpolator.h" />
+    <ClInclude Include="Text.h" />
+    <ClInclude Include="TextButton.h" />
     <ClInclude Include="Vertex.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>

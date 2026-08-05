@@ -132,12 +132,6 @@
     <ClCompile Include="Framebuffer.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
-    <ClCompile Include="MouseScroll.cpp">
-      <Filter>Source Files\Lobby</Filter>
-    </ClCompile>
-    <ClCompile Include="PlayerButton.cpp">
-      <Filter>Source Files\Lobby</Filter>
-    </ClCompile>
     <ClCompile Include="MainPage.cpp">
       <Filter>Source Files\Lobby\Pages</Filter>
     </ClCompile>
@@ -149,6 +143,24 @@
     </ClCompile>
     <ClCompile Include="Page.cpp">
       <Filter>Source Files\Lobby\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="Partical.cpp">
+      <Filter>Source Files\Game\mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Text.cpp">
+      <Filter>Source Files\Game\mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="CreateAccount.cpp">
+      <Filter>Source Files\Lobby\Pages</Filter>
+    </ClCompile>
+    <ClCompile Include="Input.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Tab.cpp">
+      <Filter>Source Files\Game\world</Filter>
+    </ClCompile>
+    <ClCompile Include="TextButton.cpp">
+      <Filter>Source Files\Lobby</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -221,12 +233,6 @@
     <ClInclude Include="Framebuffer.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
-    <ClInclude Include="MouseScroll.h">
-      <Filter>Header Files\Lobby</Filter>
-    </ClInclude>
-    <ClInclude Include="PlayerButton.h">
-      <Filter>Header Files\Lobby</Filter>
-    </ClInclude>
     <ClInclude Include="Page.h">
       <Filter>Header Files\Lobby\Pages</Filter>
     </ClInclude>
@@ -238,6 +244,30 @@
     </ClInclude>
     <ClInclude Include="MainPage.h">
       <Filter>Header Files\Lobby\Pages</Filter>
+    </ClInclude>
+    <ClInclude Include="Session.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Partical.h">
+      <Filter>Header Files\Game\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Text.h">
+      <Filter>Header Files\Game\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="FontChar.h">
+      <Filter>Header Files\Game\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="CreateAccount.h">
+      <Filter>Header Files\Lobby\Pages</Filter>
+    </ClInclude>
+    <ClInclude Include="Input.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Tab.h">
+      <Filter>Header Files\Game\world</Filter>
+    </ClInclude>
+    <ClInclude Include="TextButton.h">
+      <Filter>Header Files\Lobby</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

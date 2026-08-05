@@ -1,11 +1,10 @@
 #include"Lobby.h"
 #include<GLFW/glfw3.h>
 
-Lobby::Lobby(Network::Server& server)
+Lobby::Lobby(Network::Server& server, Session& session)
 {
 	this->server = &server;
-	redPick = false;
-	bluePick = false;
+	this->session = &session;
 }
 
 void Lobby::enter()
@@ -13,13 +12,15 @@ void Lobby::enter()
 	//reset lobby
 	pregame = true;
 	chooseTeam = false;
+	redPick = false;
+	bluePick = false;
 	playerPool.clear();
 	blueTeam.clear();
 	redTeam.clear();
 
 	//game loop
 	double currentTime = 0, prevTick = 0;
-	while (true)
+	while (session->mode == 0)
 	{
 		currentTime = glfwGetTime();
 		if (currentTime - prevTick > 1.0 / TPS)
@@ -28,6 +29,7 @@ void Lobby::enter()
 			gameTick();
 		}
 	}
+	return;
 }
 
 void Lobby::gameTick()
@@ -83,8 +85,10 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 			std::string header = event.read();
 			if (header == "new player pool")
 			{
+				std::string playername = event.read();
+
 				//add new player
-				PlayerSlot player(client);
+				PlayerSlot player(client, playername);
 				playerPool.push_back(player);
 
 				//send new player it's id
@@ -95,6 +99,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 				//send everyone new player
 				Message newPlayerPool("add player pool");
 				newPlayerPool.addSimple(player.id);
+				newPlayerPool.add(player.name);
 				server->addEvent(newPlayerPool, -1, Network::ALL, false);
 
 				//send new player all the other players
@@ -102,6 +107,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 				{
 					Message output("add player pool");
 					output.addSimple(playerPool[i].id);
+					output.add(playerPool[i].name);
 					server->addEvent(output, client, Network::ONE, false);
 				}
 
@@ -183,13 +189,18 @@ void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 
 				if(playerPool.size() > 0)
 					switchPick();
-				else
-				{
-					chooseTeam = false;
-					std::cout << "picked teams" << std::endl;
-				}
 			}
 		}
+	}
+
+	//finish picking teams and start game
+	if(playerPool.size() == 0 && blueTeam.size() + redTeam.size() > 0)
+	{
+		chooseTeam = false;
+		std::cout << "start game" << std::endl;
+		Message startGame("start game");
+		server->addEvent(startGame, -1, Network::ALL, false);
+		exit();
 	}
 }
 
@@ -209,6 +220,8 @@ void Lobby::pickCaptains()
 
 
 	//red captain
+	if (playerPool.size() == 0)
+		return;
 	PlayerSlot& redCaptain = playerPool[0];
 	Message addTeamR("add team");
 	addTeamR.addSimple(redCaptain.id);
@@ -235,5 +248,9 @@ void Lobby::switchPick()
 		bluePick = true;
 		server->addEvent(pick, redTeam.back().client, Network::ONE, false);
 	}
+}
+void Lobby::exit()
+{
+	session->mode = 1;
 }
 

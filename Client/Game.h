@@ -2,7 +2,9 @@
 #include"World.h"
 #include"Camera.h"
 #include"Client.h"
+#include"Session.h"
 
+class Text;
 
 class Game 
 {
@@ -21,11 +23,13 @@ public:
 	float chunkSize = 1.0f;
 	Camera camera;
 	World world;
+	Session* session;
 
 	
-	Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight);
+	Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& sesion);
 
 	int enter();
+	void exit();
 private:
 	void start();
 	void gameTick(float time);

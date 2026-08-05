@@ -14,7 +14,7 @@ uniform float opacity;
 
 void main()
 {	
-	if(opacity < 0.1)
+	if(opacity < 0.1 || texture(texUnit, texCoord).w < 0.1)
 		discard;
 
 	float light = 1.0f;

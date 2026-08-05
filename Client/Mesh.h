@@ -9,6 +9,7 @@
 
 class Mesh
 {
+	friend class Text;
 public:
 	//state
 	glm::vec3 center;
@@ -21,6 +22,8 @@ public:
 
 	Mesh() = default;
 	Mesh(const char* texture);
+	Mesh(GLuint texture);
+	virtual void draw(Shader& shaderProgram);
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
 	glm::vec3 getColor();
@@ -31,8 +34,7 @@ public:
 protected:
 	float opacity = 1;
 	void loadVBO();
-	void setTexture(const char* file);
-	virtual void draw(Shader& shaderProgram);
+	static GLuint loadTexture(const char* file);
 
 private:
 	//opengl

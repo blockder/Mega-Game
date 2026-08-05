@@ -1,14 +1,15 @@
 #include "Game.h"
 #include"Tank.h"
 #include"Collision.h"
+#include"Text.h"
 
-Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight)
+Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
 {
 	this->window = window;
 	this->client = &client;
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
-
+	this->session = &session;
 }
 
 
@@ -28,6 +29,18 @@ void Game::start()
 
 	//create world
 	world = World(chunkSize);
+	world.tab = Tab(&world);
+	world.players.reserve(20);
+
+	//create player
+	Hitbox playerHitbox(glm::vec3(0, 3, 0), 0.895, 0.895, 1.92, "Textures/blank.png");
+	world.players.emplace_back(session->username, playerHitbox, world.getBase(session->baseName), world.getGun(session->gunName), -1, true, session->team);
+	world.players[0].hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
+	world.players[0].ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
+	world.tab.updatePlayerlist();
+
+	//send player to server
+	world.players[0].sendTank(*client);
 
 	//load map
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
@@ -45,22 +58,11 @@ int Game::enter()
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	Shader effect3d("Shaders/effect3d.vert", "Shaders/effect3d.frag");
 
-	//create player
-	Hitbox playerHitbox(glm::vec3(0, 3, 0), 0.895, 0.895, 1.92, "Textures/blank.png");
-	Tank player = Tank(playerHitbox, world.getBase("base1"), world.getGun("turret1"), 0, true, Packet::Team::blue);
-	player.hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
-	player.ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
-	world.player = &player;
-
-	//send player to server
-	player.sendTank(*client);
-
 	
-
 	//game loop
 	double currentTime = 0, prevFrame = 0, prevTick = 0, lastSec = 0;
 	int fpsCounter = 0;
-	while (!glfwWindowShouldClose(window))
+	while (!glfwWindowShouldClose(window) && session->mode == 1)
 	{
 		currentTime = glfwGetTime();
 
@@ -91,8 +93,8 @@ int Game::enter()
 
 		glfwPollEvents();
 	}
-	//disconnect client
-	client->Disconnect();
+	
+	
 	return 0;
 
 }
@@ -100,7 +102,8 @@ int Game::enter()
 void Game::gameTick(float time)
 {
 	listen();
-	Tank& player = *world.player;
+
+	Tank& player = world.players[0];
 
 	//send player movement
 	player.sendMovement(*client);
@@ -110,15 +113,12 @@ void Game::gameTick(float time)
 	{
 		player.fire(*client, window);
 	}
-	else
-	{
-		player.deathAnimation.deathProgression();
-	}
+	
 
-	for (Tank& otherPlayer : world.players)
+	for (Tank& worldPlayer : world.players)
 	{
-		if (otherPlayer.health == 0)
-			otherPlayer.deathAnimation.deathProgression();
+		if (worldPlayer.health == 0)
+			worldPlayer.deathAnimation.deathProgression();
 	}
 
 	//send messages to server
@@ -128,9 +128,10 @@ void Game::gameTick(float time)
 
 void Game::frameTick(float time)
 {
-	Tank& player = *world.player;
+	Tank& player = world.players[0];
 
 	player.movement(window, time);
+
 
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
@@ -155,23 +156,22 @@ void Game::frameTick(float time)
 		player.gun->reloadAnimation(player.ammoBar, (float)FPS / TPS);
 
 		//collision between players
-		for (Tank& otherPlayer : world.players)
+		for (int i=1; i< world.players.size(); i++)
 		{
-			if (otherPlayer.health == 0)
+			if (world.players[i].health == 0)
 				continue;
 
-			bool collide = Collision::inside(player.physics, otherPlayer.physics);
+			bool collide = Collision::inside(player.physics, world.players[i].physics);
 			if (collide)
 				player.base.onGround = true;
 		}
 	}
 	else
 	{
-		// player death animation
-		player.deathAnimation.deathAnimation((float)FPS / TPS);
+		// player respawn
 		player.deathAnimation.respawn(*client, camera, (float)FPS / TPS, glm::vec3(0, 3, 0));
 
-	}
+	} 
 
 
 	//other players
@@ -184,7 +184,7 @@ void Game::frameTick(float time)
 			//other death animation
 			otherPlayer.deathAnimation.deathAnimation((float)FPS / TPS);
 		}
-	}
+	} 
 
 
 
@@ -202,26 +202,31 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 	// Clean the back buffer and assign the new color to it
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-
+	
 	//draw map
 	for (Model& model : world.map)
 	{
 		model.draw(render3d, camera);
 	}
 
-	//draw player
-	world.player->draw(render3d, effect3d, camera);
-	world.player->hpBar.draw(render2d);
-	world.player->ammoBar.draw(render2d);
+	//draw bars
+	world.players[0].hpBar.draw(render2d);
+	world.players[0].ammoBar.draw(render2d);
 
 	//draw all players
 	for (Tank& player : world.players)
 	{
 		player.draw(render3d, effect3d, camera);
+		if(player.health > 0 && player.id != world.myId)
+			player.nameTag.draw(effect3d, camera);
 	}
 
 	world.red.draw(effect3d, camera);
 	world.blue.draw(effect3d, camera);
+
+	if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
+		world.tab.draw(render2d);
+	
 
 	// display what was drawn
 	glfwSwapBuffers(window);
@@ -262,20 +267,29 @@ void Game::handleEvents(Message& events)
 			header = event.read();
 			if (header == "new player")
 			{
+				//check if player exists already
+				Tank& p = world.getPlayer(playerId);
+				if (p.id != world.myId)
+					continue;
+
 				Packet::Hitbox hb = event.readSimple<Packet::Hitbox>();
+				std::string name = event.read();
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				Packet::Team team = event.readSimple<Packet::Team>();
 				int health = event.readSimple<int>();
 
+				
 				//create player
 				Hitbox hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png");
-				world.players.emplace_back(hitbox, world.getBase(baseName), world.getGun(topName), playerId, false, team);
+				world.players.emplace_back(name, hitbox, world.getBase(baseName), world.getGun(topName), playerId, false, team);
 				world.players.back().health = health;
+				world.tab.updatePlayerlist();
 			}
-			if (header == "setId")
+			if (header == "myId")
 			{
-				world.player->id = playerId;
+				world.myId = playerId;
+				world.players[0].id = playerId;
 			}
 			if (header == "disconnect")
 			{
@@ -284,6 +298,7 @@ void Game::handleEvents(Message& events)
 					if (world.players[i].id == playerId)
 					{
 						world.players.erase(world.players.begin() + i);
+						world.tab.updatePlayerlist();
 						break;
 					}
 				}
@@ -305,6 +320,7 @@ void Game::handleEvents(Message& events)
 				{
 					world.red.hitbox.center = flag.pos;
 					world.red.model.center = flag.pos;
+					world.tab.updateScore();
 				}
 			}
 			if (flag.team == Packet::Team::blue)
@@ -316,9 +332,14 @@ void Game::handleEvents(Message& events)
 				{
 					world.blue.hitbox.center = flag.pos;
 					world.blue.model.center = flag.pos;
+					world.tab.updateScore();
 				}
 			}
 			continue;
+		}
+		if (header == "game over")
+		{
+			exit();
 		}
 	}
 }
@@ -337,20 +358,21 @@ void Game::handleUpdates(Message& updates)
 			header = update.read();
 			if (header == "movement")
 			{
+				//read message
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
 				Quaternion topRotation = update.readSimple<Quaternion>();
 
-				Tank& player = world.getPlayer(id);
 				//check if it's main player
-				if (player.id == 0)
+				Tank& player = world.getPlayer(id);
+				if (player.id == world.myId)
 					continue;
+
 				player.tsPos = Interpolator(player.hitbox.center, bodyState.position);
 				player.tsRot = Interpolator(player.hitbox.rotation, bodyState.rotation);
 				player.tsTopRot = Interpolator(player.gun->model.rotation, topRotation);
 
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;
-
 			}
 			if (header == "health")
 			{
@@ -365,4 +387,9 @@ void Game::handleUpdates(Message& updates)
 			continue;
 		}
 	}
+}
+
+void Game::exit()
+{
+	session->mode = 0;
 }

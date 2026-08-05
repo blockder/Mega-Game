@@ -1,6 +1,5 @@
 #pragma once
 #include"Page.h"
-#include"PlayerButton.h"
 #include"Packets.h"
 #include"Client.h"
 
@@ -15,14 +14,14 @@ public:
 	void draw(Shader& render3d, Shader& render2d) override;
 private:
 	int myId;
-	std::vector<PlayerButton> playerPool;
-	std::vector<Square> blueTeam;
-	std::vector<Square> redTeam;
+	std::vector<TextButton> playerPool;
+	std::vector<TextButton> blueTeam;
+	std::vector<TextButton> redTeam;
 
 	void createButtons();
 	void listen();
 	void handleEvent(Message event);
-	void addPlayerPool(int playerId);
+	void addPlayerPool(int playerId, std::string playername);
 	void addTeam(int playerId, Packet::Team team);
 	
 };

@@ -1,5 +1,6 @@
 #pragma once
 #include"Page.h"
+#include"Text.h"
 
 class MainPage : public Page
 {
@@ -11,6 +12,7 @@ public:
 	void draw(Shader& render3d, Shader& render2d) override;
 
 private:
+	Text hello;
 	void createButtons() override;
 	void sendPlayer();
 

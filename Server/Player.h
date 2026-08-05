@@ -4,6 +4,7 @@
 #include<vector>
 #include"Mesh.h"
 #include"Packets.h"
+#include"Server.h"
 
 class Player
 {
@@ -11,6 +12,7 @@ public:
 	int id;
 	int client;
 	Mesh hitbox;
+	std::string name;
 	Quaternion gunRotation;
 	std::string baseName;
 	std::string topName;
@@ -26,5 +28,7 @@ public:
 	glm::vec3 angularVelocity;
 
 
-	Player(int client, Mesh hitbox, std::string baseName, std::string topName, Packet::Team team, float health);
+	Player(int client, Mesh hitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health);
+
+	Message sendPlayer();
 };

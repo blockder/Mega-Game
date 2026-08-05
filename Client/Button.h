@@ -8,6 +8,7 @@ public:
 	int id;
 	bool active;
 	int lockGroup;
+	bool enableEffect;
 	Square square;
 	std::function<void()> onClick;
 
@@ -15,7 +16,7 @@ public:
 	Button(Square square, std::function<void()> onClick);
 
 	bool clicked(GLFWwindow* window, int screenWidth, int screenHeight);
-	void draw(Shader& shaderProgram);
+	virtual void draw(Shader& shaderProgram);
 	void lock();
 	void unLock();
 

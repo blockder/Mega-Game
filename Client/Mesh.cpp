@@ -36,7 +36,41 @@ Mesh::Mesh(const char* texture)
 	glVertexArrayAttribBinding(VAO, 3, 0);
 
 	//create texture
-	setTexture(texture);
+	this->Texture = loadTexture(texture);
+}
+
+Mesh::Mesh(GLuint texture)
+{
+	center = glm::vec3(0);
+	scale = glm::vec3(1);
+
+	//create VAO, and VBO
+	glCreateVertexArrays(1, &VAO);
+	glCreateBuffers(1, &VBO);
+
+	//connect VBO to VAO
+	glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(Vertex)); //connects VBO to buffer-slot 0 in VAO
+
+	//set layouts
+	glEnableVertexArrayAttrib(VAO, 0);													//positions
+	glVertexArrayAttribFormat(VAO, 0, 3, GL_FLOAT, GL_FALSE, (GLuint)0);
+
+	glEnableVertexArrayAttrib(VAO, 1);													//normals
+	glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, (GLuint)3 * sizeof(float));
+
+	glEnableVertexArrayAttrib(VAO, 2);													//colors
+	glVertexArrayAttribFormat(VAO, 2, 3, GL_FLOAT, GL_FALSE, (GLuint)6 * sizeof(float));
+
+	glEnableVertexArrayAttrib(VAO, 3);													//texCoord
+	glVertexArrayAttribFormat(VAO, 3, 2, GL_FLOAT, GL_FALSE, (GLuint)9 * sizeof(float));
+
+	//assign layouts to buffer 0 
+	glVertexArrayAttribBinding(VAO, 0, 0);
+	glVertexArrayAttribBinding(VAO, 1, 0);
+	glVertexArrayAttribBinding(VAO, 2, 0);
+	glVertexArrayAttribBinding(VAO, 3, 0);
+
+	this->Texture = texture;
 }
 
 
@@ -80,7 +114,7 @@ void Mesh::loadVBO()
 	glNamedBufferData(VBO, sizeof(Vertex) * vertices.size(), vertices.data(), GL_DYNAMIC_DRAW);
 }
 
-void Mesh::setTexture(const char* file)
+GLuint Mesh::loadTexture(const char* file)
 {
 	//load bytes form file
 	int width, height, numColch;
@@ -90,6 +124,7 @@ void Mesh::setTexture(const char* file)
 		throw std::runtime_error("Failed to load texture");
 
 	//create texture
+	GLuint Texture;
 	glCreateTextures(GL_TEXTURE_2D, 1, &Texture);
 
 	//set parameters
@@ -120,7 +155,10 @@ void Mesh::setTexture(const char* file)
 	glGenerateTextureMipmap(Texture);
 
 	stbi_image_free(bytes);
+
+	return Texture;
 }
+
 void Mesh::setTexture(GLuint textureId)
 {
 	Texture = textureId;

@@ -6,6 +6,16 @@
 Square::Square(glm::vec3 center, float width, float height, const char* texture) : Mesh(texture)
 {
 	this->center = center;
+	setScale(width, height);
+
+	createSquare();
+
+	loadVBO();
+}
+
+Square::Square(glm::vec3 center, float width, float height, GLuint texture) : Mesh(texture)
+{
+	this->center = center;
 	this->width = width;
 	this->height = height;
 	this->scale = glm::vec3(width, height, 0);
@@ -41,7 +51,9 @@ void Square::createSquare()
 
 void Square::draw(Shader& shaderProgram)
 {
+	glDisable(GL_DEPTH_TEST);
 	Mesh::draw(shaderProgram);
+	glEnable(GL_DEPTH_TEST);
 }
 void Square::draw(Shader& shaderProgram, Camera& camera)
 {
@@ -61,4 +73,11 @@ bool Square::inside(glm::vec2 point)
 	bool xRange = point.x < center.x + width && point.x > center.x - width;
 	bool yRange = point.y < center.y + height && point.y > center.y - height;
 	return xRange && yRange;
+}
+
+void Square::setScale(float width, float height)
+{
+	this->width = width;
+	this->height = height;
+	this->scale = glm::vec3(width, height, 0);
 }
