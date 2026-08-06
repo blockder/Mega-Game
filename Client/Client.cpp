@@ -60,7 +60,7 @@ int main()
 
 	//create session
 	Session session;
-	session.mode = 0;
+	session.mode = 1;
 	session.baseName = "base1";
 	session.gunName = "turret1";
 	session.username = "allon";

@@ -3,27 +3,27 @@
 #include"Pistol.h"
 #include"Camera.h"
 
-Tank::Tank(std::string name, Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
+Tank::Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
 {
-	//movement
-	this->hitbox = hitbox;
-	physics = RigidBody(base.mass, &this->hitbox, modifable);
-
-	//visual
-	this->base = base;
-	this->gun = std::move(gun);
-	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
-	nameTag = Text(name, hitbox.center + glm::vec3(0,1,0), 0.2);
-	nameTag.setColor(glm::vec3(1, 0, 0));
-	if (team == Packet::Team::blue)
-		nameTag.setColor(glm::vec3(0, 0, 1));
-
 	//properties
 	this->id = id;
 	this->team = team;
 	this->name = name;
 	health = base.maxHealth;
 	spacePress = false;
+
+	//visual
+	this->base = base;
+	this->gun = std::move(gun);
+	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
+	nameTag = Text(name, physics.center + glm::vec3(0,1,0), 0.2);
+	nameTag.setColor(glm::vec3(1, 0, 0));
+	if (team == Packet::Team::blue)
+		nameTag.setColor(glm::vec3(0, 0, 1));
+
+	//physics
+	std::vector<Collider*> colliders = { &Tank::base.collider, &Tank::gun->collider };
+	physics = RigidBody(center, base.mass, colliders, modifable);
 
 
 }
@@ -33,18 +33,25 @@ void Tank::draw(Shader& render3d, Shader& effect, Camera& camera)
 	
 	base.model.draw(render3d, camera);
 	gun->draw(render3d, effect, camera);
+	base.collider.hitbox.draw(render3d, camera);
+	gun->collider.hitbox.draw(render3d, camera);
 
 }
 void Tank::setCenter(glm::vec3 center)
 {
-	hitbox.center = center;
-	base.model.center = center;
-	gun->model.center = center;
-	nameTag.setPos(center + hitbox.rotation.rotate(glm::vec3(0,1,0)) * 1.0f);
+	physics.center = center;
+	base.collider.hitbox.center = center + physics.rotation.rotate(base.collider.transform.position);
+	gun->collider.hitbox.center = center + physics.rotation.rotate(gun->collider.transform.position);
+	glm::vec3 modelCenter = base.collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, 1, 0) * base.collider.hitbox.height);
+	base.model.center = modelCenter;
+	gun->model.center = modelCenter;
+	nameTag.setPos(center + physics.rotation.rotate(glm::vec3(0,1,0)) * 1.0f);
 }
 void Tank::setRotation(Quaternion rotation)
 {
-	hitbox.rotation = rotation;
+	physics.rotation = rotation;
+	base.collider.hitbox.rotation = rotation * base.collider.transform.rotation;
+	gun->collider.hitbox.rotation = rotation * gun->collider.transform.rotation;
 	base.model.rotation = rotation;
 	gun->model.rotation = rotation * gun->rotation;
 }
@@ -55,8 +62,8 @@ void Tank::movement(GLFWwindow* window, float time)
 	gun->movement(window, time);
 	
 	//set model state
-	setCenter(hitbox.center);
-	setRotation(hitbox.rotation);
+	setCenter(physics.center);
+	setRotation(physics.rotation);
 
 	if (glfwGetKey(window, GLFW_KEY_K) == GLFW_PRESS)
 	{
@@ -67,14 +74,19 @@ void Tank::movement(GLFWwindow* window, float time)
 
 void Tank::sendTank(Network::Client& client)
 {
-	Packet::Hitbox hbPack(hitbox.center, hitbox.rotation, hitbox.width, hitbox.height, hitbox.depth);
-	Packet::Model topModel(gun->model.center, gun->model.rotation);
+	Hitbox& baseHitbox = base.collider.hitbox;
+	Hitbox& topHitbox = gun->collider.hitbox;
+	Packet::Hitbox baseHB(baseHitbox.center, baseHitbox.rotation, baseHitbox.width, baseHitbox.height, baseHitbox.depth);
+	Packet::Hitbox topHB(topHitbox.center, topHitbox.rotation, topHitbox.width, topHitbox.height, topHitbox.depth);
+	
 
 	//make message
 	Message output("player");
 	output.add("new player");
-	output.addSimple(hbPack);
+	output.addSimple(baseHB);
+	output.addSimple(topHB);
 	output.add(name);
+	output.addSimple(physics.center);
 	output.add(base.model.name);
 	output.add(gun->model.name);
 	output.addSimple(team);
@@ -87,13 +99,14 @@ void Tank::sendMovement(Network::Client& client)
 {
 	if (id == -1)
 		return;
-	Packet::BodyState bodyState(hitbox.center, hitbox.rotation, physics.velocity, physics.angularVelocity);
+	Packet::BodyState bodyState(physics.center, physics.rotation, physics.velocity, physics.angularVelocity);
 	
 	Message output("player");
 	output.addSimple(id);
 	output.add("movement");
 	output.addSimple(bodyState);
 	output.addSimple(gun->model.rotation);
+	output.addSimple(gun->collider.hitbox.center);
 	client.addUpdate(output);
 }
 
@@ -115,8 +128,7 @@ void Tank::interpolate(float step)
 	Quaternion topRotation(newTopRotation[0], newTopRotation[1], newTopRotation[2], newTopRotation[3]);
 
 	setCenter(pos);
-	hitbox.rotation = rotation;
-	base.model.rotation = rotation;
+	setRotation(rotation);
 	gun->model.rotation = topRotation;
 
 }

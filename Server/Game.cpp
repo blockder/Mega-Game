@@ -75,16 +75,19 @@ void Game::handleEvents(Message& events, int client)
 			if (header == "new player")
 			{
 				//read message
-				Packet::Hitbox hitboxP = event.readSimple<Packet::Hitbox>();
+				Packet::Hitbox baseHitboxP = event.readSimple<Packet::Hitbox>();
+				Packet::Hitbox topHitboxP = event.readSimple<Packet::Hitbox>();
 				std::string name = event.read();
+				glm::vec3 center = event.readSimple<glm::vec3>();
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				Packet::Team team = event.readSimple<Packet::Team>();
 				float health = event.readSimple<float>();
 
 				//create new player
-				Mesh playerHitbox = Mesh(hitboxP.position, hitboxP.width, hitboxP.height, hitboxP.depth);
-				world.playerlist.push_back(Player(client, playerHitbox, name, baseName, topName, team, health));
+				Mesh baseHitbox = Mesh(baseHitboxP.position, baseHitboxP.width, baseHitboxP.height, baseHitboxP.depth);
+				Mesh topHitbox = Mesh(topHitboxP.position, topHitboxP.width, topHitboxP.height, topHitboxP.depth);
+				world.playerlist.push_back(Player(client, center, baseHitbox, topHitbox, name, baseName, topName, team, health));
 				int newPlayerId = world.playerlist.back().id;
 
 
@@ -93,6 +96,7 @@ void Game::handleEvents(Message& events, int client)
 				//send new player to all clients
 				Message newPlayer = world.playerlist.back().sendPlayer();
 				server->addEvent(newPlayer, client, Network::ALL, false);
+				
 
 				//send all online players to new player
 				for (int i = 0; i < world.playerlist.size() - 1; i++)
@@ -194,10 +198,14 @@ void Game::handleUpdates(Message& updates, int client)
 				Player& player = world.getPlayer(id);
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
 				Quaternion topRotation = update.readSimple<Quaternion>();
+				glm::vec3 topHitboxCenter = update.readSimple<glm::vec3>();
 
 				//update player
-				player.hitbox.center = bodyState.position;
-				player.hitbox.rotation = bodyState.rotation;
+				player.pos = bodyState.position;
+				player.baseHitbox.center = bodyState.position;
+				player.topHitbox.center = topHitboxCenter;
+				player.baseHitbox.rotation = bodyState.rotation;
+				player.topHitbox.rotation = bodyState.rotation;
 				player.gunRotation = topRotation;
 				player.velocity = bodyState.velocity;
 				player.angularVelocity = bodyState.angularVelocity;

@@ -33,8 +33,7 @@ void Game::start()
 	world.players.reserve(20);
 
 	//create player
-	Hitbox playerHitbox(glm::vec3(0, 3, 0), 0.895, 0.895, 1.92, "Textures/blank.png");
-	world.players.emplace_back(session->username, playerHitbox, world.getBase(session->baseName), world.getGun(session->gunName), -1, true, session->team);
+	world.players.emplace_back(session->username, glm::vec3(0, 3, 0), world.getBase(session->baseName), world.getGun(session->gunName), -1, true, session->team);
 	world.players[0].hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
 	world.players[0].ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
 	world.tab.updatePlayerlist();
@@ -136,17 +135,20 @@ void Game::frameTick(float time)
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 
+
+
 	//integrate players
 	player.physics.integrate(time);
 
 
 	//collision detection
-	Sphere playerBoundingBox(player.hitbox.center, player.hitbox.getRadious());
+	Sphere playerBoundingBox(player.physics.center, player.base.collider.hitbox.getRadious());
 	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
 	for (int& i : chunkList)
 	{
-		bool collide = Collision::inside(player.physics, world.collisionMap[i]);
-		if (collide)
+		bool collideBase = Collision::inside(&player.physics, player.base.collider.hitbox, nullptr, world.collisionMap[i]);
+		//bool collideTop = Collision::inside(&player.physics, player.gun->collider.hitbox, nullptr, world.collisionMap[i]);
+		if (collideBase)
 			player.base.onGround = true;
 	}
 
@@ -272,8 +274,8 @@ void Game::handleEvents(Message& events)
 				if (p.id != world.myId)
 					continue;
 
-				Packet::Hitbox hb = event.readSimple<Packet::Hitbox>();
 				std::string name = event.read();
+				glm::vec3 pos = event.readSimple<glm::vec3>();
 				std::string baseName = event.read();
 				std::string topName = event.read();
 				Packet::Team team = event.readSimple<Packet::Team>();
@@ -281,8 +283,7 @@ void Game::handleEvents(Message& events)
 
 				
 				//create player
-				Hitbox hitbox(hb.position, hb.width, hb.height, hb.depth, "Textures/blank.png");
-				world.players.emplace_back(name, hitbox, world.getBase(baseName), world.getGun(topName), playerId, false, team);
+				world.players.emplace_back(name, pos, world.getBase(baseName), world.getGun(topName), playerId, false, team);
 				world.players.back().health = health;
 				world.tab.updatePlayerlist();
 			}
@@ -307,7 +308,7 @@ void Game::handleEvents(Message& events)
 			{
 				world.getPlayer(playerId).gun->startAnimation();
 			}
-		}
+		} 
 		if (header == "flag")
 		{
 			Packet::Flag flag = event.readSimple<Packet::Flag>();
@@ -367,8 +368,8 @@ void Game::handleUpdates(Message& updates)
 				if (player.id == world.myId)
 					continue;
 
-				player.tsPos = Interpolator(player.hitbox.center, bodyState.position);
-				player.tsRot = Interpolator(player.hitbox.rotation, bodyState.rotation);
+				player.tsPos = Interpolator(player.physics.center, bodyState.position);
+				player.tsRot = Interpolator(player.physics.rotation, bodyState.rotation);
 				player.tsTopRot = Interpolator(player.gun->model.rotation, topRotation);
 
 				player.physics.velocity = bodyState.velocity;

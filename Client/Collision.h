@@ -50,7 +50,7 @@ public:
 
 	static void applyCollision();
 	static bool inside(RigidBody& r1, RigidBody& r2);
-	static bool inside(RigidBody& r, Mesh& mesh);
+	static bool inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2);
 
 private:
 
@@ -59,6 +59,6 @@ private:
 	static std::vector<glm::vec3> findNormals(Mesh& mesh1, Mesh& mesh2);
 	static void projectAxis(Mesh& mesh, glm::vec3 axis, float& maxD, float& minD);
 	static bool SAT(Mesh& body, Mesh& other, glm::vec3& normal, float& penetration);
-	static void generateContacts(RigidBody& body, RigidBody& other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal);
+	static void generateContacts(RigidBody* body, RigidBody* other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal);
 	static void sort(std::vector<ContactGroup>& groups);
 };

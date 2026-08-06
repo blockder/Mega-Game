@@ -269,6 +269,9 @@
     <ClInclude Include="TextButton.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
+    <ClInclude Include="Collider.h">
+      <Filter>Header Files\Game\physics</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\render2d.frag">

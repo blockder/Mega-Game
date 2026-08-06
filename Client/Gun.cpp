@@ -2,8 +2,9 @@
 #include"Client.h"
 
 
-Gun::Gun(Model gunModel, GunType type, float turnAngle)
+Gun::Gun(Collider colldier, Model gunModel, GunType type, float turnAngle)
 {
+	this->collider = colldier;
 	this->model = gunModel;
 	this->type = type;
 	this->turnAngle = turnAngle;

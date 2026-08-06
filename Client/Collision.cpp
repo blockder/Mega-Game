@@ -2,7 +2,7 @@
 #include "EngineMath.h"
 
 std::vector<Contact> Collision::globalContacts;
-RigidBody emptyBody(0, new Mesh(), false);
+RigidBody emptyBody(glm::vec3(0), 0.0f, std::vector<Collider*>(), false);
 
 
 void Collision::applyCollision()
@@ -27,66 +27,54 @@ void Collision::applyCollision()
 	globalContacts.clear();
 }
 
-bool Collision::inside(RigidBody& r, Mesh& mesh)
+
+bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2)
 {
 	//sphere check
-	float radious1 = r.geometry->getRadious();
-	float radious2 = mesh.getRadious();
-	float distance = glm::distance(r.geometry->center, mesh.center);
+	float radious1 = mesh1.getRadious();
+	float radious2 = mesh2.getRadious();
+	float distance = glm::distance(mesh1.center, mesh2.center);
 	if (distance > radious1 + radious2)
 		return false;
 
 	//find normal and penetration
 	float penetration;
 	glm::vec3 normal;
-	if (!SAT(*r.geometry, mesh, normal, penetration))
+	if (!SAT(mesh1, mesh2, normal, penetration))
 		return false;
 
 	//find points inside r1 and r2
-	std::vector<glm::vec3> insideR = pointsInsideBody(*r.geometry, mesh);
-	std::vector<glm::vec3> insideM = pointsInsideBody(mesh, *r.geometry);
-	if (insideR.empty()) insideR = pointsFromEdges(*r.geometry, mesh);
-	if (insideM.empty()) insideM = pointsFromEdges(mesh, *r.geometry);
+	std::vector<glm::vec3> insideM1 = pointsInsideBody(mesh1, mesh2);
+	std::vector<glm::vec3> insideM2 = pointsInsideBody(mesh2, mesh1);
+	if (insideM1.empty()) insideM1 = pointsFromEdges(mesh1, mesh2);
+	if (insideM2.empty()) insideM2 = pointsFromEdges(mesh2, mesh1);
 
 	//check if there are contact points
-	if (insideR.empty() && insideM.empty())
+	if (insideM1.empty() && insideM2.empty())
 		return false;
 
 	//generate contacts
-	generateContacts(r, emptyBody, *r.geometry, insideR, normal);
-	generateContacts(emptyBody, r, mesh, insideM, -normal);
-	
+	if (r1 == nullptr)
+		r1 = &emptyBody;
+	if(r2 == nullptr)
+		r2 = &emptyBody;
+	generateContacts(r1, r2, mesh1, insideM1, normal);
+	generateContacts(r2, r1, mesh2, insideM2, -normal);
+
 	return true;
 }
 bool Collision::inside(RigidBody& r1, RigidBody& r2)
 {
-	//sphere check
-	float radious1 = r1.geometry->getRadious();
-	float radious2 = r2.geometry->getRadious();
-	float distance = glm::distance(r1.geometry->center, r2.geometry->center);
-	if (distance > radious1 + radious2)
-		return false;
-
-	//find normal and penetration
-	float penetration;
-	glm::vec3 normal;
-	if (!SAT(*r1.geometry, *r2.geometry, normal, penetration))
-		return false;
-
-	//find points inside r1 and r2
-	std::vector<glm::vec3> insideR1 = pointsInsideBody(*r1.geometry, *r2.geometry);
-	std::vector<glm::vec3> insideR2 = pointsInsideBody(*r2.geometry, *r1.geometry);
-	if (insideR1.empty()) insideR1 = pointsFromEdges(*r1.geometry, *r2.geometry);
-	if (insideR2.empty()) insideR2 = pointsFromEdges(*r2.geometry, *r1.geometry);
-
-	//check if there are contact points
-	if (insideR1.empty() && insideR2.empty())
-		return false;
-	
-	//generate contacts
-	generateContacts(r1, r2, *r1.geometry, insideR1, normal);
-	generateContacts(r2, r1, *r2.geometry, insideR2, -normal);
-	return true;
+	bool collide = false;
+	for (Collider*& collider1 : r1.geometry)
+	{
+		for (Collider* collider2 : r2.geometry)
+		{
+			if (inside(&r1, collider1->hitbox, &r2, collider2->hitbox))
+				collide = true;
+		}
+	}
+	return collide;
 }
 
 
@@ -219,7 +207,7 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 	return true;
 }
 
-void Collision::generateContacts(RigidBody& body, RigidBody& other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
+void Collision::generateContacts(RigidBody* body, RigidBody* other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
 {
 	for (glm::vec3& point : pointsInside)
 	{
@@ -229,7 +217,7 @@ void Collision::generateContacts(RigidBody& body, RigidBody& other, Mesh& bodyMe
 		float pp = glm::dot(point, normal);
 		float penetration = std::max(0.0f, bmax - pp);
 
-		globalContacts.push_back(Contact(&body, &other, normal, penetration, point));
+		globalContacts.push_back(Contact(body, other, normal, penetration, point));
 	}
 }
 
@@ -522,8 +510,8 @@ Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float pene
 	this->other = other;
 	this->normal = normal;
 	this->penetration = penetration;
-	relBody = point - body->geometry->center;
-	relOther = point - other->geometry->center;
+	relBody = point - body->center;
+	relOther = point - other->center;
 	seperateVelocity = 0;
 	accumulatedNormal = 0;
 	contactToWorld[1] = normal;

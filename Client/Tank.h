@@ -20,7 +20,6 @@ class Tank
 	friend class DeathAnimation;
 public:
 	//movement
-	Hitbox hitbox;
 	RigidBody physics;
 
 	//visual
@@ -44,7 +43,7 @@ public:
 
 
 	Tank() = default;
-	Tank(std::string name, Hitbox hitbox, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team);
+	Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team);
 
 	void draw(Shader& render3d, Shader& effect, Camera& camera); 
 	void movement(GLFWwindow* window, float time);

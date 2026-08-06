@@ -29,10 +29,16 @@ World::World(float chunkSize)
 	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
 	
 	//load bases
-	bases.push_back(TankBase(getModel("base1"),glm::vec3(1,1,1), 10, 250, 2, 10));
+	Transform tb1(glm::vec3(0, -0.0, 0), Quaternion());
+	Hitbox base1(tb1.position, 1, 0.4, 2, "Textures/blank.png");
+	base1.setOpacity(0.5);
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), glm::vec3(1, 1, 1), 10, 250, 2, 10));
 
 	//load guns
-	guns.push_back(std::make_unique<Pistol>(Pistol(getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
+	Transform tg1(glm::vec3(0, 0.65, 0), Quaternion());
+	Hitbox gun1(tg1.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	gun1.setOpacity(0.5);
+	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(gun1, tg1), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
 
 }
 
@@ -128,15 +134,15 @@ void World::updateFlags()
 	if (red.stolen)
 	{
 		Tank& player = getPlayer(red.holder);
-		glm::vec3 up = player.hitbox.rotation.rotate(glm::vec3(0, 1, 0));
-		red.hitbox.center = player.hitbox.center + up * (player.hitbox.height + red.hitbox.height);
+		glm::vec3 up = player.physics.rotation.rotate(glm::vec3(0, 1, 0));
+		red.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + red.hitbox.height);
 		red.model.center = red.hitbox.center;
 	}
 	if (blue.stolen)
 	{
 		Tank& player = getPlayer(blue.holder);
-		glm::vec3 up = player.hitbox.rotation.rotate(glm::vec3(0, 1, 0));
-		blue.hitbox.center = player.hitbox.center + up * (player.hitbox.height + blue.hitbox.height);
+		glm::vec3 up = player.physics.rotation.rotate(glm::vec3(0, 1, 0));
+		blue.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + blue.hitbox.height);
 		blue.model.center = blue.hitbox.center;
 	}
 }

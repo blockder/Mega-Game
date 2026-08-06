@@ -36,7 +36,7 @@ bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId
 		if (player.id == shooterId)
 			continue;
 		glm::vec3 hit;
-		if (player.hitbox.touchRay(loc, ray, hit))
+		if (player.baseHitbox.touchRay(loc, ray, hit) || player.topHitbox.touchRay(loc, ray, hit))
 		{
 			minDistance = glm::distance(loc, hit);
 			playerId = player.id;
@@ -52,7 +52,7 @@ bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId
 		if (player.id == shooterId)
 			continue;
 		glm::vec3 hit;
-		if (player.hitbox.touchRay(loc, ray, hit))
+		if (player.baseHitbox.touchRay(loc, ray, hit) || player.topHitbox.touchRay(loc, ray, hit))
 		{
 			float distance = glm::distance(loc, hit);
 			if (distance < minDistance)
@@ -138,7 +138,7 @@ void::World::sendPlayerMovement(Network::Server& server)
 {
 	for (Player& player : playerlist)
 	{
-		Packet::BodyState bodyState(player.hitbox.center, player.hitbox.rotation, player.velocity, player.angularVelocity);
+		Packet::BodyState bodyState(player.pos, player.baseHitbox.rotation, player.velocity, player.angularVelocity);
 
 		Message output("player");
 		output.addSimple(player.id);
@@ -188,11 +188,10 @@ bool World::dropFlag(Flag& flag)
 	}
 
 	//drop flag
-	Mesh& hitbox = holder.hitbox;
 	float distance;
-	if (hitMap(hitbox.center , glm::vec3(0, -1, 0), distance, 10))
+	if (hitMap(holder.pos , glm::vec3(0, -1, 0), distance, 10))
 	{
-		glm::vec3 dropPoint = hitbox.center + glm::vec3(0, -1, 0) * (distance - flag.hitbox.scale.y);
+		glm::vec3 dropPoint = holder.pos + glm::vec3(0, -1, 0) * (distance - flag.hitbox.scale.y);
 		flag.hitbox.center = dropPoint;
 	}
 	else
@@ -212,7 +211,7 @@ bool World::stoleFlag(Flag& flag)
 
 	for (Player& player : playerlist)
 	{
-		if (player.hitbox.inside(flag.hitbox))
+		if (player.baseHitbox.inside(flag.hitbox))
 		{
 			if (player.health == 0)
 				continue;
@@ -244,7 +243,7 @@ bool World::score(Flag& flag)
 	}
 	
 
-	if (glm::distance(holder.hitbox.center, holderFlag->base) < 2.0) 
+	if (glm::distance(holder.pos, holderFlag->base) < 2.0) 
 	{
 		holderFlag->teamScore++;
 		flag.hitbox.center = flag.base;

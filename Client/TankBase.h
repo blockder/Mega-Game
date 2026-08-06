@@ -1,10 +1,12 @@
 #pragma once
 #include"Model.h"
+#include"Collider.h"
 
 class RigidBody;
 class TankBase
 {
 public:
+	Collider collider;
 	Model model;
 	int maxHealth;
 	float mass;
@@ -14,7 +16,7 @@ public:
 
 
 	TankBase() = default;
-	TankBase(Model baseModel, glm::vec3 size, float mass, float speed, float turnAngle, int maxHealth);
+	TankBase(Collider collider, Model baseModel, glm::vec3 size, float mass, float speed, float turnAngle, int maxHealth);
 
 	void movement(GLFWwindow* window, float time, RigidBody& physics);
 

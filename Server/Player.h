@@ -11,7 +11,9 @@ class Player
 public:
 	int id;
 	int client;
-	Mesh hitbox;
+	glm::vec3 pos;
+	Mesh baseHitbox;
+	Mesh topHitbox;
 	std::string name;
 	Quaternion gunRotation;
 	std::string baseName;
@@ -28,7 +30,7 @@ public:
 	glm::vec3 angularVelocity;
 
 
-	Player(int client, Mesh hitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health);
+	Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health);
 
 	Message sendPlayer();
 };

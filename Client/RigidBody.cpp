@@ -2,8 +2,9 @@
 #include "EngineMath.h"
 
 
-RigidBody::RigidBody(float mass, Mesh* geom, bool modifable)
+RigidBody::RigidBody(glm::vec3 center, float mass, std::vector<Collider*> geom, bool modifable)
 {
+	this->center = center;
 	this->modifable = modifable;
 	this->geometry = geom;
 	velocity = glm::vec3(0);
@@ -15,7 +16,9 @@ RigidBody::RigidBody(float mass, Mesh* geom, bool modifable)
 
 	inverseMass = 0;
 	inverseInersia = glm::mat3(0);
+	inersia = glm::mat3(0);
 	worldInverseInersia = glm::mat3(0);
+	worldInersia = glm::mat3(0);
 	if (mass != 0)
 	{
 		inverseMass = 1 / mass;
@@ -30,7 +33,7 @@ void RigidBody::integrate(float time)
 {
 	//acceleration
 	acceleration = netForce * inverseMass;
-	angularAcceleration = worldInverseInersia * netTorque;
+	angularAcceleration = worldInverseInersia * (netTorque); //- (glm::cross(angularVelocity, worldInersia * angularVelocity)));
 
 	//velocity
 	velocity += acceleration * time;
@@ -39,10 +42,12 @@ void RigidBody::integrate(float time)
 	angularVelocity *= glm::pow(angularDamping, time);
 
 	//position
-	geometry->center += velocity * time;
-	geometry->rotation = Quaternion(angularVelocity, glm::length(angularVelocity) * time) * geometry->rotation;
-	geometry->rotation.normalize();
+	center += velocity * time;
+	rotation = Quaternion(angularVelocity, glm::length(angularVelocity) * time) * rotation;
+	rotation.normalize();
+	updateGeometry();
 	worldInverseInersia = getInverseInersia();
+	worldInersia = getInersia();
 
 	//reset forces
 	netForce = glm::vec3(0);
@@ -56,7 +61,7 @@ void RigidBody::addForce(glm::vec3 force)
 void RigidBody::addForce(glm::vec3 force, glm::vec3 point)
 {
 	netForce += force;
-	netTorque += glm::cross(force, geometry->center - point);
+	netTorque += glm::cross(force, center - point);
 }
 void RigidBody::addTorque(glm::vec3 torque)
 {
@@ -116,21 +121,29 @@ void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
 		linearChange += (angle - maxPushAngle) * glm::dot(glm::cross(rotDirection, pRel), unitPush) * unitPush;
 	}
 	
-	geometry->center += linearChange;
-	geometry->rotation = Quaternion(angularChange, glm::length(angularChange)) * geometry->rotation;
+	center += linearChange;
+	rotation = Quaternion(angularChange, glm::length(angularChange)) * rotation;
 }
 
 void RigidBody::calculateInverseInersia()
 {
-	std::vector<glm::vec3>& points = geometry->points;
-	glm::mat3 inInersia;
+	//get points
+	std::vector<glm::vec3> points;
+	Quaternion inverseRotation = rotation.inverse();
+	for (Collider*& collider : geometry)
+	{
+		for (glm::vec3& point : collider->hitbox.points)
+		{
+			points.push_back(inverseRotation.rotate(collider->hitbox.worldSpace(point) - center));
+		}
+	}
+	glm::mat3 Inersia;
 
 	//calculate inersia in all 3 axis
 	float Ix = 0, Iy = 0, Iz = 0, Ixy = 0, Ixz = 0, Iyz = 0;
-	float m = 1 / inverseMass / points.size();
+	float m = 1.0 / inverseMass / (int)points.size() * 0.5f;
 	for (glm::vec3 point : points)
 	{
-		point = point * geometry->scale;
 		Ix += m * (point.y * point.y + point.z * point.z);
 		Iy += m * (point.x * point.x + point.z * point.z);
 		Iz += m * (point.y * point.y + point.x * point.x);
@@ -139,16 +152,31 @@ void RigidBody::calculateInverseInersia()
 		Ixz += m * (point.x * point.z);
 		Iyz += m * (point.y * point.z);
 	}
-	inInersia[0] = glm::vec3(Ix, -Ixy, -Ixz);
-	inInersia[1] = glm::vec3(-Ixy, Iy, -Iyz);
-	inInersia[2] = glm::vec3(-Ixz, -Iyz, Iz);
+	Inersia[0] = glm::vec3(Ix, -Ixy, -Ixz);
+	Inersia[1] = glm::vec3(-Ixy, Iy, -Iyz);
+	Inersia[2] = glm::vec3(-Ixz, -Iyz, Iz);
 
-	inverseInersia = glm::inverse(inInersia);	
+	inersia = Inersia;
+	inverseInersia = glm::inverse(Inersia);
 }
 glm::mat3 RigidBody::getInverseInersia()
 {
-	glm::mat3 rot = glm::mat3(geometry->rotation.getMatrix());
+	glm::mat3 rot = glm::mat3(rotation.getMatrix());
 	glm::mat3 Inrot = glm::inverse(rot);
 	return rot * inverseInersia * Inrot;
 	
+}
+glm::mat3 RigidBody::getInersia()
+{
+	glm::mat3 rot = glm::mat3(rotation.getMatrix());
+	glm::mat3 Inrot = glm::inverse(rot);
+	return rot * inersia * Inrot;
+}
+void RigidBody::updateGeometry()
+{
+	for (Collider*& collider : geometry)
+	{
+		collider->hitbox.rotation = rotation * collider->transform.rotation;
+		collider->hitbox.center = center + rotation.rotate(collider->transform.position);
+	}
 }

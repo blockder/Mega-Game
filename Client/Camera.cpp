@@ -82,7 +82,7 @@ void Camera::move(Tank& player)
 
 	//update location
 	glm::vec3 offset = glm::vec3(0, 1, 0) * 2.0f + localFront * 3.0f;
-	location = player.hitbox.center + offset;
+	location = player.physics.center + offset;
 
 	//update direction
 	glm::mat3 globalRot = glm::mat3(right, up, localFront);

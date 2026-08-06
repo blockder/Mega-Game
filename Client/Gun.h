@@ -1,5 +1,6 @@
 #pragma once
 #include"Model.h"
+#include"Collider.h"
 #include"Timer.h"
 #include"Message.h"
 #include"Client.h"
@@ -17,12 +18,13 @@ enum class GunType
 class Gun
 {
 public:
+	Collider collider;
 	Model model;
 	Quaternion rotation;
 	GunType type;
 	
 
-	Gun(Model gunModel, GunType type, float turnAngle);
+	Gun(Collider collider, Model gunModel, GunType type, float turnAngle);
 	virtual std::unique_ptr<Gun> clone() = 0;
 
 	virtual void draw(Shader& shaderProgram, Shader& effect, Camera& camera);

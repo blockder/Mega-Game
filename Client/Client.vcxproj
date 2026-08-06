@@ -190,6 +190,7 @@
   <ItemGroup>
     <ClInclude Include="Bar.h" />
     <ClInclude Include="Button.h" />
+    <ClInclude Include="Collider.h" />
     <ClInclude Include="CreateAccount.h" />
     <ClInclude Include="DeathAnimation.h" />
     <ClInclude Include="Flag.h" />

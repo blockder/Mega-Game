@@ -83,14 +83,7 @@ Quaternion Quaternion::inverse()
 	inverse.i = -i;
 	inverse.j = -j;
 	inverse.k = -k;
-	float lenSQ = w * w + i * i + j * j + k * k;
-	if (lenSQ > 0)
-	{
-		inverse.w /= lenSQ;
-		inverse.i /= lenSQ;
-		inverse.j /= lenSQ;
-		inverse.k /= lenSQ;
-	}
+	inverse.normalize();
 	return inverse;
 }
 

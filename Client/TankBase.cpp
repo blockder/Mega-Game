@@ -4,8 +4,9 @@
 
 
 
-TankBase::TankBase(Model baseModel, glm::vec3 size, float mass, float speed, float turnAngle, int maxHealth)
+TankBase::TankBase(Collider collider, Model baseModel, glm::vec3 size, float mass, float speed, float turnAngle, int maxHealth)
 {
+	this->collider = collider;
 	this->model = baseModel;
 	this->size = size;
 	this->mass = mass;
@@ -20,14 +21,14 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics)
 {
 	if (!onGround || locked) return;
 	onGround = false;
-	Mesh& hitbox = *physics.geometry;
+
 	friction(window, time, physics);
 	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
 		return;
 	
 
-	glm::vec3 front = hitbox.rotation.rotate(glm::vec3(0, 0, -1));
-	glm::vec3 up = hitbox.rotation.rotate(glm::vec3(0, 1, 0));
+	glm::vec3 front = physics.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 up = physics.rotation.rotate(glm::vec3(0, 1, 0));
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 	{
@@ -39,21 +40,21 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics)
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
 	{
-		hitbox.rotation = Quaternion(up, turnAngle * time) * hitbox.rotation;
+		physics.rotation = Quaternion(up, turnAngle * time) * physics.rotation;
 	}
 	if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 	{
-		hitbox.rotation = Quaternion(up, -turnAngle * time) * hitbox.rotation;
+		physics.rotation = Quaternion(up, -turnAngle * time) * physics.rotation;
 	}
 }
 
 
 void TankBase::friction(GLFWwindow* window, float time, RigidBody& physics)
 {
-	Mesh& hitbox = *physics.geometry;
-	glm::vec3 front = hitbox.rotation.rotate(glm::vec3(0, 0, -1));
-	glm::vec3 side = hitbox.rotation.rotate(glm::vec3(1, 0, 0));
-	glm::vec3 up = hitbox.rotation.rotate(glm::vec3(0, 1, 0));
+
+	glm::vec3 front = physics.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 side = physics.rotation.rotate(glm::vec3(1, 0, 0));
+	glm::vec3 up = physics.rotation.rotate(glm::vec3(0, 1, 0));
 
 	//side friction
 	float sideFriction = -glm::dot(side, physics.velocity) * 25.0f;

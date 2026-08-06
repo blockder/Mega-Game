@@ -1,7 +1,8 @@
 #include"Pistol.h"
 #include"Tank.h"
 
-Pistol::Pistol(Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime) : Gun(gunModel, GunType::pistol, turnAngle)
+Pistol::Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime) 
+	: Gun(collider, gunModel, GunType::pistol, turnAngle)
 {
 	this->muzzleFlash = muzzleFlash;
 	this->maxAmmo = maxAmmo;
@@ -58,7 +59,7 @@ void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
 	startAnimation();
 
 	//send message
-	Packet::Bullet bullet(tank.id, tank.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
+	Packet::Bullet bullet(tank.id, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
 	Message fire("bullet");
 	fire.addSimple(bullet);
 	client.addEvent(fire, false);

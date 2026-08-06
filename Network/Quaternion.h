@@ -21,8 +21,8 @@ public:
 
 	glm::mat4 getMatrix();
 	void normalize();
-private:
 	Quaternion inverse();
+
 	
 
 };

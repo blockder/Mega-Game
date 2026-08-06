@@ -2,15 +2,23 @@
 #include<glm/glm.hpp>
 #include<memory>
 #include"Mesh.h"
+#include"Collider.h"
 
 
 class RigidBody
 {
 public:
-	Mesh* geometry;
+	//state
+	glm::vec3 center;
+	Quaternion rotation;
+
+	//properties
+	std::vector<Collider*> geometry;
 	float inverseMass;
+	glm::mat3 inersia;
 	glm::mat3 inverseInersia;
 	glm::mat3 worldInverseInersia;
+	glm::mat3 worldInersia;
 
 	//speed
 	glm::vec3 velocity;
@@ -26,7 +34,7 @@ public:
 
 
 	RigidBody() = default;
-	RigidBody(float mass, Mesh* mesh, bool modifable);
+	RigidBody(glm::vec3 center, float mass, std::vector<Collider*> mesh, bool modifable);
 	
 
 	void integrate(float time);
@@ -43,6 +51,8 @@ private:
 	bool modifable = false;
 	void calculateInverseInersia();
 	glm::mat3 getInverseInersia();
+	glm::mat3 getInersia();
+	void updateGeometry();
 
 	//properties
 	float maxPushAngle = 0.0f;

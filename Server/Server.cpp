@@ -25,7 +25,7 @@ int main()
 
 	//create Session
 	Session session;
-	session.mode = 0;
+	session.mode = 1;
 
 	//create game
 	Game game(&server, session);

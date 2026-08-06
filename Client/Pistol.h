@@ -12,7 +12,7 @@ public:
 	int shootDelay;
 	int reloadTime;
 
-	Pistol(Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime);
+	Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime);
 	std::unique_ptr<Gun> clone() override;
 	void draw(Shader& shaderProgram, Shader& effect, Camera& camera) override;
 	void startAnimation() override;

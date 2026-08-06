@@ -2,12 +2,14 @@
 
 static int playerId = 1;
 
-Player::Player(int client, Mesh hitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health)
+Player::Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health)
 {
 	id = playerId;
 	playerId++;
 	this->client = client;
-	this->hitbox = hitbox;
+	this->pos = pos;
+	this->baseHitbox = baseHitbox;
+	this->topHitbox = topHitbox;
 	this->name = name;
 	this->baseName = baseName;
 	this->topName = topName;
@@ -19,13 +21,12 @@ Player::Player(int client, Mesh hitbox, std::string name, std::string baseName, 
 
 Message Player::sendPlayer()
 {
-	Packet::Hitbox hitboxP(hitbox.center, hitbox.rotation, hitbox.scale.x, hitbox.scale.y, hitbox.scale.z);
 
 	Message output("player");
 	output.addSimple(id);
 	output.add("new player");
-	output.addSimple(hitboxP);
 	output.add(name);
+	output.addSimple(pos);
 	output.add(baseName);
 	output.add(topName);
 	output.addSimple(team);

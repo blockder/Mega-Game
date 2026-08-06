@@ -19,8 +19,8 @@ void DeathAnimation::startDeath()
 	if (initiateDeath)
 	{
 		//camera fly
-		camPos = Interpolator(tank->hitbox.center, glm::vec3(0, 20, 0));
-		camRot = Interpolator(tank->hitbox.rotation, Quaternion(glm::vec3(0, 0, -1), glm::vec3(0, -1, 0)));
+		camPos = Interpolator(tank->physics.center, glm::vec3(0, 20, 0));
+		camRot = Interpolator(tank->physics.rotation, Quaternion(glm::vec3(0, 0, -1), glm::vec3(0, -1, 0)));
 
 		initiateDeath = false;
 	}
@@ -93,7 +93,7 @@ void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tick
 		{
 			tank->setCenter(respawnPoint);
 			tank->setRotation(Quaternion());
-			tank->gun->rotation = tank->hitbox.rotation;
+			tank->gun->rotation = tank->physics.rotation;
 		}
 		tank->base.locked = false;
 		return;
