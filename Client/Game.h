@@ -20,7 +20,7 @@ public:
 	//game settings
 	int FPS = 60;
 	int TPS = 20;
-	float chunkSize = 1.0f;
+	float chunkSize = 10.0f;
 	Camera camera;
 	World world;
 	Session* session;

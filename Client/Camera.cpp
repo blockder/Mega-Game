@@ -15,6 +15,7 @@ Camera::Camera(int screenWidth, int screenHeight)
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 	aspectRatio = (float)screenWidth / screenHeight;
+	active = true;
 }
 
 glm::mat4 Camera::getMatrix()
@@ -27,7 +28,7 @@ glm::mat4 Camera::getMatrix()
 
 void Camera::move(GLFWwindow* window)
 {
-	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE)
+	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE || !active)
 		return;
 	
 	//move
@@ -66,11 +67,11 @@ void Camera::move(GLFWwindow* window)
 	
 	
 	//reset the cursor
-	glfwSetCursorPos(window, screenWidth/2, screenHeight/2);
+	resetMouse(window);
 }
 void Camera::move(Tank& player)
 {
-	if (player.base.locked)
+	if (!active)
 		return;
 
 	glm::vec3 up(0, 1, 0);
@@ -109,6 +110,12 @@ glm::vec2 Camera::getMouse(GLFWwindow* window)
 	mouseY += 1;
 
 	return glm::vec2(mouseX, mouseY);
+}
+
+void Camera::resetMouse(GLFWwindow* window)
+{
+	//reset the cursor
+	glfwSetCursorPos(window, screenWidth / 2, screenHeight / 2);
 }
 
 glm::vec3 Camera::rayCast(glm::vec2 mouse)

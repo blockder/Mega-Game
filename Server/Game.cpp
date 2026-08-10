@@ -157,10 +157,15 @@ void Game::handleEvents(Message& events, int client)
 			float playerDis;
 			if (world.hitPlayer(bullet.playerId, bullet.loc, bullet.direction, playerId, playerDis))
 			{
-				//check if hit a block
-				float blockDis;
-				if (world.hitMap(bullet.loc, bullet.direction, blockDis, 10) && blockDis < playerDis)
-					continue;
+				if (bullet.damage > 0)
+				{
+					//check if hit a block
+					float blockDis;
+					if (world.hitMap(bullet.loc, bullet.direction, blockDis, 10) && blockDis < playerDis)
+						continue;
+				}
+				else
+					bullet.damage *= -1;
 
 				//update health
 				Player& player = world.getPlayer(playerId);

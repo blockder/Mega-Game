@@ -1,6 +1,7 @@
 #pragma 
 #include"Gun.h"
 #include"Timer.h"
+#include"Interpolator.h"
 
 
 
@@ -14,17 +15,17 @@ public:
 
 	Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime);
 	std::unique_ptr<Gun> clone() override;
-	void draw(Shader& shaderProgram, Shader& effect, Camera& camera) override;
+	void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera) override;
 	void startAnimation() override;
-	void reloadAnimation(Bar& ammoBar, float tickRatio) override;
+	void Animation(Bar& ammoBar, float tickRatio) override;
 
 	void fire(Tank& tank, Network::Client& client, GLFWwindow* window) override;
 
 private:
 	Timer reload;
 	Timer shootInterval;
-	Timer flashTimer;
+	Interpolator flashScale;
 	Model muzzleFlash;
-	void muzzleFlash_animation(Shader& shaderProgram, Camera& camera);
+	void muzzleFlash_animation(float tickRatio);
 	
 };

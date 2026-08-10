@@ -1,7 +1,11 @@
 #include"Tank.h"
 #include"Client.h"
 #include"Pistol.h"
+#include"Lazer.h"
 #include"Camera.h"
+#include"Sniper.h"
+#include<memory>
+
 
 Tank::Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
 {
@@ -13,6 +17,7 @@ Tank::Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gu
 	spacePress = false;
 
 	//visual
+	render = true;
 	this->base = base;
 	this->gun = std::move(gun);
 	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
@@ -28,13 +33,24 @@ Tank::Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gu
 
 }
 
-void Tank::draw(Shader& render3d, Shader& effect, Camera& camera)
+void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera)
 {
-	
-	base.model.draw(render3d, camera);
-	gun->draw(render3d, effect, camera);
-	base.collider.hitbox.draw(render3d, camera);
-	gun->collider.hitbox.draw(render3d, camera);
+	if (render)
+	{
+		base.model.draw(render3d, camera);
+		gun->draw(render3d, effect, render2d, camera);
+		//base.collider.hitbox.draw(render3d, camera);
+		//gun->collider.hitbox.draw(render3d, camera);
+	}
+	if (gun->type == GunType::sniper)
+	{
+		Sniper* sniper = static_cast<Sniper*>(gun.get());
+		if (sniper->aimMode)
+		{
+			gun->draw(render3d, effect, render2d, camera);
+
+		}
+	}
 
 }
 void Tank::setCenter(glm::vec3 center)
@@ -55,11 +71,11 @@ void Tank::setRotation(Quaternion rotation)
 	base.model.rotation = rotation;
 	gun->model.rotation = rotation * gun->rotation;
 }
-void Tank::movement(GLFWwindow* window, float time)
+void Tank::movement(GLFWwindow* window, float time, Camera& camera)
 {
-
+	
 	base.movement(window, time, physics);
-	gun->movement(window, time);
+	gun->movement(*this, window, time, camera);
 	
 	//set model state
 	setCenter(physics.center);
@@ -133,8 +149,9 @@ void Tank::interpolate(float step)
 
 }
 
-void Tank::fire(Network::Client& client, GLFWwindow* window)
+void Tank::fire(Network::Client& client, GLFWwindow* window, World& world)
 {
 	gun->fire(*this, client, window);
+
 }
 

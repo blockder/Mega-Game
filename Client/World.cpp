@@ -3,16 +3,19 @@
 #include"Model.h"
 #include"RigidBody.h"
 #include"Tank.h"
+#include"EngineMath.h"
 #include"TankBase.h"
 #include"Gun.h"
 #include"Pistol.h"
+#include"Lazer.h"
+#include"Sniper.h"
 
 
 World::World(float chunkSize)
 {
 	collisionMap.reserve(100);
+	players.reserve(20);
 	chunks = Grid(chunkSize);
-	tab = Tab(this);
 	myId = -1;
 
 	//create team flags
@@ -23,11 +26,20 @@ World::World(float chunkSize)
 
 	//load models
 	preloaded.push_back(Model("muzzle", "Models/muzzle_flash.obj", "Textures/muzzle_flash_texture.png"));
+	preloaded.push_back(Model("laser", "Models/lazer.obj", "Textures/lazer.png"));
 	preloaded.push_back(Model("turret1", "Models/turret1.obj", "Textures/blank.png"));
 	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
 	preloaded.push_back(Model("base1", "Models/base1.obj", "Textures/blank.png"));
 	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
 	
+
+}
+
+void World::initialize()
+{
+
+	tab = Tab(this);
+
 	//load bases
 	Transform tb1(glm::vec3(0, -0.0, 0), Quaternion());
 	Hitbox base1(tb1.position, 1, 0.4, 2, "Textures/blank.png");
@@ -38,8 +50,17 @@ World::World(float chunkSize)
 	Transform tg1(glm::vec3(0, 0.65, 0), Quaternion());
 	Hitbox gun1(tg1.position, 0.8, 0.25, 0.6, "Textures/blank.png");
 	gun1.setOpacity(0.5);
-	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(gun1, tg1), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
+	//guns.push_back(std::make_unique<Pistol>(Pistol(Collider(gun1, tg1), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
 
+	Transform tg2(glm::vec3(0, 0.65, 0), Quaternion());
+	Hitbox gun2(tg2.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	gun2.setOpacity(0.5);
+	//guns.push_back(std::make_unique<Lazer>(Lazer(Collider(gun2, tg2), getModel("turret1"), getModel("laser"),this, 2, 20, 120)));
+
+	Transform tg3(glm::vec3(0, 0.65, 0), Quaternion());
+	Hitbox gun3(tg3.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	gun3.setOpacity(0.5);
+	guns.push_back(std::make_unique<Sniper>(Sniper(Collider(gun3, tg3), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
 }
 
 
@@ -145,4 +166,63 @@ void World::updateFlags()
 		blue.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + blue.hitbox.height);
 		blue.model.center = blue.hitbox.center;
 	}
+}
+
+bool World::hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
+{
+	// get all chunks to be checked
+	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, 10);
+
+	float minDistance;
+	bool hitMap = false;
+	int chunk = 0;
+	int i = 0;
+
+	
+	//find first hit
+	for (; chunk < chunkList.size(); chunk++)
+	{
+		glm::vec3& chunkCoordinate = chunkList[chunk];
+
+		std::vector<int> blocks = chunks.getData(chunkCoordinate);
+		for (i = 0; i < blocks.size(); i++)
+		{
+			Mesh& block = collisionMap[blocks[i]];
+			glm::vec3 possibleHit;
+			if (block.touchRay(loc, ray, possibleHit))
+			{
+				minDistance = glm::distance(loc, possibleHit);
+				hitMap = true;
+				hit = possibleHit;
+				break;
+			}
+		}
+		if (hitMap)
+			break;
+	}
+
+
+	//check for closer hits
+	for (; chunk < chunkList.size(); chunk++)
+	{
+		glm::vec3& chunkCoordinate = chunkList[chunk];
+		std::vector<int> blocks = chunks.getData(chunkCoordinate);
+
+		for (; i < blocks.size(); i++)
+		{
+			Mesh& block = collisionMap[blocks[i]];
+			glm::vec3 possibleHit;
+			if (block.touchRay(loc, ray, possibleHit))
+			{
+				float distance = glm::distance(loc, possibleHit);
+				if (distance < minDistance)
+				{
+					minDistance = distance;
+					hit = possibleHit;
+				}
+			}
+		}
+		i = 0;
+	}
+	return hitMap;
 }

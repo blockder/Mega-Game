@@ -240,9 +240,12 @@ std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 				break;
 			}
 		}
-		if(!exist)
+		if (!exist)
+		{
 		normals1.push_back(bodyNormal);
+		}
 	}
+
 	for (int i = 0; i < mesh2.vertices.size() / 3; i++)
 	{
 		glm::vec3 bodyNormal = mesh2.rotation.rotate(mesh2.vertices[i * 3].normal);
@@ -256,7 +259,9 @@ std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 			}
 		}
 		if (!exist)
+		{
 			normals2.push_back(bodyNormal);
+		}
 	}
 
 	

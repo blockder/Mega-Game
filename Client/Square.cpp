@@ -51,9 +51,9 @@ void Square::createSquare()
 
 void Square::draw(Shader& shaderProgram)
 {
-	glDisable(GL_DEPTH_TEST);
+	glDepthFunc(GL_ALWAYS);
 	Mesh::draw(shaderProgram);
-	glEnable(GL_DEPTH_TEST);
+	glDepthFunc(GL_LESS);
 }
 void Square::draw(Shader& shaderProgram, Camera& camera)
 {

@@ -69,6 +69,7 @@ void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tick
 	if (deathFade.time > 0)
 	{
 		tank->base.locked = true;
+		camera.active = false;
 		return;
 	}
 
@@ -96,6 +97,7 @@ void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tick
 			tank->gun->rotation = tank->physics.rotation;
 		}
 		tank->base.locked = false;
+		camera.active = true;
 		return;
 	}
 

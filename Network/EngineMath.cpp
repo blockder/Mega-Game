@@ -58,26 +58,14 @@ bool Math::interTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 loc
 
 bool Math::insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 l1, glm::vec3 l2, glm::vec3& inter)
 {
-	glm::vec3 planeN = getNormal(t1, t2, t3);
 	glm::vec3 direction = l2 - l1;
 
-	//check if intersects with plane
-	if (glm::dot(planeN, direction) == 0)
+	//check if intersects with triangle
+	if (!interTriangle(t1, t2, t3, l1, direction, inter))
 		return false;
 
-	//find intersection with plane
-	glm::vec3 intersection = planeIntersection(t1, planeN, l1, direction);
-
-	//check if intersection inside edge
-	if (!insideEdge(l1, l2, intersection))
-		return false;
-
-	//check if intersection is inside triangle
-	if (!insideTriangle(t1, t2, t3, intersection))
-		return false;
-
-	inter = intersection;
-	return true;
+	//check if intersection between l1 and l2
+	return insideEdge(l1, l2, inter);
 }
 
 float Math::planeDistance(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 point)
@@ -180,7 +168,7 @@ int Math::roundDown(float num)
 
 	if (num >= 0)
 		return round;
-	return round - 1;
+	return (round - 1);
 }
 
 bool Math::sphereIntersection(glm::vec3 center, float radious, glm::vec3 loc, glm::vec3 ray, glm::vec3& inter)

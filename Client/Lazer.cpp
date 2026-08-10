@@ -1,0 +1,135 @@
+#include"Lazer.h"
+#include"Bar.h"
+#include"Tank.h"
+#include"World.h"
+#include"EngineMath.h"
+
+Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float turnAngle,int shootDelay, int reloadTime)
+	:Gun(collider, gunModel, GunType::lazer, turnAngle)
+{
+	this->lazer = lazer;
+	this->lazer.scale = glm::vec3(0.25, 0.25, 1);
+	this->reloadTime = reloadTime;
+	this->world = world;
+	pressSpace = false;
+
+	//timers
+	reload = Timer(reloadTime);
+	reload.time = 0;
+	this->shootDelay = Timer(shootDelay);
+	this->shootDelay.time = 0;
+	fade = Interpolator(1, 0);
+	fade.t = 1;
+}
+
+std::unique_ptr<Gun> Lazer::clone()
+{
+	return std::make_unique<Lazer>(*this);
+}
+
+void Lazer::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
+{
+	if (reload.step())
+	{
+		return;
+	}
+	
+	if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE && !pressSpace)
+		return;
+	if (!pressSpace)
+	{
+		pressSpace = true;
+		shootDelay.reset();
+	}
+	
+	if (shootDelay.step())
+		return;
+	
+
+	//fire
+	reload.reset();
+	startAnimation();
+	tank.ammoBar.setProgress(0);
+	pressSpace = false;
+	sendBullet(client, tank.id, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 8);
+}
+
+void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera)
+{
+	model.draw(render3d, camera);
+
+	if (fade.t < 1)
+	{
+		glDepthMask(GL_FALSE);
+		lazer.draw(effect3d, camera);
+		glDepthMask(GL_TRUE);
+	}
+}
+
+void Lazer::startAnimation()
+{
+	animationPhase = 1;
+	changeColor = Interpolator(glm::vec3(1.0f, 0.25f, 0.0f), glm::vec3(0.0f, 0.8f, 1.0f));
+	fade.t = 0;
+	lazer.setOpacity(1);
+	setLength();
+}
+
+void Lazer::Animation(Bar& ammoBar, float tickRatio)
+{
+	//reload animation
+	if (reload.time > 0)
+	{
+		ammoBar.addProgress(1.0 / reload.duration / tickRatio);
+	}
+
+	//shoot delay animation
+	if (shootDelay.time > 0)
+	{
+		ammoBar.addProgress(-1.0 / shootDelay.duration / tickRatio);
+	}
+
+	//lazer animation
+	if (fade.t < 1)
+		lazerAnimation(tickRatio);
+}
+
+void Lazer::setLength()
+{
+	lazer.scale.z = 100.0f;
+	glm::vec3 hit;
+	if (world->hitMap(model.center, model.rotation.rotate(glm::vec3(0, 0, -1)), hit))
+	{
+		lazer.scale.z = glm::distance(hit, model.center);
+	}
+}
+
+void Lazer::lazerAnimation(float tickRatio)
+{
+	//transform
+	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
+	lazer.center = model.center + front * 2.7f + up * 0.3f;
+	lazer.rotation = model.rotation;
+
+	//change color
+	float step = 1.0 / 15 / tickRatio;
+	if (animationPhase == 2)
+		step /= 1.5;
+	glm::vec3 color = Interpolator::toVec(changeColor.interpolate(step));
+	lazer.setColor(color);
+
+	//switch to second phase
+	if (animationPhase == 1 && changeColor.t == 1)
+	{
+		changeColor = Interpolator(Interpolator::toVec(changeColor.end), glm::vec3(1));
+		animationPhase = 2;
+	}
+
+	//change opacity
+	if (animationPhase == 2)
+	{
+		float opacity = fade.interpolate(step)[0];
+		lazer.setOpacity(opacity);
+	}
+}

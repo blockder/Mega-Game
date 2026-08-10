@@ -1,15 +1,18 @@
 #pragma once
 #include<glm/glm.hpp>
 
+
 class Tank;
 struct GLFWwindow;
 
 
 class Camera
 {
+	
 public:
 	glm::vec3 location;
 	glm::mat3 rotation;
+	bool active;
 	
 	Camera() = default;
 	Camera(int screenWidth, int screenHeight);
@@ -20,6 +23,7 @@ public:
 	void move(Tank& player);
 
 	glm::vec2 getMouse(GLFWwindow* window);
+	void resetMouse(GLFWwindow* window);
 	glm::vec3 rayCast(glm::vec2 mouse);
 private:
 	int screenWidth;

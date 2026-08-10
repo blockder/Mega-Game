@@ -26,6 +26,7 @@ public:
 
 	World() = default;
 	World(float chunkSize);
+	void initialize();
 	
 
 	void loadMap(const char* collisionMap, const char* transform, const char* materials);
@@ -34,6 +35,7 @@ public:
 	TankBase getBase(std::string baseName);
 	std::unique_ptr<Gun> getGun(std::string topname);
 	void updateFlags();
+	bool hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
 
 private:
 	glm::vec3 redBase;

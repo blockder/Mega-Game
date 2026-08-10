@@ -162,6 +162,12 @@
     <ClCompile Include="TextButton.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
+    <ClCompile Include="Lazer.cpp">
+      <Filter>Source Files\Game\tank</Filter>
+    </ClCompile>
+    <ClCompile Include="Sniper.cpp">
+      <Filter>Source Files\Game\tank</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mesh.h">
@@ -271,6 +277,12 @@
     </ClInclude>
     <ClInclude Include="Collider.h">
       <Filter>Header Files\Game\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="Lazer.h">
+      <Filter>Header Files\Game\tank</Filter>
+    </ClInclude>
+    <ClInclude Include="Sniper.h">
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

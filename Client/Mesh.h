@@ -30,6 +30,7 @@ public:
 	void setTexture(GLuint textureId);
 	void setOpacity(float opacity);
 	float getRadious();
+	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
 
 protected:
 	float opacity = 1;

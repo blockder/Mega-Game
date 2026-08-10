@@ -29,11 +29,11 @@ void Game::start()
 
 	//create world
 	world = World(chunkSize);
-	world.tab = Tab(&world);
-	world.players.reserve(20);
+	world.initialize();
+
 
 	//create player
-	world.players.emplace_back(session->username, glm::vec3(0, 3, 0), world.getBase(session->baseName), world.getGun(session->gunName), -1, true, session->team);
+	world.players.emplace_back(session->username, glm::vec3(0, 1, 0), world.getBase(session->baseName), world.getGun(session->gunName), -1, true, session->team);
 	world.players[0].hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
 	world.players[0].ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
 	world.tab.updatePlayerlist();
@@ -43,6 +43,7 @@ void Game::start()
 
 	//load map
 	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
+	
 
 
 }
@@ -110,7 +111,7 @@ void Game::gameTick(float time)
 	//death progression
 	if (player.health > 0)
 	{
-		player.fire(*client, window);
+		player.fire(*client, window, world);
 	}
 	
 
@@ -129,16 +130,28 @@ void Game::frameTick(float time)
 {
 	Tank& player = world.players[0];
 
-	player.movement(window, time);
+	player.movement(window, time, camera);
 
 
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 
 
-
 	//integrate players
 	player.physics.integrate(time);
+	
+	for (Tank& otherPlayer : world.players)
+	{
+		otherPlayer.interpolate((float)TPS / FPS);
+
+		if(otherPlayer.health > 0)
+			otherPlayer.gun->Animation(player.ammoBar, (float)FPS / TPS);
+		else
+		{
+			//other death animation
+			otherPlayer.deathAnimation.deathAnimation((float)FPS / TPS);
+		}
+	} 
 
 
 	//collision detection
@@ -150,12 +163,12 @@ void Game::frameTick(float time)
 		//bool collideTop = Collision::inside(&player.physics, player.gun->collider.hitbox, nullptr, world.collisionMap[i]);
 		if (collideBase)
 			player.base.onGround = true;
+		
 	}
 
 
 	if (player.health > 0)
 	{
-		player.gun->reloadAnimation(player.ammoBar, (float)FPS / TPS);
 
 		//collision between players
 		for (int i=1; i< world.players.size(); i++)
@@ -176,17 +189,6 @@ void Game::frameTick(float time)
 	} 
 
 
-	//other players
-	for (Tank& otherPlayer : world.players)
-	{
-		otherPlayer.interpolate((float)TPS / FPS);
-
-		if (otherPlayer.health == 0)
-		{
-			//other death animation
-			otherPlayer.deathAnimation.deathAnimation((float)FPS / TPS);
-		}
-	} 
 
 
 
@@ -218,7 +220,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 	//draw all players
 	for (Tank& player : world.players)
 	{
-		player.draw(render3d, effect3d, camera);
+		player.draw(render3d, effect3d, render2d, camera);
 		if(player.health > 0 && player.id != world.myId)
 			player.nameTag.draw(effect3d, camera);
 	}
@@ -229,6 +231,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d)
 	if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
 		world.tab.draw(render2d);
 	
+
 
 	// display what was drawn
 	glfwSwapBuffers(window);

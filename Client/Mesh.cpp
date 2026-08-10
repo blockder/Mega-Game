@@ -2,6 +2,7 @@
 #include<glm/gtc/type_ptr.hpp>
 #define STB_IMAGE_IMPLEMENTATION
 #include"stb/stb_image.h"
+#include"EngineMath.h"
 
 
 Mesh::Mesh(const char* texture)
@@ -167,6 +168,7 @@ glm::vec3 Mesh::worldSpace(glm::vec3 point)
 {
 	return rotation.rotate(scale * point) + center;
 }
+
 void Mesh::setColor(glm::vec3 color)
 {
 	for (Vertex& vertex : vertices)
@@ -194,4 +196,29 @@ float Mesh::getRadious()
 		radious = glm::max(radious, glm::length(point * scale));
 	}
 	return radious;
+}
+
+bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
+{
+	float minDistance = glm::distance(loc, center) + getRadious() + 999;
+	bool touch = false;
+	for (int i = 0; i < vertices.size() / 3; i++)
+	{
+		glm::vec3 t1 = worldSpace(vertices[i * 3].pos);
+		glm::vec3 t2 = worldSpace(vertices[i * 3 + 1].pos);
+		glm::vec3 t3 = worldSpace(vertices[i * 3 + 2].pos);
+
+		glm::vec3 currentHit;
+		if (Math::interTriangle(t1, t2, t3, loc, ray, currentHit))
+		{
+			float distance = glm::distance(loc, currentHit);
+			if (distance < minDistance && glm::dot(currentHit - loc, ray) > 0)
+			{
+				touch = true;
+				minDistance = distance;
+				hit = currentHit;
+			}
+		}
+	}
+	return touch;
 }

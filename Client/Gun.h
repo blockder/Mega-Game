@@ -9,11 +9,14 @@
 
 class Tank;
 class Bar;
+class Camera;
 
 
 enum class GunType
 {
 	pistol,
+	lazer,
+	sniper
 };
 class Gun
 {
@@ -27,13 +30,14 @@ public:
 	Gun(Collider collider, Model gunModel, GunType type, float turnAngle);
 	virtual std::unique_ptr<Gun> clone() = 0;
 
-	virtual void draw(Shader& shaderProgram, Shader& effect, Camera& camera);
+	virtual void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera);
 	virtual void startAnimation() = 0;
-	virtual void reloadAnimation(Bar& ammoBar, float tickRatio) = 0;
-	void movement(GLFWwindow* window, float time);
+	virtual void Animation(Bar& ammoBar, float tickRatio) = 0;
+	virtual void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera);
 	virtual void fire(Tank& tank, Network::Client& client, GLFWwindow* window) = 0;
 	
-private:
+protected:
 	float turnAngle;
-
+	void sendBullet(Network::Client& client, int id, glm::vec3 loc, glm::vec3 ray, float damage);
+	
 };

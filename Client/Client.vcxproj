@@ -161,6 +161,7 @@
     <ClCompile Include="Gun.cpp" />
     <ClCompile Include="Hitbox.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Lazer.cpp" />
     <ClCompile Include="Lobby.cpp" />
     <ClCompile Include="MainPage.cpp" />
     <ClCompile Include="MatchMaker.cpp" />
@@ -173,6 +174,7 @@
     <ClCompile Include="ProfilePage.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="Sniper.cpp" />
     <ClCompile Include="Square.cpp" />
     <ClCompile Include="Tab.cpp" />
     <ClCompile Include="Tank.cpp" />
@@ -198,6 +200,7 @@
     <ClInclude Include="Framebuffer.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Input.h" />
+    <ClInclude Include="Lazer.h" />
     <ClInclude Include="Lobby.h" />
     <ClInclude Include="MainPage.h" />
     <ClInclude Include="MatchMaker.h" />
@@ -207,6 +210,7 @@
     <ClInclude Include="Profile.h" />
     <ClInclude Include="ProfilePage.h" />
     <ClInclude Include="Session.h" />
+    <ClInclude Include="Sniper.h" />
     <ClInclude Include="Tab.h" />
     <ClInclude Include="TankBase.h" />
     <ClInclude Include="Camera.h" />
