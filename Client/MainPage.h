@@ -13,6 +13,7 @@ public:
 
 private:
 	Text hello;
+	ButtonGroup navigate;
 	void createButtons() override;
 	void sendPlayer();
 

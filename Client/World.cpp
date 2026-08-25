@@ -9,6 +9,7 @@
 #include"Pistol.h"
 #include"Lazer.h"
 #include"Sniper.h"
+#include"Camera.h"
 
 
 World::World(float chunkSize)
@@ -19,8 +20,8 @@ World::World(float chunkSize)
 	myId = -1;
 
 	//create team flags
-	redBase = glm::vec3(10, 0, 0);
-	blueBase = glm::vec3(-10, 0, 0);
+	redBase = glm::vec3(0, 0, 120);
+	blueBase = glm::vec3(0, 0, -120);
 	createTeamFlags();
 	
 
@@ -28,39 +29,68 @@ World::World(float chunkSize)
 	preloaded.push_back(Model("muzzle", "Models/muzzle_flash.obj", "Textures/muzzle_flash_texture.png"));
 	preloaded.push_back(Model("laser", "Models/lazer.obj", "Textures/lazer.png"));
 	preloaded.push_back(Model("turret1", "Models/turret1.obj", "Textures/blank.png"));
-	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
 	preloaded.push_back(Model("base1", "Models/base1.obj", "Textures/blank.png"));
-	preloaded.back().setColor(glm::vec3(0.0, 0.185, 0.0));
+	preloaded.push_back(Model("base2", "Models/base2.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("turret2", "Models/turret2.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("base3", "Models/base3.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("turret3", "Models/turret3.obj", "Textures/blank.png"));
 	
 
 }
 
-void World::initialize()
+void World::initialize(float aspectRatio)
 {
-
-	tab = Tab(this);
+	float yoffset = 1;
 
 	//load bases
-	Transform tb1(glm::vec3(0, -0.0, 0), Quaternion());
-	Hitbox base1(tb1.position, 1, 0.4, 2, "Textures/blank.png");
+	Transform tb1(glm::vec3(0, -0.3 + yoffset, -0.16), Quaternion());
+	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), glm::vec3(1, 1, 1), 10, 250, 2, 10));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 300, 2, 15, 0.35));
+	
+	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0.15), Quaternion());
+	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
+	base2.setOpacity(0.5);
+	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 300, 2, 30, 0.5));
+
+	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0.5), Quaternion());
+	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
+	base3.setOpacity(0.5);
+	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 250, 2, 50, 0.8));
 
 	//load guns
-	Transform tg1(glm::vec3(0, 0.65, 0), Quaternion());
-	Hitbox gun1(tg1.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	Transform tg1(glm::vec3(0, 0.23 + yoffset, 0.0), Quaternion());
+	Hitbox gun1(tg1.position, 0.45, 0.25, 0.6, "Textures/blank.png");
 	gun1.setOpacity(0.5);
-	//guns.push_back(std::make_unique<Pistol>(Pistol(Collider(gun1, tg1), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
+	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(gun1, tg1), getModel("turret2"), getModel("muzzle"), 2, 5, 8, 30)));
 
-	Transform tg2(glm::vec3(0, 0.65, 0), Quaternion());
-	Hitbox gun2(tg2.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	Transform tg2(glm::vec3(0, 0.3 + yoffset, 0), Quaternion());
+	Hitbox gun2(tg2.position, 0.95, 0.3, 1.1, "Textures/blank.png");
 	gun2.setOpacity(0.5);
-	//guns.push_back(std::make_unique<Lazer>(Lazer(Collider(gun2, tg2), getModel("turret1"), getModel("laser"),this, 2, 20, 120)));
+	guns.push_back(std::make_unique<Lazer>(Lazer(Collider(gun2, tg2), getModel("turret3"), getModel("laser"),this, 2, 20, 160)));
 
-	Transform tg3(glm::vec3(0, 0.65, 0), Quaternion());
-	Hitbox gun3(tg3.position, 0.8, 0.25, 0.6, "Textures/blank.png");
+	Transform tg3(glm::vec3(0, 0.23 + yoffset, 0.0), Quaternion());
+	Hitbox gun3(tg3.position, 0.8, 0.25, 0.7, "Textures/blank.png");
 	gun3.setOpacity(0.5);
-	guns.push_back(std::make_unique<Sniper>(Sniper(Collider(gun3, tg3), getModel("turret1"), getModel("muzzle"), 2, 5, 20, 120)));
+	Sniper sniper(Collider(gun3, tg3), getModel("turret1"), getModel("muzzle"), 2, 5, 60, 100);
+	sniper.setCrossHair(aspectRatio);
+	guns.push_back(std::make_unique<Sniper>(sniper));
+}
+
+void World::drawMap(Shader& render3d, Camera& camera)
+{
+	//draw map
+	for (Model& model : map)
+	{
+		model.draw(render3d, camera);
+	}
+}
+
+void World::drawFlags(Shader& effect3d, Camera& camera)
+{
+	//draw flags
+	red.draw(effect3d, camera);
+	blue.draw(effect3d, camera);
 }
 
 
@@ -89,7 +119,7 @@ Model World::getModel(std::string name)
 			return model;
 	}
 
-	std::cout << "couldn't find model" << std::endl;
+	std::cout << "couldn't find model:"<< name << std::endl;
 	return Model();
 }
 
@@ -104,6 +134,13 @@ Tank& World::getPlayer(int playerId)
 	//if didn't find id return player
 	//std::cout << "couldn't find player" << std::endl;
 	return players[0];
+}
+
+Flag& World::getFlag(Packet::Team team)
+{
+	if (team == Packet::Team::blue)
+		return blue;
+	return red;
 }
 
 TankBase World::getBase(std::string baseName)
@@ -142,12 +179,16 @@ std::unique_ptr<Gun> World::getGun(std::string topname)
 void World::createTeamFlags()
 {
 	Hitbox flagHitbox(glm::vec3(0), 0.25, 1, 0.25, "Textures/blank.png");
-	Square redModel(redBase, 0.5, 1, "Textures/red_flag.png");
-	Square blueModel(blueBase, 0.5, 1, "Textures/blue_flag.png");
-	red = Flag(flagHitbox, redModel, Packet::Team::red, redBase);
-	blue = Flag(flagHitbox, blueModel, Packet::Team::blue, blueBase);
-	red.hitbox.center = redBase;
-	blue.hitbox.center = blueBase;
+	Square blueModel(glm::vec3(0), 0.5, 1, "Textures/blue_flag.png");
+	Square redModel(glm::vec3(0), 0.5, 1, "Textures/red_flag.png");
+	glm::vec3 respawnBlue = blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
+	glm::vec3 respawnRed = redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
+	red = Flag(flagHitbox, redModel, Packet::Team::red, respawnRed);
+	blue = Flag(flagHitbox, blueModel, Packet::Team::blue, respawnBlue);
+	red.hitbox.center = respawnRed;
+	red.model.center = red.hitbox.center;
+	blue.hitbox.center = respawnBlue;
+	blue.model.center = blue.hitbox.center;
 }
 
 void World::updateFlags()
@@ -156,14 +197,14 @@ void World::updateFlags()
 	{
 		Tank& player = getPlayer(red.holder);
 		glm::vec3 up = player.physics.rotation.rotate(glm::vec3(0, 1, 0));
-		red.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + red.hitbox.height);
+		red.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + red.hitbox.height + 1.5f);
 		red.model.center = red.hitbox.center;
 	}
 	if (blue.stolen)
 	{
 		Tank& player = getPlayer(blue.holder);
 		glm::vec3 up = player.physics.rotation.rotate(glm::vec3(0, 1, 0));
-		blue.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + blue.hitbox.height);
+		blue.hitbox.center = player.gun->collider.hitbox.center + up * (player.gun->collider.hitbox.height + blue.hitbox.height + 1.5f);
 		blue.model.center = blue.hitbox.center;
 	}
 }
@@ -226,3 +267,5 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 	}
 	return hitMap;
 }
+
+

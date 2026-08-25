@@ -23,14 +23,18 @@ public:
 	Mesh() = default;
 	Mesh(const char* texture);
 	Mesh(GLuint texture);
+
 	virtual void draw(Shader& shaderProgram);
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
 	glm::vec3 getColor();
+	void setUVScale(float width, float height);
 	void setTexture(GLuint textureId);
+	GLuint getTexture();
 	void setOpacity(float opacity);
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
+	glm::vec3 getNormal(int vertex);
 
 protected:
 	float opacity = 1;

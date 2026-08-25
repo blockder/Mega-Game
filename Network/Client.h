@@ -35,7 +35,7 @@ namespace Network
 		void sendEvents();
 
 		//ACK
-		void sendACK(int messageId);
+		void returnACK(int messageId);
 		void sendPinnedMessages();
 		void unpin(int messageId);
 

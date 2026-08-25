@@ -12,11 +12,12 @@ out vec2 texCoord;
 uniform mat4 rotation;
 uniform mat4 movement;
 uniform mat4 scale;
+uniform float aspectRatio;
 
 void main()
 {
 	normal = aNormal;
 	color = aColor;
 	texCoord = aTex;
-	gl_Position =  movement * rotation * scale * vec4(aPos, 1.0f);
+	gl_Position = movement * rotation * scale * vec4(aPos, 1.0f) * vec4(aspectRatio, 1, 1, 1.0f);
 }

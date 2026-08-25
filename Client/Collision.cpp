@@ -37,11 +37,13 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2)
 	if (distance > radious1 + radious2)
 		return false;
 
+
 	//find normal and penetration
 	float penetration;
 	glm::vec3 normal;
 	if (!SAT(mesh1, mesh2, normal, penetration))
 		return false;
+	
 
 	//find points inside r1 and r2
 	std::vector<glm::vec3> insideM1 = pointsInsideBody(mesh1, mesh2);
@@ -54,12 +56,8 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2)
 		return false;
 
 	//generate contacts
-	if (r1 == nullptr)
-		r1 = &emptyBody;
-	if(r2 == nullptr)
-		r2 = &emptyBody;
-	generateContacts(r1, r2, mesh1, insideM1, normal);
-	generateContacts(r2, r1, mesh2, insideM2, -normal);
+	generateContacts(r1, r2, insideM1, normal, penetration);
+	generateContacts(r2, r1, insideM2, -normal, penetration);
 
 	return true;
 }
@@ -116,7 +114,7 @@ std::vector<glm::vec3> Collision::pointsInsideBody(Mesh& body, Mesh& other)
 	for (int i = 0; i < body.vertices.size() / 3; i++)
 	{
 		glm::vec3 p = body.worldSpace(body.vertices[i * 3].pos);
-		glm::vec3 normal = body.rotation.rotate(body.vertices[i * 3].normal);
+		glm::vec3 normal = body.getNormal(i * 3);
 		for (int k=0; k< points.size(); k++)
 		{
 			if (Math::planeDistance(p, normal, points[k]) > 0)
@@ -183,9 +181,10 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 		float d1 = bmax - omin;
 		float d2 = omax - bmin;
 
-		//return if fine one axis with seperation
+		//return if find one axis with seperation
 		if (d1 < 0 || d2 < 0)
 			return false;
+		
 
 		//determine normal and penetration
 		float penetration;
@@ -195,6 +194,7 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 		else
 			normal = -axis;
 		penetration = std::min(d1, d2);
+
 
 		//see if smallest penetration
 		if (penetration < minDistance)
@@ -207,16 +207,10 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 	return true;
 }
 
-void Collision::generateContacts(RigidBody* body, RigidBody* other, Mesh& bodyMesh, std::vector<glm::vec3>& pointsInside, glm::vec3 normal)
+void Collision::generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration)
 {
 	for (glm::vec3& point : pointsInside)
 	{
-		//find penetration
-		float bmax, bmin;
-		projectAxis(bodyMesh, normal, bmax, bmin);
-		float pp = glm::dot(point, normal);
-		float penetration = std::max(0.0f, bmax - pp);
-
 		globalContacts.push_back(Contact(body, other, normal, penetration, point));
 	}
 }
@@ -230,11 +224,11 @@ std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 	std::vector<glm::vec3> normals2;
 	for (int i = 0; i < mesh1.vertices.size() / 3; i++)
 	{
-		glm::vec3 bodyNormal = mesh1.rotation.rotate(mesh1.vertices[i * 3].normal);
+		glm::vec3 bodyNormal = mesh1.getNormal(i * 3);
 		bool exist = false;
 		for (glm::vec3& normal : normals1)
 		{
-			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			if (normal * normal ==  bodyNormal * bodyNormal)
 			{
 				exist = true;
 				break;
@@ -248,11 +242,11 @@ std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 
 	for (int i = 0; i < mesh2.vertices.size() / 3; i++)
 	{
-		glm::vec3 bodyNormal = mesh2.rotation.rotate(mesh2.vertices[i * 3].normal);
+		glm::vec3 bodyNormal = mesh2.getNormal(i * 3);
 		bool exist = false;
 		for (glm::vec3& normal : normals2)
 		{
-			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			if (normal * normal == bodyNormal * bodyNormal)
 			{
 				exist = true;
 				break;
@@ -270,7 +264,7 @@ std::vector<glm::vec3> Collision::findNormals(Mesh& mesh1, Mesh& mesh2)
 	{
 		for (int k = 0; k < normals2.size(); k++)
 		{
-			if (std::abs(glm::dot(normals2[k], normals1[i])) == 1)
+			if (normals1[i] * normals1[i] == normals2[k] * normals2[k])
 			{
 				normals2.erase(normals2.begin() + k);
 				k--;
@@ -513,16 +507,25 @@ Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float pene
 {
 	this->body = body;
 	this->other = other;
+
+	//handle empty rigidbodies
+	if (this->body == nullptr)
+		this->body = &emptyBody;
+	if (this->other == nullptr)
+		this->other = &emptyBody;
+
 	this->normal = normal;
 	this->penetration = penetration;
-	relBody = point - body->center;
-	relOther = point - other->center;
+	relBody = point - this->body->center;
+	relOther = point - this->other->center;
 	seperateVelocity = 0;
 	accumulatedNormal = 0;
 	contactToWorld[1] = normal;
 	contactToWorld[0] = glm::normalize(glm::cross(normal, glm::vec3(0.3333, -1.333, 3.5)));
 	contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
 	worldToContact = glm::inverse(contactToWorld);
+
+	
 }
 
 

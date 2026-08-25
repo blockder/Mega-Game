@@ -13,6 +13,7 @@ RigidBody::RigidBody(glm::vec3 center, float mass, std::vector<Collider*> geom, 
 	acceleration = glm::vec3(0);
 	netForce = glm::vec3(0);
 	netTorque = glm::vec3(0);
+	updateGeometry();
 
 	inverseMass = 0;
 	inverseInersia = glm::mat3(0);
@@ -24,7 +25,9 @@ RigidBody::RigidBody(glm::vec3 center, float mass, std::vector<Collider*> geom, 
 		inverseMass = 1 / mass;
 		calculateInverseInersia();
 		worldInverseInersia = getInverseInersia();
+		worldInersia = getInersia();
 	}
+	
 }
 
 
@@ -71,6 +74,7 @@ void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 pRel)
 {
 	this->velocity += inverseMass * impulse;
 	this->angularVelocity += worldInverseInersia * glm::cross(impulse, -pRel);
+	
 }
 
 glm::vec3 RigidBody::getVelocity(glm::vec3 pRel)
@@ -141,7 +145,7 @@ void RigidBody::calculateInverseInersia()
 
 	//calculate inersia in all 3 axis
 	float Ix = 0, Iy = 0, Iz = 0, Ixy = 0, Ixz = 0, Iyz = 0;
-	float m = 1.0 / inverseMass / (int)points.size() * 0.5f;
+	float m = 1.0 / inverseMass / (int)points.size();
 	for (glm::vec3 point : points)
 	{
 		Ix += m * (point.y * point.y + point.z * point.z);

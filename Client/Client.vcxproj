@@ -163,6 +163,7 @@
     <ClCompile Include="Input.cpp" />
     <ClCompile Include="Lazer.cpp" />
     <ClCompile Include="Lobby.cpp" />
+    <ClCompile Include="ButtonGroup.cpp" />
     <ClCompile Include="MainPage.cpp" />
     <ClCompile Include="MatchMaker.cpp" />
     <ClCompile Include="Mesh.cpp" />
@@ -174,7 +175,9 @@
     <ClCompile Include="ProfilePage.cpp" />
     <ClCompile Include="RigidBody.cpp" />
     <ClCompile Include="Shader.cpp" />
+    <ClCompile Include="Shop.cpp" />
     <ClCompile Include="Sniper.cpp" />
+    <ClCompile Include="Spring.cpp" />
     <ClCompile Include="Square.cpp" />
     <ClCompile Include="Tab.cpp" />
     <ClCompile Include="Tank.cpp" />
@@ -182,6 +185,8 @@
     <ClCompile Include="Interpolator.cpp" />
     <ClCompile Include="Text.cpp" />
     <ClCompile Include="TextButton.cpp" />
+    <ClCompile Include="UI.cpp" />
+    <ClCompile Include="VictoryDance.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -202,6 +207,7 @@
     <ClInclude Include="Input.h" />
     <ClInclude Include="Lazer.h" />
     <ClInclude Include="Lobby.h" />
+    <ClInclude Include="ButtonGroup.h" />
     <ClInclude Include="MainPage.h" />
     <ClInclude Include="MatchMaker.h" />
     <ClInclude Include="Page.h" />
@@ -210,7 +216,9 @@
     <ClInclude Include="Profile.h" />
     <ClInclude Include="ProfilePage.h" />
     <ClInclude Include="Session.h" />
+    <ClInclude Include="Shop.h" />
     <ClInclude Include="Sniper.h" />
+    <ClInclude Include="Spring.h" />
     <ClInclude Include="Tab.h" />
     <ClInclude Include="TankBase.h" />
     <ClInclude Include="Camera.h" />
@@ -226,12 +234,16 @@
     <ClInclude Include="Interpolator.h" />
     <ClInclude Include="Text.h" />
     <ClInclude Include="TextButton.h" />
+    <ClInclude Include="UI.h" />
     <ClInclude Include="Vertex.h" />
+    <ClInclude Include="VictoryDance.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\effect3d.frag" />
     <None Include="Shaders\effect3d.vert" />
+    <None Include="Shaders\outline.frag" />
+    <None Include="Shaders\outline.vert" />
     <None Include="Shaders\render3d.frag" />
     <None Include="Shaders\render3d.vert" />
     <None Include="Shaders\render2d.frag" />

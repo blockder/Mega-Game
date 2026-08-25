@@ -1,6 +1,7 @@
 #include"Sniper.h"
-#include"Tank.h"
-#include"Camera.h"
+#include"Game.h"
+#include"EngineMath.h"
+
 
 Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime)
 	:Gun(collider, gunModel, GunType::sniper, turnAngle)
@@ -31,12 +32,21 @@ std::unique_ptr<Gun> Sniper::clone()
 {
 	return std::make_unique<Sniper>(*this);
 }
+
+void Sniper::setCrossHair(float aspectRatio)
+{
+	bigCrosshair.setScale(aspectRatio, 1);
+	bigCrosshair.setUVScale(aspectRatio, 1);
+
+	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+}
 void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera)
 {
 	//aim mode
 	if (aimMode)
 	{
-		bigCrosshair.draw(render2d);
+		bigCrosshair.draw(render2d, camera.aspectRatio);
 	}
 	else
 	{
@@ -46,8 +56,8 @@ void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& ca
 			muzzleFlash.draw(effect, camera);
 		}
 	}
-	ultimateIcon.draw(render2d);
-	ultimateBar.draw(render2d);
+	ultimateIcon.draw(render2d, camera.aspectRatio);
+	ultimateBar.draw(render2d, camera.aspectRatio);
 
 }
 
@@ -67,6 +77,7 @@ void Sniper::Animation(Bar& ammoBar, float tickRatio)
 	{
 		muzzleFlash_animation(tickRatio);
 	}
+
 	
 }
 
@@ -74,6 +85,7 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 {
 	aimMode = false;
 	tank.render = true;
+	camera.setFOV(90);
 
 	if (tank.health == 0)
 		return;
@@ -90,7 +102,7 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 		//first time click
 		if (!leftClickMov)
 		{
-			camPos = Interpolator(camera.location, model.center);
+			camPos = Interpolator(camera.location, collider.hitbox.center);
 			camRot = Interpolator(camera.rotation, glm::mat3(model.rotation.getMatrix()));
 		}
 		leftClickMov = true;
@@ -134,11 +146,12 @@ void Sniper::aimModeFunc(GLFWwindow* window, Camera& camera, Tank& tank, float t
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
 
 	//update camera
-	camera.location = model.center;
+	camera.location = collider.hitbox.center;
 	camera.rotation = model.rotation.getMatrix();
+	camera.setFOV(45);
 
 	//aim turret
-	glm::vec2 mouse = camera.getMouse(window);
+	glm::vec2 mouse = Math::getMouse(window, camera.screenWidth, camera.screenHeight);
 
 	//reset the cursor
 	camera.resetMouse(window);
@@ -157,29 +170,32 @@ void Sniper::aimModeFunc(GLFWwindow* window, Camera& camera, Tank& tank, float t
 	
 		Quaternion nextRot = rotX * rotY * rotation;
 		rotation = nextRot;
+		rotation.normalize();
 		crossAngle += speed;
 	}
 }
-void Sniper::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
+void Sniper::fire(Game& game)
 {
+	markPlayers(game.world, reload.time == 0 && shootDelay.time == 0);
+
 	//ultimate load
 	if (ultimateBar.getProgress() < 1)
 	{
-		ultimateBar.addProgress(1.0 / 60);
+		ultimateBar.addProgress(1.0 / 1200);
 	}
 	if (reload.step())
 	{
 		if (reload.time == 0)
 		{
 			ammo = maxAmmo;
-			tank.ammoBar.setProgress(1);
+			game.menu.ammoBar.setProgress(1);
 		}
 		return;
 	}
 	if (ultimateBar.getProgress() == 1 && !ultimateActive)
 	{
 		ultimateIcon.setColor(glm::vec3(1.0f));
-		if (glfwGetKey(window, GLFW_KEY_R) == GLFW_PRESS)
+		if (glfwGetKey(game.window, GLFW_KEY_R) == GLFW_PRESS)
 		{
 			ultimateIcon.setColor(glm::vec3(5));
 			ultimateActive = true;
@@ -190,9 +206,9 @@ void Sniper::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
 	{
 		return;
 	}
-	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
+	if (glfwGetMouseButton(game.window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
 		leftClickFire = true;
-	if (!(leftClickFire && glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE) && glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE)
+	if (!(leftClickFire && glfwGetMouseButton(game.window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_RELEASE) && glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE)
 		return;
 
 
@@ -202,23 +218,45 @@ void Sniper::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
 		reload.reset();
 	else 
 		shootDelay.reset();
-	tank.ammoBar.setProgress((float)ammo / maxAmmo);
+	game.menu.ammoBar.setProgress((float)ammo / maxAmmo);
 	leftClickFire = false;
 	startAnimation();
+	float Damage = damage;
 	if (ultimateActive)
 	{
+		Damage *= -1;
 		ultimateActive = false;
 		ultimateBar.setProgress(0);
 	}
 
-	sendBullet(client, tank.id, model.center, model.rotation.rotate(glm::vec3(0, 0, -1)), -4);
 
+	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), Damage);
+
+}
+void Sniper::markPlayers(World& world, bool readyToFire)
+{
+	Packet::Team myTeam = world.getPlayer(world.myId).team;
+	glm::vec3 ray = model.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 loc = collider.hitbox.center;
+	for (Tank& player : world.players)
+	{
+		if (player.id == world.myId)
+			continue;
+		glm::vec3 hit;
+		if (player.team != myTeam && (ultimateActive || readyToFire && player.damageHitbox.touchRay(loc, ray, hit)))
+		{
+			player.glow = true;
+		}
+		else
+			player.glow = false;
+
+	}
 }
 void Sniper::muzzleFlash_animation(float tickRatio)
 {
 	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
-	muzzleFlash.center = model.center + front * 2.7f + up * 0.3f;
+	muzzleFlash.center = model.center + front * 3.0f + up * 0.3f;
 	muzzleFlash.rotation = model.rotation * Quaternion(0, -1, 0, 0);
 
 	float step = 1.0 / 2 / tickRatio;

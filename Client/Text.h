@@ -9,12 +9,13 @@ public:
 	glm::vec3 center;
 	float width;
 	float height;
+	float maxWidth;
 
 	Text() = default;
-	Text(std::string text, glm::vec3 center, float height);
+	Text(std::string text, glm::vec3 center, float height, float maxWidth);
 	static void loadChars(const char* file);
 
-	void draw(Shader& render2d);
+	void draw(Shader& render2d, float aspectRatio);
 	void draw(Shader& effect3d, Camera& camera);
 
 	void setPos(glm::vec3 pos);

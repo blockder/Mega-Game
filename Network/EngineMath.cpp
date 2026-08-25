@@ -79,6 +79,8 @@ glm::vec3 Math::getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3)
 	return glm::normalize(glm::cross(t2 -t1, t1 - t3));
 }
 
+
+
 std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float chunkSize, int amount)
 {
 	std::vector<glm::vec3> chunkList;
@@ -197,6 +199,7 @@ bool Math::sphereIntersection(glm::vec3 center, float radious, glm::vec3 loc, gl
 }
 glm::vec2 Math::getMouse(GLFWwindow* window, int screenWidth, int screenHeight)
 {
+	float aspectRatio = float(screenWidth) / screenHeight;
 	double mouseX, mouseY;
 	glfwGetCursorPos(window, &mouseX, &mouseY);
 
@@ -211,6 +214,9 @@ glm::vec2 Math::getMouse(GLFWwindow* window, int screenWidth, int screenHeight)
 	//step 3 move
 	mouseX -= 1;
 	mouseY += 1;
+
+	//step 4.5 aspect ratio
+	mouseX *= aspectRatio;
 
 	return glm::vec2(mouseX, mouseY);
 }

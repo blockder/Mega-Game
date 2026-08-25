@@ -13,7 +13,7 @@ public:
 	Bar() = default;
 	Bar(glm::vec2 center, float width, float height, glm::vec3 color);
 	
-	void draw(Shader& shaderProgram);
+	void draw(Shader& shaderProgram, float aspectRatio);
 	void setProgress(float t);
 	void addProgress(float step);
 	float getProgress();

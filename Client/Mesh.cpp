@@ -135,7 +135,7 @@ GLuint Mesh::loadTexture(const char* file)
 	glTextureParameteri(Texture, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 	//put image into texture object
-	int mipmapLevel = 5;
+	int mipmapLevel = 1;
 	if (numColch == 4)
 	{
 		glTextureStorage2D(Texture, mipmapLevel, GL_RGBA8, width, height);
@@ -145,6 +145,11 @@ GLuint Mesh::loadTexture(const char* file)
 	{
 		glTextureStorage2D(Texture, mipmapLevel, GL_RGB8, width, height);
 		glTextureSubImage2D(Texture, 0, 0, 0, width, height, GL_RGB, GL_UNSIGNED_BYTE, bytes);
+	}
+	else if (numColch == 2)
+	{
+		glTextureStorage2D(Texture, mipmapLevel, GL_RG8, width, height);
+		glTextureSubImage2D(Texture, 0, 0, 0, width, height, GL_RG, GL_UNSIGNED_BYTE, bytes);
 	}
 	else if (numColch == 1)
 	{
@@ -163,6 +168,10 @@ GLuint Mesh::loadTexture(const char* file)
 void Mesh::setTexture(GLuint textureId)
 {
 	Texture = textureId;
+}
+GLuint Mesh::getTexture()
+{
+	return Texture;
 }
 glm::vec3 Mesh::worldSpace(glm::vec3 point)
 {
@@ -186,6 +195,20 @@ glm::vec3 Mesh::getColor()
 void Mesh::setOpacity(float opacity)
 {
 	this->opacity = opacity;
+}
+void Mesh::setUVScale(float width, float height)
+{
+	for (Vertex& vertex : vertices)
+	{
+		vertex.texCoord.x -= 0.5;
+		vertex.texCoord.x *= width;
+		vertex.texCoord.x += 0.5;
+
+		vertex.texCoord.y -= 0.5;
+		vertex.texCoord.y *= height;
+		vertex.texCoord.y += 0.5;
+	}
+	loadVBO();
 }
 
 float Mesh::getRadious()
@@ -221,4 +244,13 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 		}
 	}
 	return touch;
+}
+
+glm::vec3 Mesh::getNormal(int vertex)
+{
+	glm::vec3 normal = vertices[vertex].normal;
+	normal /= scale;
+	normal = rotation.rotate(normal);
+	normal = glm::normalize(normal);
+	return normal;
 }

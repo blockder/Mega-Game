@@ -46,13 +46,13 @@ public:
 	glm::vec3 impulseImpact(glm::vec3 impulse, glm::vec3 pRel);
 	glm::vec3 pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 pRel);
 	void applyPush(glm::vec3 push, glm::vec3 pRel);
+	void updateGeometry();
 private:
 	//extra
 	bool modifable = false;
 	void calculateInverseInersia();
 	glm::mat3 getInverseInersia();
 	glm::mat3 getInersia();
-	void updateGeometry();
 
 	//properties
 	float maxPushAngle = 0.0f;

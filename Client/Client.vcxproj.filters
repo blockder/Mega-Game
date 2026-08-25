@@ -28,9 +28,6 @@
     <Filter Include="Source Files\Game\tank">
       <UniqueIdentifier>{e2241e45-e642-4cbb-b639-ac1a32b2d96e}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Source Files\Game\world">
-      <UniqueIdentifier>{066c7334-dfa0-487d-9caf-16b454a5e89d}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\Game">
       <UniqueIdentifier>{dc337ea1-6f09-4910-87ca-776bbe65aabc}</UniqueIdentifier>
     </Filter>
@@ -43,9 +40,6 @@
     <Filter Include="Header Files\Game\tank">
       <UniqueIdentifier>{c6bacdc7-8a5a-41bf-bf9c-b9456a240366}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Header Files\Game\world">
-      <UniqueIdentifier>{beb6a141-51e0-42ee-8933-a7306b78d757}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Header Files\Lobby">
       <UniqueIdentifier>{48a70911-84ff-46e1-9980-7a6f89d93c7e}</UniqueIdentifier>
     </Filter>
@@ -57,6 +51,12 @@
     </Filter>
     <Filter Include="Source Files\Lobby\Pages">
       <UniqueIdentifier>{a8148dba-da32-4e2b-b98d-44ffc80121ba}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Game\UI">
+      <UniqueIdentifier>{0a7bb931-2206-430c-a131-102e2c6dcc3d}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Game\UI">
+      <UniqueIdentifier>{96872986-b1cd-4de3-af58-0b3622b1bd59}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -86,9 +86,6 @@
     </ClCompile>
     <ClCompile Include="Shader.cpp">
       <Filter>Source Files\Game\mesh</Filter>
-    </ClCompile>
-    <ClCompile Include="World.cpp">
-      <Filter>Source Files\Game\world</Filter>
     </ClCompile>
     <ClCompile Include="Gun.cpp">
       <Filter>Source Files\Game\tank</Filter>
@@ -156,9 +153,6 @@
     <ClCompile Include="Input.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Tab.cpp">
-      <Filter>Source Files\Game\world</Filter>
-    </ClCompile>
     <ClCompile Include="TextButton.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
@@ -167,6 +161,27 @@
     </ClCompile>
     <ClCompile Include="Sniper.cpp">
       <Filter>Source Files\Game\tank</Filter>
+    </ClCompile>
+    <ClCompile Include="ButtonGroup.cpp">
+      <Filter>Source Files\Lobby</Filter>
+    </ClCompile>
+    <ClCompile Include="Spring.cpp">
+      <Filter>Source Files\Game\physics</Filter>
+    </ClCompile>
+    <ClCompile Include="World.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
+    <ClCompile Include="UI.cpp">
+      <Filter>Source Files\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Tab.cpp">
+      <Filter>Source Files\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="Shop.cpp">
+      <Filter>Source Files\Game\UI</Filter>
+    </ClCompile>
+    <ClCompile Include="VictoryDance.cpp">
+      <Filter>Source Files\Game\UI</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -193,9 +208,6 @@
     </ClInclude>
     <ClInclude Include="Vertex.h">
       <Filter>Header Files\Game\mesh</Filter>
-    </ClInclude>
-    <ClInclude Include="World.h">
-      <Filter>Header Files\Game\world</Filter>
     </ClInclude>
     <ClInclude Include="Tank.h">
       <Filter>Header Files\Game\tank</Filter>
@@ -269,9 +281,6 @@
     <ClInclude Include="Input.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Tab.h">
-      <Filter>Header Files\Game\world</Filter>
-    </ClInclude>
     <ClInclude Include="TextButton.h">
       <Filter>Header Files\Lobby</Filter>
     </ClInclude>
@@ -283,6 +292,27 @@
     </ClInclude>
     <ClInclude Include="Sniper.h">
       <Filter>Header Files\Game\tank</Filter>
+    </ClInclude>
+    <ClInclude Include="ButtonGroup.h">
+      <Filter>Header Files\Lobby</Filter>
+    </ClInclude>
+    <ClInclude Include="Spring.h">
+      <Filter>Header Files\Game\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="UI.h">
+      <Filter>Header Files\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Tab.h">
+      <Filter>Header Files\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="World.h">
+      <Filter>Header Files\Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Shop.h">
+      <Filter>Header Files\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="VictoryDance.h">
+      <Filter>Header Files\Game\UI</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -302,6 +332,12 @@
       <Filter>Source Files\Game\Shaders</Filter>
     </None>
     <None Include="Shaders\effect3d.vert">
+      <Filter>Source Files\Game\Shaders</Filter>
+    </None>
+    <None Include="Shaders\outline.frag">
+      <Filter>Source Files\Game\Shaders</Filter>
+    </None>
+    <None Include="Shaders\outline.vert">
       <Filter>Source Files\Game\Shaders</Filter>
     </None>
   </ItemGroup>

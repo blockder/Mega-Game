@@ -50,6 +50,7 @@ void Lobby::gameTick()
 	}
 
 	server->sendEvents(false);
+	server->sendPinnedMessages();
 }
 std::vector<Message> Lobby::listen(int& client)
 {
@@ -83,6 +84,11 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 			int messageId = event.readSimple<int>();
 
 			std::string header = event.read();
+			if (header == "ACK")
+			{
+				int ackId = event.readSimple<int>();
+				server->unPinMessage(ackId);
+			}
 			if (header == "new player pool")
 			{
 				std::string playername = event.read();
@@ -100,7 +106,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 				Message newPlayerPool("add player pool");
 				newPlayerPool.addSimple(player.id);
 				newPlayerPool.add(player.name);
-				server->addEvent(newPlayerPool, -1, Network::ALL, false);
+				server->addEvent(newPlayerPool, -1, Network::ALL, true);
 
 				//send new player all the other players
 				for (int i = 0; i < playerPool.size() - 1; i++)
@@ -176,8 +182,11 @@ void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 					blueTeam.push_back(playerPool[playerI]);
 					team = Packet::Team::blue;
 				}
-				if (redPick)
+				else if (redPick)
+				{
 					redTeam.push_back(playerPool[playerI]);
+
+				}
 
 				playerPool.erase(playerPool.begin() + playerI);
 
@@ -212,11 +221,15 @@ void Lobby::pickCaptains()
 	addTeamB.addSimple(blueCaptain.id);
 	addTeamB.addSimple(Packet::Team::blue);
 	server->addEvent(addTeamB, -1, Network::ALL, false);
+
+	//first pick
 	Message pick("choose player");
 	server->addEvent(pick, blueCaptain.client, Network::ONE, false);
+	bluePick = true;
 
 	blueTeam.push_back(blueCaptain);
 	playerPool.erase(playerPool.begin());
+
 
 
 	//red captain
@@ -240,13 +253,13 @@ void Lobby::switchPick()
 	{
 		bluePick = false;
 		redPick = true;
-		server->addEvent(pick, blueTeam.back().client, Network::ONE, false);
+		server->addEvent(pick, redTeam.back().client, Network::ONE, false);
 	}
-	if (redPick)
+	else if (redPick)
 	{
 		redPick = false;
 		bluePick = true;
-		server->addEvent(pick, redTeam.back().client, Network::ONE, false);
+		server->addEvent(pick, blueTeam.back().client, Network::ONE, false);
 	}
 }
 void Lobby::exit()

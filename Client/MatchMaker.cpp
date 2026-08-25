@@ -5,7 +5,7 @@ MatchMaker::MatchMaker(Lobby* lobby, int screenWidth, int screenHeight) : Page(l
 {
 	createButtons();
 	myId = -1;
-
+	background = Square(glm::vec3(0), 1, 1, "Textures/mmbackground.png");
 	
 }
 
@@ -15,71 +15,60 @@ void MatchMaker::update(GLFWwindow* window, float time)
 
 	glfwSetCursor(window, NULL);
 
-	for (Button& button : buttons)
+	//ready button
+	if (buttons[0]->clicked(window, screenWidth, screenHeight))
 	{
-		if (button.clicked(window, screenWidth, screenHeight))
-		{
-			button.onClick();
-			if (button.lockGroup == 1)
-				button.lock();
-		}
+		buttons[0]->lock();
 	}
-
+	
 	//player pool 
-	for (TextButton& player : playerPool)
-	{
-		if (player.clicked(window, screenWidth, screenHeight))
-		{
-			player.onClick();
-			for (TextButton& button : playerPool)
-				player.lock();
-			break;
-		}
-	}
+	playerPool.click(window, screenWidth, screenHeight);
 }
 
 void MatchMaker::draw(Shader& render3d, Shader& render2d)
 {
+	//draw background
+	background.draw(render2d, aspectRatio);
+	
 	//draw general buttons
-	for (Button& button : buttons)
-		button.draw(render2d);
+	for (std::unique_ptr<Button>& button : buttons)
+		button->draw(render2d, aspectRatio);
 
-	//draw player pool
-	for (TextButton& player : playerPool)
-		player.draw(render2d);
-
-	//draw red team
-	for (Button& player : redTeam)
-		player.draw(render2d);
-
-	//draw blue team
-	for (Button& player : blueTeam)
-		player.draw(render2d);
 }
 
 void MatchMaker::createButtons()
 {
-	buttons.push_back(Button(Square(glm::vec3(0.8, -0.8, 0), 0.1, 0.1, "Textures/red_flag.png"),
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.8, -0.8, 0), 0.15, 0.1, "Textures/button.png"), "ready", 0.05f, 0.15,
 		[this]() {
 			Message startGame("ready");
 			startGame.addSimple(myId);
 			lobby->client->addEvent(startGame, false); }));
-	buttons.back().lockGroup = 1;
+	
 
 }
 
 void MatchMaker::addPlayerPool(int playerId, std::string playername)
 {
-	float y = 0.8f - int(playerPool.size()) * 0.15f ;
+	//check if player exist
+	for (std::unique_ptr<Button>& player : buttons)
+	{
+		if (player->id == playerId)
+			return;
+	}
 	
-	TextButton player(Square(glm::vec3(0.7, y, 0), 0.15, 0.05, "textures/button.png"), playername, [this, playerId]() {
+	float y = 0.6f - int(playerPool.buttons.size()) * 0.15f ;
+	
+	TextButton player(Square(glm::vec3(0.8, y, 0), 0.15, 0.05, "textures/button.png"), playername, 0.04, 0.15,
+		[this, playerId]() {
 		Message pick("select player");
 		pick.addSimple(playerId);
 		lobby->client->addEvent(pick, false);
+		playerPool.lockAll();
 		});
-	player.lock();
 	player.id = playerId;
-	playerPool.push_back(player);
+	buttons.push_back(std::make_unique<TextButton>(player));
+	playerPool.add(buttons.back());
+	playerPool.lockAll();
 }
 
 void MatchMaker::listen()
@@ -115,6 +104,8 @@ void MatchMaker::handleEvent(Message events)
 			int playerId = event.readSimple<int>();
 			std::string playername = event.read();
 			addPlayerPool(playerId, playername);
+			std::cout << "return ack" << std::endl;
+			lobby->client->returnACK(messageId);
 		}
 		if (header == "my id")
 		{
@@ -129,8 +120,7 @@ void MatchMaker::handleEvent(Message events)
 		}
 		if (header == "choose player")
 		{
-			for (TextButton& player : playerPool)
-				player.unLock();
+			playerPool.unlockAll();
 		}
 		if (header == "start game")
 		{
@@ -141,40 +131,42 @@ void MatchMaker::handleEvent(Message events)
 
 void MatchMaker::addTeam(int playerId, Packet::Team team)
 {
-	TextButton player;
+	TextButton* player = nullptr;
 
 	//remove player button from palyer pool
 	bool moveUp = false;
-	for (int i = 0; i < playerPool.size(); i++)
+	for (int i = 0; i < playerPool.buttons.size(); i++)
 	{
+		TextButton* tb = (TextButton*)playerPool.buttons[i];
 		if (moveUp)
 		{
-			playerPool[i].setPos(playerPool[i].square.center.x, playerPool[i].square.center.y + 0.15);
+			tb->setPos(tb->square.center.x, tb->square.center.y + 0.15);
 			continue;
 		}
-		if (playerPool[i].id == playerId)
+		if (tb->id == playerId)
 		{
-			player = playerPool[i];
-			playerPool.erase(playerPool.begin() + i);
+			player = tb;
+			playerPool.buttons.erase(playerPool.buttons.begin() + i);
 			i--;
 			moveUp = true;
 		}
 	}
 
+
 	//add team red
 	if (team == Packet::Team::red)
 	{
-		float y =  0.8f - redTeam.size() * 0.15f;
-		player.setPos(-0.4, y);
-		redTeam.push_back(player);
+		float y =  0.6f - redTeam.buttons.size() * 0.15f;
+		player->setPos(-0.7, y);
+		redTeam.add(player);
 	}
 
 	//add team blue
 	if (team == Packet::Team::blue)
 	{
-		float y = 0.8f - blueTeam.size() * 0.15f;
-		player.setPos(0.4, y);
-		blueTeam.push_back(player);
+		float y = 0.6f - blueTeam.buttons.size() * 0.15f;
+		player->setPos(0.1, y);
+		blueTeam.add(player);
 	}
 
 	//update session team

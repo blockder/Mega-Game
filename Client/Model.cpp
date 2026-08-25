@@ -311,6 +311,7 @@ Vertex Model::readFace(std::string face, std::vector<glm::vec3>& normals, std::v
 
 void Model::draw(Shader& shaderProgram, Camera& camera)
 {
+
 	shaderProgram.Active();
 
 	//send camera matrix
@@ -320,5 +321,30 @@ void Model::draw(Shader& shaderProgram, Camera& camera)
 	glUniform3fv(glGetUniformLocation(shaderProgram.id, "cameraLoc"), 1, glm::value_ptr(camera.location));
 
 	Mesh::draw(shaderProgram);
+
+}
+
+void Model::drawOutline(Shader& outline, Camera& camera, glm::vec3 color, float thickness, bool depthTest)
+{
+	glStencilMask(0x00);
+	glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
+	if(!depthTest)
+		glDisable(GL_DEPTH_TEST);
+
+	outline.Active();
+
+	//send camera matrix
+	glUniformMatrix4fv(glGetUniformLocation(outline.id, "camera"), 1, GL_FALSE, glm::value_ptr(camera.getMatrix()));
+
+	//send thickness
+	glUniform1f(glGetUniformLocation(outline.id, "thickness"), thickness);
+
+	//send color
+	glUniform3fv(glGetUniformLocation(outline.id, "color"), 1, glm::value_ptr(color));
+
+	Mesh::draw(outline);
+
+	glStencilFunc(GL_ALWAYS, 1, 0xFF);
+	glEnable(GL_DEPTH_TEST);
 }
 

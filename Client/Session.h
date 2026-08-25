@@ -1,14 +1,13 @@
 #pragma once
 #include<string>
 #include"Packets.h"
+#include"Profile.h"
 
 class Session
 {
 public:
 	int mode;
-	std::string username;
-	std::string baseName;
-	std::string gunName;
+	Profile user;
 	std::string mapName;
 	Packet::Team team;
 

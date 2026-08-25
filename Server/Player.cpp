@@ -2,7 +2,8 @@
 
 static int playerId = 1;
 
-Player::Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::string name, std::string baseName, std::string topName, Packet::Team team, float health)
+Player::Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::string name, std::string baseName, std::string topName, Packet::Team team
+	, float health, glm::vec3 tankColor)
 {
 	id = playerId;
 	playerId++;
@@ -15,8 +16,12 @@ Player::Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::
 	this->topName = topName;
 	this->team = team;
 	this->health = health;
+	this->tankColor = tankColor;
 	velocity = glm::vec3(0);
 	angularVelocity = glm::vec3(0);
+	float extraHeight = 1.0f;
+	damageHitbox = Mesh(baseHitbox.center + glm::vec3(0, topHitbox.scale.y + extraHeight, 0), baseHitbox.scale.x, baseHitbox.scale.y + topHitbox.scale.y + extraHeight,
+		baseHitbox.scale.z);
 }
 
 Message Player::sendPlayer()
@@ -26,11 +31,11 @@ Message Player::sendPlayer()
 	output.addSimple(id);
 	output.add("new player");
 	output.add(name);
-	output.addSimple(pos);
 	output.add(baseName);
 	output.add(topName);
 	output.addSimple(team);
 	output.addSimple(health);
+	output.addSimple(tankColor);
 
 	return output;
 }

@@ -49,9 +49,14 @@ void Square::createSquare()
 	vertices.push_back(Vertex(tl, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 1)));
 }
 
-void Square::draw(Shader& shaderProgram)
+void Square::draw(Shader& shaderProgram, float aspectRatio)
 {
 	glDepthFunc(GL_ALWAYS);
+	shaderProgram.Active();
+
+	//send aspectRatio
+	glUniform1f(glGetUniformLocation(shaderProgram.id, "aspectRatio"), 1/aspectRatio);
+
 	Mesh::draw(shaderProgram);
 	glDepthFunc(GL_LESS);
 }

@@ -5,13 +5,13 @@ World::World(float chunkSize)
 	chunks = Grid(chunkSize);
 
 	//create flags
-	redBase = glm::vec3(10, 0, 0);
-	blueBase = glm::vec3(-10, 0, 0);
+	redBase = glm::vec3(0, 0, 120);
+	blueBase = glm::vec3(0, 0, -120);
 	Mesh flagHitbox(glm::vec3(0), 0.25, 1, 0.25);
-	red = Flag(flagHitbox, redBase, Packet::Team::red);
-	blue = Flag(flagHitbox, blueBase, Packet::Team::blue);
-	red.hitbox.center = redBase;
-	blue.hitbox.center = blueBase;
+	red = Flag(flagHitbox, redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::red);
+	blue = Flag(flagHitbox, blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::blue);
+	red.hitbox.center = red.base;
+	blue.hitbox.center = blue.base;
 }
 Player& World::getPlayer(int playerId)
 {
@@ -27,16 +27,17 @@ Player& World::getPlayer(int playerId)
 
 bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId, float& minDistance)
 {
+	Player& shooter = getPlayer(shooterId);
 	bool hitPlayer = false;
 	int i = 0;
 	//find first hit
 	for (; i < playerlist.size(); i++)
 	{
 		Player& player = playerlist[i];
-		if (player.id == shooterId)
+		if (player.id == shooterId || player.team == shooter.team || player.health == 0)
 			continue;
 		glm::vec3 hit;
-		if (player.baseHitbox.touchRay(loc, ray, hit) || player.topHitbox.touchRay(loc, ray, hit))
+		if (player.damageHitbox.touchRay(loc, ray, hit) )
 		{
 			minDistance = glm::distance(loc, hit);
 			playerId = player.id;
@@ -49,10 +50,10 @@ bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId
 	for (; i < playerlist.size(); i++)
 	{
 		Player& player = playerlist[i];
-		if (player.id == shooterId)
+		if (player.id == shooterId || player.team == shooter.team || player.health == 0)
 			continue;
 		glm::vec3 hit;
-		if (player.baseHitbox.touchRay(loc, ray, hit) || player.topHitbox.touchRay(loc, ray, hit))
+		if (player.damageHitbox.touchRay(loc, ray, hit))
 		{
 			float distance = glm::distance(loc, hit);
 			if (distance < minDistance)

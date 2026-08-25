@@ -14,6 +14,7 @@
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
+const bool fullScreen = true;
 
 
 
@@ -35,6 +36,12 @@ int main()
 		glfwTerminate();
 		return -1;
 	}
+	if (fullScreen)
+	{
+		glfwMaximizeWindow(window);
+		glfwGetWindowSize(window, &screenWidth, &screenHeight);
+	}
+	
 	glfwMakeContextCurrent(window);
 	gladLoadGL();
 
@@ -43,7 +50,7 @@ int main()
 	Text::loadChars("Models/font.fnt");
 	glfwSetKeyCallback(window, Input::key_callback);
 	glfwSetCharCallback(window, Input::character_callback);
-	
+	srand(time(0));
 
 	//initiate network
 	WSADATA wsaData;
@@ -55,15 +62,13 @@ int main()
 	Network::Client client;
 
 	//connect to server
-	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
-	client.Connect("127.0.0.1:5555", 1);
+	client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
+	//client.Connect("127.0.0.1:5555", 1);
 
 	//create session
 	Session session;
-	session.mode = 1;
-	session.baseName = "base1";
-	session.gunName = "turret1";
-	session.username = "allon";
+	session.mode = 0;
+	session.user = Profile("allon", "base1", "turret2", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
 
 	//create game
@@ -72,13 +77,14 @@ int main()
 	//create lobby
 	Lobby lobby(window, client, screenWidth, screenHeight, session);
 
-
+	if (session.mode == 0)
+		lobby.enter(3);
 
 	//loop
 	while (!glfwWindowShouldClose(window))
 	{
 		if(session.mode == 0)
-			lobby.enter(3);
+			lobby.enter(0);
 		if(session.mode == 1)
 			game.enter();
 	}

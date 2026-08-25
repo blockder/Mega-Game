@@ -1,8 +1,11 @@
 #pragma once
 #include"Model.h"
 #include"Collider.h"
+#include"Spring.h"
+#include"Collision.h"
 
 class RigidBody;
+class World;
 class TankBase
 {
 public:
@@ -10,19 +13,25 @@ public:
 	Model model;
 	int maxHealth;
 	float mass;
-	glm::vec3 size;
 	bool onGround;
 	bool locked;
 
 
 	TankBase() = default;
-	TankBase(Collider collider, Model baseModel, glm::vec3 size, float mass, float speed, float turnAngle, int maxHealth);
+	TankBase(Collider collider, Model baseModel, float mass, float speed, float turnAngle, int maxHealth, float wheelHeight);
+	void createWheels(RigidBody& physics);
 
-	void movement(GLFWwindow* window, float time, RigidBody& physics);
+	void movement(GLFWwindow* window, float time, RigidBody& physics, World& world);
 
 private:
-
+	//properties
 	float speed;
 	float turnAngle;
+	float wheelHeight;
 	void friction(GLFWwindow* window, float time, RigidBody& physics);
+
+	//wheels
+	std::vector<Spring> wheels;
+	std::vector<Contact> wheelContacts;
+	void updateWheels(World& world);
 };

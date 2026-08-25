@@ -12,7 +12,6 @@ Lobby::Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int s
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 	this->session = &session;
-	user = Profile("allon", "base1", "turret1");
 
 	//create pages
 	pages.push_back(std::make_unique<MainPage>(this, screenWidth, screenHeight));
@@ -27,6 +26,7 @@ void Lobby::start(int startingPage)
 	//openGL settings
 	glViewport(0, 0, screenWidth, screenHeight);
 	glClearColor(0.3f, 0.5f, 0.5f, 1.0f);
+	glDisable(GL_FRAMEBUFFER_SRGB);
 	glDisable(GL_DEPTH_TEST);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -90,7 +90,4 @@ void Lobby::draw(Shader& render3d, Shader& render2d)
 void Lobby::exit()
 {
 	session->mode = 1;
-	session->username = user.username;
-	session->baseName = user.baseName;
-	session->gunName = user.gunName;
 }

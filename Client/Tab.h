@@ -13,14 +13,17 @@ public:
 	Text redScore;
 	Text blueScore;
 	Square background;
+	Text kills;
 
 	Tab() = default;
 	Tab(World* world);
 
-	void draw(Shader& shaderProgram);
+	void draw(Shader& shaderProgram, float aspectRatio);
 
 	void updatePlayerlist();
 	void updateScore();
+	void updateKills();
+private:
 	void updateSize();
 
 };

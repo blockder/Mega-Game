@@ -24,7 +24,6 @@ public:
 	Session* session;
 	std::vector<std::unique_ptr<Page>> pages;
 	int currentPage;
-	Profile user;
 
 
 	Lobby(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session);

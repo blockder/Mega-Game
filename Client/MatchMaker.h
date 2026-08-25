@@ -14,9 +14,10 @@ public:
 	void draw(Shader& render3d, Shader& render2d) override;
 private:
 	int myId;
-	std::vector<TextButton> playerPool;
-	std::vector<TextButton> blueTeam;
-	std::vector<TextButton> redTeam;
+	ButtonGroup playerPool;
+	ButtonGroup blueTeam;
+	ButtonGroup redTeam;
+	Square background;
 
 	void createButtons();
 	void listen();

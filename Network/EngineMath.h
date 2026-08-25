@@ -23,6 +23,6 @@ public:
 	static int roundDown(float num);
 	static bool sphereIntersection(glm::vec3 center, float radious, glm::vec3 loc, glm::vec3 ray, glm::vec3& inter);
 	static glm::vec2 getMouse(GLFWwindow* window, int screenWidth, int screenHeight);
-private:
 	static glm::vec3 getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3);
+private:
 };

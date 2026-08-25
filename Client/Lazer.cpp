@@ -1,7 +1,5 @@
 #include"Lazer.h"
-#include"Bar.h"
-#include"Tank.h"
-#include"World.h"
+#include"Game.h"
 #include"EngineMath.h"
 
 Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float turnAngle,int shootDelay, int reloadTime)
@@ -27,14 +25,15 @@ std::unique_ptr<Gun> Lazer::clone()
 	return std::make_unique<Lazer>(*this);
 }
 
-void Lazer::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
+void Lazer::fire(Game& game)
 {
+	markPlayers(game.world, reload.time == 0);
 	if (reload.step())
 	{
 		return;
 	}
 	
-	if(glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE && !pressSpace)
+	if(glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE && !pressSpace)
 		return;
 	if (!pressSpace)
 	{
@@ -49,9 +48,9 @@ void Lazer::fire(Tank& tank, Network::Client& client, GLFWwindow* window)
 	//fire
 	reload.reset();
 	startAnimation();
-	tank.ammoBar.setProgress(0);
+	game.menu.ammoBar.setProgress(0);
 	pressSpace = false;
-	sendBullet(client, tank.id, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 8);
+	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), damage);
 }
 
 void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera)
@@ -60,9 +59,7 @@ void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& c
 
 	if (fade.t < 1)
 	{
-		glDepthMask(GL_FALSE);
 		lazer.draw(effect3d, camera);
-		glDepthMask(GL_TRUE);
 	}
 }
 
@@ -89,6 +86,7 @@ void Lazer::Animation(Bar& ammoBar, float tickRatio)
 		ammoBar.addProgress(-1.0 / shootDelay.duration / tickRatio);
 	}
 
+
 	//lazer animation
 	if (fade.t < 1)
 		lazerAnimation(tickRatio);
@@ -109,7 +107,7 @@ void Lazer::lazerAnimation(float tickRatio)
 	//transform
 	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
-	lazer.center = model.center + front * 2.7f + up * 0.3f;
+	lazer.center = model.center + front * 4.7f + up * 0.14f;
 	lazer.rotation = model.rotation;
 
 	//change color

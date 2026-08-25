@@ -19,9 +19,10 @@ public:
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
 
-	void fire(Tank& tank, Network::Client& client, GLFWwindow* window) override;
+	void fire(Game& game) override;
 
 private:
+	float damage = 5;
 	Timer reload;
 	Timer shootInterval;
 	Interpolator flashScale;

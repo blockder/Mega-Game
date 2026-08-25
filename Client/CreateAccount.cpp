@@ -3,10 +3,11 @@
 #include"Lobby.h"
 #include"MainPage.h"
 
+
 CreateAccount::CreateAccount(Lobby* lobby, int screenWidth, int screenHeight) : Page(lobby, screenWidth, screenHeight)
 {
 	username = "";
-	usernameField = Text(username, glm::vec3(0), textHeight);
+	usernameField = Text(username, glm::vec3(0), textHeight, usernameBackground.width);
 	delTimer = Timer(40);
 	firstDel = true;
 
@@ -26,10 +27,10 @@ void CreateAccount::update(GLFWwindow* window, float time)
 {
 	glfwSetCursor(window, NULL);
 
-	for (Button& button : buttons)
+	for (std::unique_ptr<Button>& button : buttons)
 	{
-		if (button.clicked(window, screenWidth, screenHeight))
-			button.onClick();
+		button->clicked(window, screenWidth, screenHeight);
+			
 	}
 
 
@@ -50,16 +51,16 @@ void CreateAccount::update(GLFWwindow* window, float time)
 
 void CreateAccount::draw(Shader& render3d, Shader& render2d)
 {
-	for (Button& button : buttons)
+	for (std::unique_ptr<Button>& button : buttons)
 	{
-		button.draw(render2d);
+		button->draw(render2d, aspectRatio);
 	}
-	usernameBackground.draw(render2d);
-	usernameField.draw(render2d);
+	usernameBackground.draw(render2d, aspectRatio);
+	usernameField.draw(render2d, aspectRatio);
 
 	if (selectedField == 1 && showMarker)
 	{
-		marker.draw(render2d);
+		marker.draw(render2d, aspectRatio);
 	}
 }
 
@@ -67,12 +68,13 @@ void CreateAccount::draw(Shader& render3d, Shader& render2d)
 
 void CreateAccount::createButtons()
 {
-	buttons.push_back(Button(usernameBackground, [this]() {selectedField = 1; }));
-	buttons.back().enableEffect = false;
-	buttons.push_back(Button(Square(glm::vec3(0,-0.2,0), 0.3, 0.05, "Textures/button.png"), [this]() {
+	buttons.push_back(std::make_unique<Button>(usernameBackground, [this]() {selectedField = 1; }));
+	buttons.back()->enableEffect = false;
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0,-0.2,0), 0.3, 0.05, "Textures/button.png"), "sign up", 0.04, 0.3,
+		[this]() {
 		if (username.length() == 0)	return;
 	lobby->currentPage = 0;
-	lobby->user.username = username;
+	lobby->session->user.username = username;
 	lobby->pages[0] = std::make_unique<MainPage>(lobby, screenWidth, screenHeight);
 	}));
 }
@@ -84,7 +86,7 @@ void ::CreateAccount::updateUsername()
 	int character = Input::character;
 
 	//add character
-	if (character <=126 && character >= 32 && username.size() < 15)
+	if (character <=126 && character >= 32 && username.size() < 10)
 	{
 		username.push_back(character);
 		setUsername(username);
@@ -109,7 +111,7 @@ void ::CreateAccount::updateUsername()
 
 void CreateAccount::setUsername(std::string username)
 {
-	usernameField = Text(username, glm::vec3(0), textHeight);
+	usernameField = Text(username, glm::vec3(0), textHeight, usernameBackground.width);
 	usernameField.setColor(glm::vec3(0));
 	usernameField.setPos(glm::vec3(usernameBackground.center.x - usernameBackground.width + usernameField.width,0,0));
 

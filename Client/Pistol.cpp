@@ -1,5 +1,5 @@
 #include"Pistol.h"
-#include"Tank.h"
+#include"Game.h"
 
 Pistol::Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime) 
 	: Gun(collider, gunModel, GunType::pistol, turnAngle)
@@ -29,15 +29,14 @@ void Pistol::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& 
 	//draw muzzle flash
 	if (flashScale.t < 1)
 	{
-		glDepthMask(GL_FALSE);
 		muzzleFlash.draw(effect3d, camera);
-		glDepthMask(GL_TRUE);
 	}
 	
 }
 
-void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
+void Pistol::fire(Game& game)
 {
+	markPlayers(game.world, ammo > 0 && shootInterval.time == 0);
 	if (ammo == 0)
 	{
 		shootInterval.time = 0;
@@ -47,19 +46,19 @@ void Pistol::fire(Tank& tank, Network::Client& client,  GLFWwindow* window)
 		}
 		ammo = maxAmmo;
 		reload.reset();
-		tank.ammoBar.setProgress(1);
+		game.menu.ammoBar.setProgress(1);
 	}
 	if (shootInterval.step())
 		return;
-	if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_RELEASE)
+	if (glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE)
 		return;
 
 	//shot
 	shootInterval.reset();
 	ammo--;
-	tank.ammoBar.setProgress((float)ammo / maxAmmo);
+	game.menu.ammoBar.setProgress((float)ammo / maxAmmo);
 	startAnimation();
-	sendBullet(client, tank.id, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), 2);
+	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), damage);
 
 }
 
@@ -78,15 +77,16 @@ void Pistol::Animation(Bar& ammoBar, float tickRatio)
 	{
 		muzzleFlash_animation(tickRatio);
 	}
+
 }
 void Pistol::muzzleFlash_animation(float tickRatio)
 {
 	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
-	muzzleFlash.center = model.center + front * 2.7f + up * 0.3f;
+	muzzleFlash.center = model.center + front * 1.3f + up * 0.2f;
 	muzzleFlash.rotation = model.rotation * Quaternion(0, -1, 0, 0);
 
 	float step = 1.0 / 2 / tickRatio;
-	muzzleFlash.scale = flashScale.interpolate(step)[0] * glm::vec3(1.5, 1.5, 0.5) * 2.0f;
+	muzzleFlash.scale = flashScale.interpolate(step)[0] * glm::vec3(1.5, 1.5, 0.5) * 1.0f;
 }
 

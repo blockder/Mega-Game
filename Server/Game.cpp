@@ -10,7 +10,8 @@ void Game::enter()
 {
 	//create world
 	world = World(10);
-	world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
+	//world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
+	world.loadMap("Models/map1.obj", "Models/transform_map1.json");
 	std::cout << "loaded map" << std::endl;
 
 
@@ -32,6 +33,8 @@ void Game::gameTick()
 
 	world.sendPlayerMovement(*server);
 	world.sendFlags(*server);
+
+
 
 	//check to finish game
 	finishGame();
@@ -83,11 +86,12 @@ void Game::handleEvents(Message& events, int client)
 				std::string topName = event.read();
 				Packet::Team team = event.readSimple<Packet::Team>();
 				float health = event.readSimple<float>();
+				glm::vec3 tankColor = event.readSimple<glm::vec3>();
 
 				//create new player
 				Mesh baseHitbox = Mesh(baseHitboxP.position, baseHitboxP.width, baseHitboxP.height, baseHitboxP.depth);
 				Mesh topHitbox = Mesh(topHitboxP.position, topHitboxP.width, topHitboxP.height, topHitboxP.depth);
-				world.playerlist.push_back(Player(client, center, baseHitbox, topHitbox, name, baseName, topName, team, health));
+				world.playerlist.push_back(Player(client, center, baseHitbox, topHitbox, name, baseName, topName, team, health, tankColor));
 				int newPlayerId = world.playerlist.back().id;
 
 
@@ -145,13 +149,15 @@ void Game::handleEvents(Message& events, int client)
 		{
 			//read message
 			Packet::Bullet bullet = event.readSimple<Packet::Bullet>();
+			Player& shooter = world.getPlayer(bullet.playerId);
 
 			//tell everyone player shot
 			Message playerShot("player");
 			playerShot.addSimple(bullet.playerId);
 			playerShot.add("fire");
-			server->addEvent(playerShot, world.getPlayer(bullet.playerId).client, Network::ALL, false);
+			server->addEvent(playerShot, shooter.client, Network::ALL, false);
 
+			
 			//check if hit player
 			int playerId;
 			float playerDis;
@@ -170,6 +176,15 @@ void Game::handleEvents(Message& events, int client)
 				//update health
 				Player& player = world.getPlayer(playerId);
 				player.health -= glm::min(player.health, bullet.damage);
+
+				//send kill
+				if (player.health == 0)
+				{
+					Message output("player");
+					output.addSimple(playerId);
+					output.add("add kill");
+					server->addEvent(output, shooter.client, Network::ONE, false);
+				}
 
 
 				//send hit message
@@ -204,13 +219,18 @@ void Game::handleUpdates(Message& updates, int client)
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
 				Quaternion topRotation = update.readSimple<Quaternion>();
 				glm::vec3 topHitboxCenter = update.readSimple<glm::vec3>();
+				glm::vec3 baseHitboxCenter = update.readSimple<glm::vec3>();
+
+			
 
 				//update player
 				player.pos = bodyState.position;
-				player.baseHitbox.center = bodyState.position;
+				player.damageHitbox.center = (topHitboxCenter + baseHitboxCenter) * 0.5f;
+				player.baseHitbox.center = baseHitboxCenter;
 				player.topHitbox.center = topHitboxCenter;
 				player.baseHitbox.rotation = bodyState.rotation;
 				player.topHitbox.rotation = bodyState.rotation;
+				player.damageHitbox.rotation = bodyState.rotation;
 				player.gunRotation = topRotation;
 				player.velocity = bodyState.velocity;
 				player.angularVelocity = bodyState.angularVelocity;

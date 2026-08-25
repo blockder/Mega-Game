@@ -4,31 +4,44 @@
 #include"Lazer.h"
 #include"Camera.h"
 #include"Sniper.h"
+#include"Flag.h"
 #include<memory>
 
 
-Tank::Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team)
+Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Flag& flag, glm::vec3 tankColor)
 {
 	//properties
 	this->id = id;
-	this->team = team;
+	this->team = flag.team;
 	this->name = name;
 	health = base.maxHealth;
+	this->base = base;
+	this->gun = std::move(gun);
+	this->base.model.setColor(tankColor);
+	this->gun->model.setColor(tankColor);
+	Hitbox& baseHitbox = base.collider.hitbox;
+	Hitbox& topHitbox = this->gun->collider.hitbox;
+	damageHitbox = Hitbox(baseHitbox.center + glm::vec3(0, topHitbox.height + extraHeight, 0), baseHitbox.width, baseHitbox.height + topHitbox.height + extraHeight,
+		baseHitbox.depth, "Textures/blank.png");
 	spacePress = false;
 
 	//visual
 	render = true;
-	this->base = base;
-	this->gun = std::move(gun);
-	deathAnimation = DeathAnimation(this, 40, 30, 50, 80, base.model.getColor());
-	nameTag = Text(name, physics.center + glm::vec3(0,1,0), 0.2);
+	glow = false;
+	glm::vec3 respawnPoint = flag.base + glm::vec3(0, -flag.hitbox.height + 0.5, 0);
+	deathAnimation = DeathAnimation(this, 40, 30, 100, 80, tankColor, respawnPoint);
+	nameTag = Text(name, physics.center + glm::vec3(0,1,0), 0.2, 0);
 	nameTag.setColor(glm::vec3(1, 0, 0));
 	if (team == Packet::Team::blue)
 		nameTag.setColor(glm::vec3(0, 0, 1));
 
 	//physics
 	std::vector<Collider*> colliders = { &Tank::base.collider, &Tank::gun->collider };
-	physics = RigidBody(center, base.mass, colliders, modifable);
+	physics = RigidBody(respawnPoint, base.mass, colliders, modifable);
+	this->base.createWheels(physics);
+
+	//game stats
+	this->killCount = 0;
 
 
 }
@@ -41,24 +54,35 @@ void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& came
 		gun->draw(render3d, effect, render2d, camera);
 		//base.collider.hitbox.draw(render3d, camera);
 		//gun->collider.hitbox.draw(render3d, camera);
+
 	}
+
+	//sniper case
 	if (gun->type == GunType::sniper)
 	{
-		Sniper* sniper = static_cast<Sniper*>(gun.get());
+		Sniper* sniper = (Sniper*)(gun.get());
 		if (sniper->aimMode)
 		{
 			gun->draw(render3d, effect, render2d, camera);
-
 		}
 	}
-
 }
+
+void Tank::drawOutline(Shader& outline, Camera& camera, bool xray)
+{
+	if (glow)
+	{
+		base.model.drawOutline(outline, camera, glm::vec3(1), 1.05, xray);
+		gun->model.drawOutline(outline, camera, glm::vec3(1), 1.05, xray);
+	}
+}
+
 void Tank::setCenter(glm::vec3 center)
 {
 	physics.center = center;
-	base.collider.hitbox.center = center + physics.rotation.rotate(base.collider.transform.position);
-	gun->collider.hitbox.center = center + physics.rotation.rotate(gun->collider.transform.position);
-	glm::vec3 modelCenter = base.collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, 1, 0) * base.collider.hitbox.height);
+	physics.updateGeometry();
+	damageHitbox.center = base.collider.hitbox.center + glm::vec3(0, gun->collider.hitbox.height + extraHeight, 0);
+	glm::vec3 modelCenter = gun->collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, -1, 0) * gun->collider.hitbox.height);
 	base.model.center = modelCenter;
 	gun->model.center = modelCenter;
 	nameTag.setPos(center + physics.rotation.rotate(glm::vec3(0,1,0)) * 1.0f);
@@ -66,15 +90,14 @@ void Tank::setCenter(glm::vec3 center)
 void Tank::setRotation(Quaternion rotation)
 {
 	physics.rotation = rotation;
-	base.collider.hitbox.rotation = rotation * base.collider.transform.rotation;
-	gun->collider.hitbox.rotation = rotation * gun->collider.transform.rotation;
+	physics.updateGeometry();
+	damageHitbox.rotation = rotation;
 	base.model.rotation = rotation;
 	gun->model.rotation = rotation * gun->rotation;
 }
-void Tank::movement(GLFWwindow* window, float time, Camera& camera)
+void Tank::movement(GLFWwindow* window, float time, Camera& camera, World& world)
 {
-	
-	base.movement(window, time, physics);
+	base.movement(window, time, physics, world);
 	gun->movement(*this, window, time, camera);
 	
 	//set model state
@@ -107,6 +130,7 @@ void Tank::sendTank(Network::Client& client)
 	output.add(gun->model.name);
 	output.addSimple(team);
 	output.addSimple(health);
+	output.addSimple(base.model.getColor());
 	client.addEvent(output, false);
 
 }
@@ -116,6 +140,7 @@ void Tank::sendMovement(Network::Client& client)
 	if (id == -1)
 		return;
 	Packet::BodyState bodyState(physics.center, physics.rotation, physics.velocity, physics.angularVelocity);
+
 	
 	Message output("player");
 	output.addSimple(id);
@@ -123,6 +148,7 @@ void Tank::sendMovement(Network::Client& client)
 	output.addSimple(bodyState);
 	output.addSimple(gun->model.rotation);
 	output.addSimple(gun->collider.hitbox.center);
+	output.addSimple(base.collider.hitbox.center);
 	client.addUpdate(output);
 }
 
@@ -134,14 +160,9 @@ void Tank::interpolate(float step)
 		return;
 
 	//interpolate
-	std::vector<float> newPos = tsPos.interpolate(step);
-	std::vector<float> newRotation = tsRot.interpolate(step);
-	std::vector<float> newTopRotation = tsTopRot.interpolate(step);
-
-	//get position and rotations
-	glm::vec3 pos(newPos[0], newPos[1], newPos[2]);
-	Quaternion rotation(newRotation[0], newRotation[1], newRotation[2], newRotation[3]);
-	Quaternion topRotation(newTopRotation[0], newTopRotation[1], newTopRotation[2], newTopRotation[3]);
+	glm::vec3 pos = Interpolator::toVec(tsPos.interpolate(step));
+	Quaternion rotation = Interpolator::toQuat(tsRot.interpolate(step));
+	Quaternion topRotation = Interpolator::toQuat(tsTopRot.interpolate(step));
 
 	setCenter(pos);
 	setRotation(rotation);
@@ -149,9 +170,20 @@ void Tank::interpolate(float step)
 
 }
 
-void Tank::fire(Network::Client& client, GLFWwindow* window, World& world)
+void Tank::fire(Game& game)
 {
-	gun->fire(*this, client, window);
+	gun->fire(game);
 
+}
+
+bool Tank::xrayMode()
+{
+	if (gun->type != GunType::sniper)
+	{
+		return false;
+	}
+
+	Sniper* sniper = (Sniper*)(gun.get());
+	return sniper->ultimateActive;
 }
 

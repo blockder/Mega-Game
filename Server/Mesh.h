@@ -31,4 +31,5 @@ private:
 	static std::vector<TransformMesh> getTransforms(const char* file);
 	static std::vector<glm::vec3> findNormals(Mesh& mesh1, Mesh& mesh2);
 	void projectAxis(glm::vec3 axis, float& max, float& min);
+	glm::vec3 getNormal(int vertex);
 };

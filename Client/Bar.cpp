@@ -39,7 +39,7 @@ void Bar::progress()
 		return;
 	setProgress(t + speed);
 }
-void Bar::draw(Shader& shaderProgram)
+void Bar::draw(Shader& shaderProgram, float aspectRatio)
 {
-	square.draw(shaderProgram);
+	square.draw(shaderProgram, aspectRatio);
 }

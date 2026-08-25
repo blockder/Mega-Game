@@ -1,10 +1,12 @@
 #include"DeathAnimation.h"
 #include"Camera.h"
 #include"Tank.h"
+#include"UI.h"
 
-DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stayTimer, int invulTimer, glm::vec3 color)
+DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stayTimer, int invulTimer, glm::vec3 color, glm::vec3 respawnPoint)
 {
 	this->tank = tank;
+	this->respawnPoint = respawnPoint;
 	initiateDeath = true;
 	deathFade = Timer(fadeTimer);
 	camFly = Timer(flyTimer);
@@ -16,17 +18,18 @@ DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stay
 
 void DeathAnimation::startDeath()
 {
-	if (initiateDeath)
+	if (initiateDeath && tank->health == 0)
 	{
 		//camera fly
-		camPos = Interpolator(tank->physics.center, glm::vec3(0, 20, 0));
-		camRot = Interpolator(tank->physics.rotation, Quaternion(glm::vec3(0, 0, -1), glm::vec3(0, -1, 0)));
+		camPos = Interpolator(tank->physics.center, glm::vec3(0, 80, 0));
+		Quaternion finalRot = Quaternion(glm::vec3(-1, 0, 0), glm::vec3(0, -1, 0)) * Quaternion(glm::vec3(0, 0, -1), glm::vec3(-1, 0, 0));
+		camRot = Interpolator(tank->physics.rotation, finalRot);
 
 		initiateDeath = false;
 	}
 }
 
-void DeathAnimation::deathProgression()
+void DeathAnimation::deathProgression(Network::Client& client, UI& menu)
 {
 	startDeath();
 
@@ -45,6 +48,14 @@ void DeathAnimation::deathProgression()
 	//invulnerable duration
 	if (invulDuration.step())
 		return;
+
+	//respawn
+	respawn();
+	Message output("player");
+	output.addSimple(tank->id);
+	output.add("health");
+	output.addSimple(tank->health);
+	client.addUpdate(output);
 }
 
 void DeathAnimation::respawn()
@@ -53,8 +64,8 @@ void DeathAnimation::respawn()
 	tank->gun->model.setOpacity(1);
 	deathColor.t = 0;
 	tank->health = tank->base.maxHealth;
-	tank->hpBar.setProgress(1);
 	initiateDeath = true;
+	
 
 	//reset timers
 	camFly.reset();
@@ -63,7 +74,7 @@ void DeathAnimation::respawn()
 	invulDuration.reset();
 }
 
-void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tickRatio, glm::vec3 respawnPoint)
+void DeathAnimation::respawnAnimation(Camera& camera, float tickRatio)
 {
 	//death animation
 	if (deathFade.time > 0)
@@ -92,6 +103,8 @@ void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tick
 	{
 		if (tank->base.locked)
 		{
+			tank->physics.velocity = glm::vec3(0);
+			tank->physics.angularVelocity = glm::vec3(0);
 			tank->setCenter(respawnPoint);
 			tank->setRotation(Quaternion());
 			tank->gun->rotation = tank->physics.rotation;
@@ -100,15 +113,6 @@ void DeathAnimation::respawn(Network::Client& client, Camera& camera, float tick
 		camera.active = true;
 		return;
 	}
-
-	//respawn
-	respawn();
-	Message output("player");
-	output.addSimple(tank->id);
-	output.add("health");
-	output.addSimple(tank->health);
-	client.addUpdate(output);
-
 }
 
 void DeathAnimation::deathAnimation(float tickRatio)
@@ -136,12 +140,7 @@ void DeathAnimation::deathAnimation(float tickRatio)
 		tank->gun->model.setColor(color);
 		tank->base.model.setOpacity(0.5);
 		tank->gun->model.setOpacity(0.5);
-		tank->hpBar.setProgress(1);
 		return;
 	}
-
-	//respawn
-	tank->base.model.setOpacity(1);
-	tank->gun->model.setOpacity(1);
 
 }

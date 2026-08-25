@@ -1,18 +1,18 @@
 #include"TextButton.h"
 
-TextButton::TextButton(Square square, std::string text, std::function<void()> onClick) : Button(square, onClick)
+TextButton::TextButton(Square square, std::string text, float height, float maxWidth, std::function<void()> onClick) : Button(square, onClick)
 {
-	this->text = Text(text, square.center, square.height - 0.01);
+	this->text = Text(text, square.center, height, maxWidth);
 }
 
-void TextButton::draw(Shader& shaderProgram)
+void TextButton::draw(Shader& shaderProgram, float aspectRatio)
 {
-	square.draw(shaderProgram);
-	text.draw(shaderProgram);
+	square.draw(shaderProgram, aspectRatio);
+	text.draw(shaderProgram, aspectRatio);
 }
 
 void TextButton::setPos(float x, float y)
 {
-	square.center = glm::vec3(x, y, 0);
+	Button::setPos(x, y);
 	text.setPos(square.center);
 }

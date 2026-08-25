@@ -150,7 +150,7 @@ namespace Network
         if (pin)
             ack.push_back(message);
     }
-    void Client::sendACK(int messageId)
+    void Client::returnACK(int messageId)
     {
         Message output("ACK");
         output.addSimple(messageId);

@@ -3,6 +3,8 @@
 #include"Camera.h"
 #include"Client.h"
 #include"Session.h"
+#include"UI.h"
+
 
 class Text;
 
@@ -13,6 +15,7 @@ public:
 	GLFWwindow* window;
 	int screenWidth;
 	int screenHeight;
+	float aspectRatio;
 
 	//network settings
 	Network::Client* client;
@@ -23,6 +26,7 @@ public:
 	float chunkSize = 10.0f;
 	Camera camera;
 	World world;
+	UI menu;
 	Session* session;
 
 	
@@ -34,7 +38,7 @@ private:
 	void start();
 	void gameTick(float time);
 	void frameTick(float time);
-	void draw(Shader& render3d, Shader& render2d, Shader& effect3d);
+	void draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& outline);
 	void listen();
 	void handleEvents(Message& events);
 	void handleUpdates(Message& updates);

@@ -14,13 +14,14 @@ ProfilePage::ProfilePage(Lobby* lobby, int screenWidth, int screenHeight) : Page
 	fbo = Framebuffer(screenWidth, screenHeight);
 	firstPress = false;
 	startRot = glm::vec2(0);
-	selectGuns = false;
-	selectBase = false;
+	select = 0;
 	scrollBase = 0;
 	scrollGun = 0;
+	scrollColor = 0;
+
 
 	//create camera
-	camera = Camera(preview.scale.x * screenWidth, preview.scale.y * screenHeight);
+	camera = Camera(preview.scale.x * 10 , preview.scale.y * 10);
 	camera.location.z = 5.0f;
 
 
@@ -32,9 +33,18 @@ ProfilePage::ProfilePage(Lobby* lobby, int screenWidth, int screenHeight) : Page
 
 	//load models
 	models.push_back(Model("turret1", "Models/turret1.obj", "Textures/blank.png"));
-	models.back().setColor(glm::vec3(0.0, 0.185, 0.0));
-	models.push_back(Model("base1", "Models/base1.obj", "Textures/blank.png"));
-	models.back().setColor(glm::vec3(0.0, 0.185, 0.0));
+	models.push_back(Model("turret2", "Models/turret2.obj", "Textures/blank.png"));
+	models.push_back(Model("turret3", "Models/turret3.obj", "Textures/blank.png"));
+	models.push_front(Model("base1", "Models/base1.obj", "Textures/blank.png"));
+	models.push_front(Model("base2", "Models/base2.obj", "Textures/blank.png"));
+	models.push_front(Model("base3", "Models/base3.obj", "Textures/blank.png"));
+	
+
+	//set preview
+	base = &getModel(lobby->session->user.baseName);
+	gun = &getModel(lobby->session->user.gunName);
+	base->setColor(lobby->session->user.tankColor);
+	gun->setColor(lobby->session->user.tankColor);
 }
 
 void ProfilePage::update(GLFWwindow* window, float time)
@@ -45,52 +55,25 @@ void ProfilePage::update(GLFWwindow* window, float time)
 	selectionScroll(window);
 
 	//buttons
-	for (Button& button : buttons)
-	{
-		if (button.clicked(window, screenWidth, screenHeight))
-		{
-			button.onClick();
-			if (button.lockGroup > -1)
-			{
-				unlockGroup(buttons, button.lockGroup);
-				button.lock();
-			}
-		}
-	}
+	buttons[0]->clicked(window, screenWidth, screenHeight);
+	selection.autoLock(window, screenWidth, screenHeight);
 
-	//gun selection 
-	if (selectGuns)
+	switch (select)
 	{
-		for (Button& button : gunbuttons)
-		{
-			if (button.clicked(window, screenWidth, screenHeight))
-			{
-				button.onClick();
-				if (button.lockGroup > -1)
-				{
-					unlockGroup(gunbuttons, button.lockGroup);
-					button.lock();
-				}
-			}
-		}
+	//guns
+	case 0:
+		gunSel.autoLock(window, screenWidth, screenHeight);
+		break;
+	//bases
+	case 1:
+		baseSel.autoLock(window, screenWidth, screenHeight);
+		break;
+	//colors
+	case 2:
+		colorSel.autoLock(window, screenWidth, screenHeight);
+		break;
 	}
-
-	//base selection
-	if (selectBase)
-	{
-		for (Button& button : basebuttons)
-		{
-			if (button.clicked(window, screenWidth, screenHeight))
-			{
-				button.onClick();
-				if (button.lockGroup > -1)
-				{
-					unlockGroup(basebuttons, button.lockGroup);
-					button.lock();
-				}
-			}
-		}
-	}
+	
 }
 
 void ProfilePage::draw(Shader& render3d, Shader& render2d)
@@ -100,26 +83,22 @@ void ProfilePage::draw(Shader& render3d, Shader& render2d)
 
 	//render tank preview
 	preview.setTexture(fbo.texture);
-	preview.draw(render2d);
+	preview.draw(render2d, aspectRatio);
 
-	for (Button& button : buttons)
-	{
-		button.draw(render2d);
-	}
+	selection.draw(render2d, aspectRatio);
+	buttons[0]->draw(render2d, aspectRatio);
 
-	if (selectBase)
+	switch (select)
 	{
-		for (Button& button : basebuttons)
-		{
-			button.draw(render2d);
-		}
-	}
-	if (selectGuns)
-	{
-		for (Button& button : gunbuttons)
-		{
-			button.draw(render2d);
-		}
+	case 0:
+		gunSel.draw(render2d, aspectRatio);
+		break;
+	case 1:
+		baseSel.draw(render2d, aspectRatio);
+		break;
+	case 2:
+		colorSel.draw(render2d, aspectRatio);
+		break;
 	}
 }
 
@@ -136,10 +115,10 @@ void ProfilePage::createPreviewTexture(Shader& render3d)
 	glEnable(GL_DEPTH_TEST);
 
 	//render base
-	getModel(lobby->user.baseName).draw(render3d, camera);
+	base->draw(render3d, camera);
 
 	//render top 
-	getModel(lobby->user.gunName).draw(render3d, camera);
+	gun->draw(render3d, camera);
 
 	//unBind fbo
 	glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -151,11 +130,11 @@ Model& ProfilePage::getModel(std::string name)
 {
 	for (Model& model : models)
 	{
-		if (name == model.name)
+		if (model.name == name)
 			return model;
 	}
 
-	std::cout << "couldn't find model" << std::endl;
+	std::cout << "couldn't find model:" << name << std::endl;
 	Model empty;
 	return empty;
 }
@@ -220,84 +199,128 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 
 	int deltaScroll = Input::scroll;
 
-	//gun selection
-	if (selectGuns)
+	switch (select)
 	{
-		bool allowedToScroll = true;
-		scrollGun += deltaScroll;
-		if (scrollGun < 0)
+
+	//guns
+	case 0:
+	{
+		int maxScroll = gunSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		if (scrollGun + deltaScroll >= 0 && scrollGun + deltaScroll <= maxScroll)
 		{
-			scrollGun = 0;
-			allowedToScroll = false;
+			scrollGun += deltaScroll;
+			gunSel.doFunc([&deltaScroll](Button* button) {button->square.center.y -= deltaScroll * 0.1f; });
 		}
-		if (allowedToScroll)
-		{
-			for (Button& button : gunbuttons)
-			{
-				button.square.center.y -= deltaScroll * 0.1f;
-			}
-		}
+		break;
 	}
 
-	//base selection
-	if (selectBase)
+	//bases
+	case 1:
 	{
-		bool allowedToScroll = true;
-		scrollBase += deltaScroll;
-		if (scrollBase < 0)
+		int maxScroll = baseSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		if (scrollBase + deltaScroll >= 0 && scrollBase + deltaScroll <= maxScroll)
 		{
-			scrollBase = 0;
-			allowedToScroll = false;
+			scrollBase += deltaScroll;
+			baseSel.doFunc([&deltaScroll](Button* button) {button->square.center.y -= deltaScroll * 0.1f; });
 		}
-		if (allowedToScroll)
+		break;
+	}
+	case 2:
+	{
+		int maxScroll = colorSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		if (scrollColor + deltaScroll >= 0 && scrollColor + deltaScroll <= maxScroll)
 		{
-			for (Button& button : basebuttons)
-			{
-				button.square.center.y -= deltaScroll * 0.1f;
-			}
+			scrollColor += deltaScroll;
+			colorSel.doFunc([&deltaScroll](Button* button) {button->square.center.y -= deltaScroll * 0.1f; });
+
 		}
+		break;
+	}
 	}
 }
 
-void ProfilePage::unlockGroup(std::vector<Button>& buttons, int group)
-{
-	for (Button& button : buttons)
-	{
-		if (button.lockGroup == group)
-			button.unLock();
-	}
-}
+
 
 void ProfilePage::createSelectionButtons()
 {
-	std::string modelName;
 	//guns
-	modelName = "turret1";
-	Button turret1(Square(glm::vec3(0.4, -0.7, 0), 0.2, 0.2, "Textures/button.png"), 
-		[this, modelName]() {this->lobby->user.gunName = modelName; });
-	turret1.lockGroup = 2;
-	if (lobby->user.gunName == modelName) turret1.lock();
-	gunbuttons.push_back(turret1);
+	createGunButton("turret1", "Textures/sniper_icon.png");
+	createGunButton("turret2", "Textures/pistol_icon.png");
+	createGunButton("turret3", "Textures/lazer_icon.png");
 
 	//bases
-	modelName = "base1";
-	Button base1(Square(glm::vec3(0.4, -0.7, 0), 0.2, 0.2, "Textures/button.png"), 
-		[this, modelName]() {this->lobby->user.gunName = modelName; });
-	base1.lockGroup = 3;
-	if (lobby->user.baseName == modelName) base1.lock();
-	basebuttons.push_back(base1);
+	createBaseButton("base1", "Textures/base1_icon.png");
+	createBaseButton("base2", "Textures/base2_icon.png");
+	createBaseButton("base3", "Textures/base3_icon.png");
+
+	//textures
+	createColorButton(glm::vec3(0.65f, 0.67f, 0.70f));
+	createColorButton(glm::vec3(0.6, 0.2, 0.08));
+	createColorButton(glm::vec3(0.2, 0.2, 0.3));
+	createColorButton(glm::vec3(0.2, 0.76, 0.315));
+	createColorButton(glm::vec3(0.14, 0.46, 0.835));
+	createColorButton(glm::vec3(0.35f, 0.20f, 0.10f));
+	createColorButton(glm::vec3(0.9f, 0.25f, 0.5f));
+	createColorButton(glm::vec3(0.0, 0.185, 0.0));
 }
+
+void ProfilePage::createColorButton(glm::vec3 color)
+{
+	float y = colorSel.buttons.size() * 0.45f - 0.7f;
+	Button colorButton(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, "Textures/blank.png"),
+		[this, color]() {
+	this->lobby->session->user.tankColor = color;
+	this->gun->setColor(color);
+	this->base->setColor(color); });
+	colorButton.square.setColor(color);
+	colorButton.enableEffect = false;
+	if (lobby->session->user.tankColor == color) colorButton.lock();
+	buttons.push_back(std::make_unique<Button>(colorButton));
+	colorSel.add(buttons.back());
+}
+
+void ProfilePage::createBaseButton(std::string modelName, const char* texture)
+{
+	float y = baseSel.buttons.size() * 0.45f - 0.7f;
+	Button base1(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, texture),
+		[this, modelName]() {this->lobby->session->user.baseName = modelName;
+	this->base = &getModel(modelName); 
+	this->base->setColor(lobby->session->user.tankColor); });
+	if (lobby->session->user.baseName == modelName) base1.lock();
+	buttons.push_back(std::make_unique<Button>(base1));
+	baseSel.add(buttons.back());
+}
+
+void ProfilePage::createGunButton(std::string modelName, const char* texture)
+{
+	float y = gunSel.buttons.size() * 0.45f - 0.7f;
+	Button turret1(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, texture),
+		[this, modelName]() {this->lobby->session->user.gunName = modelName;
+	this->gun = &getModel(modelName);
+	this->gun->setColor(lobby->session->user.tankColor);});
+	if (lobby->session->user.gunName == modelName) turret1.lock();
+	buttons.push_back(std::make_unique<Button>(turret1));
+	gunSel.add(buttons.back());
+}
+
+
 
 void ProfilePage::createButtons()
 {
-	buttons.push_back(Button(Square(glm::vec3(0.8, -0.8, 0), 0.1, 0.1, "Textures/red_flag.png"), 
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.9, 0.8, 0), 0.1, 0.1, "Textures/button.png"), "gun", 0.04, 0.1,
+		[this]() {select = 0; }));
+	buttons.back()->lock();
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.9, 0.6, 0), 0.1, 0.1, "Textures/button.png"), "base", 0.04f, 0.1,
+		[this]() {select = 1; }));
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.9, 0.4, 0), 0.1, 0.1, "Textures/button.png"), "color", 0.04, 0.1,
+		[this]() {select = 2; }));
+	
+	selection.add(buttons);
+
+	//return buttons
+	buttons.push_front(std::make_unique<TextButton>(Square(glm::vec3(0.9, -0.8, 0), 0.1, 0.1, "Textures/button.png"), "back", 0.04f, 0.1,
 		[this]() {this->lobby->currentPage = 0; }));
-	buttons.push_back(Button(Square(glm::vec3(0.9, 0.6, 0), 0.1, 0.1, "Textures/button.png"), 
-		[this]() {selectGuns = true; selectBase = false; }));
-	buttons.back().lockGroup = 1;
-	buttons.push_back(Button(Square(glm::vec3(0.9, 0.8, 0), 0.1, 0.1, "Textures/button.png"), 
-		[this]() {selectGuns = false; selectBase = true; }));
-	buttons.back().lockGroup = 1;
+	
 }
 
 

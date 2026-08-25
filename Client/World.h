@@ -4,12 +4,12 @@
 #include <memory>
 #include"Flag.h"
 #include"Tank.h"
-#include"Tab.h"
 
 class Hitbox;
 class Model;
 class RigidBody;
 class Gun;
+class Camera;
 
 class World
 {
@@ -21,21 +21,24 @@ public:
 	Grid chunks;
 	Flag red;
 	Flag blue;
-	Tab tab;
 
 
 	World() = default;
 	World(float chunkSize);
-	void initialize();
+	void initialize(float aspectRatio);
 	
-
+	void drawMap(Shader& render3d,  Camera& camera);
+	void drawFlags(Shader& effect3d,  Camera& camera);
 	void loadMap(const char* collisionMap, const char* transform, const char* materials);
 	Model getModel(std::string name);
 	Tank& getPlayer(int playerId);
+	Flag& getFlag(Packet::Team team);
+
 	TankBase getBase(std::string baseName);
 	std::unique_ptr<Gun> getGun(std::string topname);
 	void updateFlags();
 	bool hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
+	
 
 private:
 	glm::vec3 redBase;

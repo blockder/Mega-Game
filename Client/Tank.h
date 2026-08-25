@@ -14,6 +14,8 @@
 
 namespace Network { class Client; }
 class World;
+class Flag;
+class Game;
 
 
 class Tank
@@ -26,10 +28,7 @@ public:
 
 	//visual
 	bool render;
-	TankBase base;
-	std::unique_ptr<Gun> gun;
-	Bar hpBar;
-	Bar ammoBar;
+	bool glow;
 	DeathAnimation deathAnimation;
 	Text nameTag;
 
@@ -38,27 +37,36 @@ public:
 	Packet::Team team;
 	std::string name;
 	float health;
+	TankBase base;
+	std::unique_ptr<Gun> gun;
+	Hitbox damageHitbox;
 
 	//lerp
 	Interpolator tsPos;
 	Interpolator tsRot;
 	Interpolator tsTopRot;
 
+	//game stats
+	unsigned int killCount;
+
 
 	Tank() = default;
-	Tank(std::string name, glm::vec3 center, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Packet::Team team);
+	Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bool modifable, Flag& flag, glm::vec3 tankColor);
 
+	void setCenter(glm::vec3 center);
+	void setRotation(Quaternion rotation);
 	void draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera);
-	void movement(GLFWwindow* window, float time, Camera& camera);
+	void drawOutline(Shader& outline, Camera& camera, bool xray);
+	void movement(GLFWwindow* window, float time, Camera& camera, World& world);
 	void interpolate(float step);
 	void sendTank(Network::Client& client);
 	void sendMovement(Network::Client& client);
-	void fire(Network::Client& client, GLFWwindow* window, World& world);
-private:
+	void fire(Game& game);
+	bool xrayMode();
 
+private:
+	float extraHeight = 1.0f;
 	bool spacePress;
-	void setCenter(glm::vec3 center);
-	void setRotation(Quaternion rotation);
 
 
 

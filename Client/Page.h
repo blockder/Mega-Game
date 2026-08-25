@@ -1,6 +1,8 @@
 #pragma once
 #include"Button.h"
 #include"TextButton.h"
+#include"ButtonGroup.h"
+
 
 class Lobby;
 class Page
@@ -13,10 +15,11 @@ public:
 
 	virtual void draw(Shader& render3d, Shader& render2d) = 0;
 protected:
-	std::vector<Button> buttons;
+	std::deque<std::unique_ptr<Button>> buttons;
 	Lobby* lobby;
 	int screenWidth;
 	int screenHeight;
+	float aspectRatio;
 
 	virtual void createButtons() = 0;
 

@@ -15,7 +15,7 @@ Mesh::Mesh(glm::vec3 center, float width, float height, float depth)
 	this->center = center;
 	rotation = Quaternion();
 	scale = glm::vec3(width, height, depth);
-	createHitBox(width, height, depth);
+	createHitBox(1, 1, 1);
 }
 
 Mesh::Mesh(const char* modelFile) : Mesh()
@@ -310,8 +310,18 @@ float Mesh::getRadious()
 	return radious;
 }
 
+glm::vec3 Mesh::getNormal(int vertex)
+{
+	glm::vec3 normal = vertices[vertex].normal;
+	normal /= scale;
+	normal = rotation.rotate(normal);
+	normal = glm::normalize(normal);
+	return normal;
+}
+
 bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 {
+	
 	float minDistance = glm::distance(loc, center) + getRadious() + 999;
 	bool touch = false;
 	for (int i = 0; i < vertices.size() / 3; i++)
@@ -371,7 +381,7 @@ std::vector<glm::vec3> Mesh::findNormals(Mesh& mesh1, Mesh& mesh2)
 		bool exist = false;
 		for (glm::vec3& normal : normals1)
 		{
-			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			if (normal * normal == bodyNormal * bodyNormal)
 			{
 				exist = true;
 				break;
@@ -386,7 +396,7 @@ std::vector<glm::vec3> Mesh::findNormals(Mesh& mesh1, Mesh& mesh2)
 		bool exist = false;
 		for (glm::vec3& normal : normals2)
 		{
-			if (std::abs(glm::dot(normal, bodyNormal)) == 1)
+			if (normal * normal == bodyNormal * bodyNormal)
 			{
 				exist = true;
 				break;
@@ -402,7 +412,7 @@ std::vector<glm::vec3> Mesh::findNormals(Mesh& mesh1, Mesh& mesh2)
 	{
 		for (int k = 0; k < normals2.size(); k++)
 		{
-			if (std::abs(glm::dot(normals2[k], normals1[i])) == 1)
+			if(normals2[k] * normals2[k] == normals1[i] * normals1[i])
 			{
 				normals2.erase(normals2.begin() + k);
 				k--;

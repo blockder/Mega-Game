@@ -38,10 +38,11 @@ void Text::loadChars(const char* sourceFile)
 	fontTexture = Mesh::loadTexture("Textures/text.png");
 
 }
-Text::Text(std::string text, glm::vec3 center, float height)
+Text::Text(std::string text, glm::vec3 center, float height, float maxWidth)
 {
 	this->text = text;
 	this->height = height;
+	this->maxWidth = maxWidth;
 	array.resize(text.length());
 	
 
@@ -51,11 +52,11 @@ Text::Text(std::string text, glm::vec3 center, float height)
 
 }
 
-void Text::draw(Shader& render2d)
+void Text::draw(Shader& render2d, float aspectRatio)
 {
 	for (Partical& c : array)
 	{
-		c.square.draw(render2d);
+		c.square.draw(render2d, aspectRatio);
 	}
 }
 
@@ -121,6 +122,17 @@ void Text::createArray()
 
 		array[i] = Partical();
 		array[i].square = cSquare;
+	}
+
+	//max width
+	if (width > maxWidth && maxWidth != 0)
+	{
+		float dec = maxWidth / width;
+		for (Partical& pc : array)
+		{
+			pc.square.setScale(pc.square.width * dec, pc.square.height * dec);
+		}
+		width = maxWidth;
 	}
 
 	

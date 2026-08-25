@@ -4,6 +4,7 @@
 #include"Client.h"
 class Tank;
 class Camera;
+class UI;
 class DeathAnimation
 {
 public:
@@ -19,12 +20,13 @@ public:
 	Interpolator camRot;
 
 	DeathAnimation() = default;
-	DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stayTimer, int invulTimer, glm::vec3 color);
-	void deathProgression();
+	DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stayTimer, int invulTimer, glm::vec3 color, glm::vec3 respawnPoint);
+	void deathProgression(Network::Client& client, UI& menu);
 	void deathAnimation(float tickRatio);
-	void respawn(Network::Client& client, Camera& camera, float tickRatio, glm::vec3 respawnPoint);
+	void respawnAnimation(Camera& camera, float tickRatio);
 	void respawn();
 private:
 	void startDeath();
+	glm::vec3 respawnPoint;
 
 };
