@@ -24,4 +24,5 @@ private:
 	void handleEvents(Message& events, int client);
 	void handleUpdates(Message& updates, int client);
 	void finishGame();
+
 };

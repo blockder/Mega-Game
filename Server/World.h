@@ -19,18 +19,21 @@ public:
 	Flag blue;
 
 	World() = default;
-	World(float chunkSize);
+	World(float chunkSize, Network::Server* server);
 
 	void loadMap(const char* modelfile, const char* transformFile);
 	Player& getPlayer(int playerId);
 
 	bool hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId, float& distance);
 	bool hitMap(glm::vec3 loc, glm::vec3 ray, float& hitDistance, int renderDistance);
-	void sendFlags(Network::Server& server);
-	void sendPlayerMovement(Network::Server& server);
+	void sendFlags();
+	void sendPlayerMovement();
+	void damagePlayer(int shooterId, int playerId, float damage);
 private:
+	Network::Server* server;
 	glm::vec3 blueBase;
 	glm::vec3 redBase;
+	Flag& getFlag(Packet::Team team);
 	bool dropFlag(Flag& flag);
 	bool stoleFlag(Flag& flag);
 	bool score(Flag& flag);

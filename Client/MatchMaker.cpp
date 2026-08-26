@@ -19,7 +19,10 @@ void MatchMaker::update(GLFWwindow* window, float time)
 	if (buttons[0]->clicked(window, screenWidth, screenHeight))
 	{
 		buttons[0]->lock();
+		buttons[1]->lock();
 	}
+	//back button
+	buttons[1]->clicked(window, screenWidth, screenHeight);
 	
 	//player pool 
 	playerPool.click(window, screenWidth, screenHeight);
@@ -38,12 +41,19 @@ void MatchMaker::draw(Shader& render3d, Shader& render2d)
 
 void MatchMaker::createButtons()
 {
-	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.8, -0.8, 0), 0.15, 0.1, "Textures/button.png"), "ready", 0.05f, 0.15,
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.8, -0.6, 0), 0.15, 0.1, "Textures/button.png"), "ready", 0.05f, 0.15,
 		[this]() {
 			Message startGame("ready");
 			startGame.addSimple(myId);
 			lobby->client->addEvent(startGame, false); }));
-	
+	buttons.push_back(std::make_unique<TextButton>(Square(glm::vec3(0.8, -0.85, 0), 0.1, 0.1, "Textures/button.png"), "back", 0.05f, 0.1,
+		[this]() {
+			lobby->currentPage = 0;
+			playerPool.buttons.clear();
+			buttons.erase(buttons.begin() + 2, buttons.end());
+			Message disconnect("disconnect");
+			disconnect.addSimple(myId);
+			lobby->client->addEvent(disconnect, false); }));
 
 }
 
@@ -66,9 +76,42 @@ void MatchMaker::addPlayerPool(int playerId, std::string playername)
 		playerPool.lockAll();
 		});
 	player.id = playerId;
+	if (playerPool.buttons.empty()) player.enableEffect = false;
+	player.lock();
 	buttons.push_back(std::make_unique<TextButton>(player));
 	playerPool.add(buttons.back());
-	playerPool.lockAll();
+
+}
+
+void MatchMaker::removePlayerPool(int playerId)
+{
+	bool moveUp = false;
+	for (int i = 0; i < playerPool.buttons.size(); i++)
+	{
+		TextButton* tb = (TextButton*)playerPool.buttons[i];
+		if (moveUp)
+		{
+			tb->setPos(tb->square.center.x, tb->square.center.y + 0.15);
+			continue;
+		}
+		if (tb->id == playerId)
+		{
+			playerPool.buttons.erase(playerPool.buttons.begin() + i);
+			i--;
+			moveUp = true;
+
+		}
+	}
+
+	//delete button
+	for (int i = 0; i < buttons.size(); i++)
+	{
+		if (buttons[i]->id == playerId)
+		{
+			buttons.erase(buttons.begin() + i);
+			break;
+		}
+	}
 }
 
 void MatchMaker::listen()
@@ -104,13 +147,18 @@ void MatchMaker::handleEvent(Message events)
 			int playerId = event.readSimple<int>();
 			std::string playername = event.read();
 			addPlayerPool(playerId, playername);
-			std::cout << "return ack" << std::endl;
 			lobby->client->returnACK(messageId);
 		}
 		if (header == "my id")
 		{
 			int id = event.readSimple<int>();
 			myId = id;
+			
+		}
+		if (header == "disconnect")
+		{
+			int id = event.readSimple<int>();
+			removePlayerPool(id);
 		}
 		if (header == "add team")
 		{
@@ -162,7 +210,7 @@ void MatchMaker::addTeam(int playerId, Packet::Team team)
 	}
 
 	//add team blue
-	if (team == Packet::Team::blue)
+	else if (team == Packet::Team::blue)
 	{
 		float y = 0.6f - blueTeam.buttons.size() * 0.15f;
 		player->setPos(0.1, y);

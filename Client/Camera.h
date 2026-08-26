@@ -8,6 +8,8 @@
 class Tank;
 struct GLFWwindow;
 class Interpolator;
+class World;
+
 
 
 class Camera
@@ -31,7 +33,7 @@ public:
 
 	void setFOV(float FOV);
 	void move(GLFWwindow* window);
-	void move(Tank& player);
+	void move(Tank& player, World& world);
 	void shake();
 
 

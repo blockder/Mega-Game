@@ -30,7 +30,7 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 	glow = false;
 	glm::vec3 respawnPoint = flag.base + glm::vec3(0, -flag.hitbox.height + 0.5, 0);
 	deathAnimation = DeathAnimation(this, 40, 30, 100, 80, tankColor, respawnPoint);
-	nameTag = Text(name, physics.center + glm::vec3(0,1,0), 0.2, 0);
+	nameTag = Text(name, physics.center + glm::vec3(0,2.5,0), 0.2, 0);
 	nameTag.setColor(glm::vec3(1, 0, 0));
 	if (team == Packet::Team::blue)
 		nameTag.setColor(glm::vec3(0, 0, 1));
@@ -82,10 +82,11 @@ void Tank::setCenter(glm::vec3 center)
 	physics.center = center;
 	physics.updateGeometry();
 	damageHitbox.center = base.collider.hitbox.center + glm::vec3(0, gun->collider.hitbox.height + extraHeight, 0);
-	glm::vec3 modelCenter = gun->collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, -1, 0) * gun->collider.hitbox.height);
+	glm::vec3 modelCenter = base.collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, 1, 0) * base.collider.hitbox.height);
 	base.model.center = modelCenter;
 	gun->model.center = modelCenter;
-	nameTag.setPos(center + physics.rotation.rotate(glm::vec3(0,1,0)) * 1.0f);
+	
+	nameTag.setPos(center + physics.rotation.rotate(glm::vec3(0,1,0)) * 2.5f);
 }
 void Tank::setRotation(Quaternion rotation)
 {

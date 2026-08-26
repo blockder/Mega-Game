@@ -26,7 +26,7 @@ public:
 	void respawnAnimation(Camera& camera, float tickRatio);
 	void respawn();
 private:
-	void startDeath();
+	void startDeath(UI& menu);
 	glm::vec3 respawnPoint;
 
 };

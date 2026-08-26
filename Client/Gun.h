@@ -37,6 +37,7 @@ public:
 	virtual void Animation(Bar& ammoBar, float tickRatio) = 0;
 	virtual void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera);
 	virtual void fire(Game& game) = 0;
+	virtual void reset(Bar& ammoBar) = 0;
 	
 protected:
 	float turnAngle;

@@ -70,6 +70,12 @@ void Lazer::startAnimation()
 	fade.t = 0;
 	lazer.setOpacity(1);
 	setLength();
+
+	//transform
+	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
+	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
+	lazer.center = model.center + front * 4.7f + up * 0.14f;
+	lazer.rotation = model.rotation;
 }
 
 void Lazer::Animation(Bar& ammoBar, float tickRatio)
@@ -104,11 +110,6 @@ void Lazer::setLength()
 
 void Lazer::lazerAnimation(float tickRatio)
 {
-	//transform
-	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
-	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
-	lazer.center = model.center + front * 4.7f + up * 0.14f;
-	lazer.rotation = model.rotation;
 
 	//change color
 	float step = 1.0 / 15 / tickRatio;
@@ -130,4 +131,13 @@ void Lazer::lazerAnimation(float tickRatio)
 		float opacity = fade.interpolate(step)[0];
 		lazer.setOpacity(opacity);
 	}
+}
+
+void Lazer::reset(Bar& ammoBar)
+{
+	reload.time = 0;
+	shootDelay.time = 0;
+	pressSpace = false;
+	fade.t = 1;
+	ammoBar.setProgress(1);
 }

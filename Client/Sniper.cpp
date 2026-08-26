@@ -262,3 +262,12 @@ void Sniper::muzzleFlash_animation(float tickRatio)
 	float step = 1.0 / 2 / tickRatio;
 	muzzleFlash.scale = flashScale.interpolate(step)[0] * glm::vec3(1.5, 1.5, 0.5) * 2.0f;
 }
+void Sniper::reset(Bar& ammoBar)
+{
+	reload.time = 0;
+	ammo = maxAmmo;
+	ammoBar.setProgress(1);
+	shootDelay.time = 0;
+	leftClickFire = false;
+	flashScale.t = 1;
+}

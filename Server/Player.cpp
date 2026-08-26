@@ -39,3 +39,10 @@ Message Player::sendPlayer()
 
 	return output;
 }
+
+void Player::sendCoins(Network::Server& server, int coins)
+{
+	Message getCoins("add coins");
+	getCoins.addSimple(coins);
+	server.addUpdate(getCoins, client, Network::ONE);
+}

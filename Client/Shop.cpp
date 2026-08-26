@@ -8,6 +8,7 @@ Shop::Shop(Game* game)
 	this->aspectRatio = game->aspectRatio;
 	open = false;
 	canPress = true;
+	coins = 0;
 
 	//background
 	background = Square(glm::vec3(0), 0.8, 0.8, "Textures/blank.png");

@@ -1,8 +1,9 @@
 #include"World.h"
 
-World::World(float chunkSize)
+World::World(float chunkSize, Network::Server* server)
 {
 	chunks = Grid(chunkSize);
+	this->server = server;
 
 	//create flags
 	redBase = glm::vec3(0, 0, 120);
@@ -135,7 +136,7 @@ void World::loadMap(const char* modelfile, const char* transformFile)
 		chunks.insert(boundingBox, i);
 	}
 }
-void::World::sendPlayerMovement(Network::Server& server)
+void::World::sendPlayerMovement()
 {
 	for (Player& player : playerlist)
 	{
@@ -146,32 +147,71 @@ void::World::sendPlayerMovement(Network::Server& server)
 		output.add("movement");
 		output.addSimple(bodyState);
 		output.addSimple(player.gunRotation);
-		server.addUpdate(output, player.client, Network::ALL);
+		server->addUpdate(output, player.client, Network::ALL);
 	}
 }
-void World::sendFlags(Network::Server& server)
+void World::damagePlayer(int shooterId, int playerId, float damage)
+{
+	//update health
+	Player& player = getPlayer(playerId);
+	Player& shooter = getPlayer(shooterId);
+	player.health -= glm::min(player.health, damage);
+
+	//kill
+	if (player.health == 0)
+	{
+		//send kill
+		Message output("player");
+		output.addSimple(shooterId);
+		output.add("add kill");
+		server->addEvent(output, -1, Network::ALL, false);
+
+		//if player was flag holder
+		if (getFlag(shooter.team).stolen && playerId == getFlag(shooter.team).holder)
+		{
+			shooter.sendCoins(*server, 5);
+		}
+
+	}
+
+	//send health
+	Message output("player");
+	output.addSimple(playerId);
+	output.add("health");
+	output.addSimple(player.health);
+	server->addUpdate(output, -1, Network::ALL);
+
+}
+
+Flag& World::getFlag(Packet::Team team)
+{
+	if (team == Packet::Team::blue)
+		return blue;
+	return red;
+}
+void World::sendFlags()
 {
 	//steal red
 	if (stoleFlag(red))
-		red.sendFlag(server);
+		red.sendFlag(*server);
 
 	//steal blue
 	if (stoleFlag(blue))
-		blue.sendFlag(server);
+		blue.sendFlag(*server);
 
 	// red
 	if (dropFlag(red))
 	{
-		red.sendFlag(server);
-		blue.sendFlag(server);
+		red.sendFlag(*server);
+		blue.sendFlag(*server);
 	}
 	
 
 	// blue
 	if (dropFlag(blue))
 	{
-		blue.sendFlag(server);
-		red.sendFlag(server);
+		blue.sendFlag(*server);
+		red.sendFlag(*server);
 	}
 }
 
@@ -182,7 +222,7 @@ bool World::dropFlag(Flag& flag)
 
 	Player& holder = getPlayer(flag.holder);
 
-	//player alive
+	//check if player scored
 	if (holder.health > 0)
 	{
 		return score(flag);
@@ -225,6 +265,7 @@ bool World::stoleFlag(Flag& flag)
 			{
 				flag.holder = player.id;
 				flag.stolen = true;
+				player.sendCoins(*server, 5);
 			}
 			return true; 
 		}
@@ -250,6 +291,10 @@ bool World::score(Flag& flag)
 		flag.hitbox.center = flag.base;
 		flag.stolen = false;
 		flag.holder = -1;
+
+		//send coins to holder
+		holder.sendCoins(*server, 20);
+	
 		return true;
 	}
 	return false;

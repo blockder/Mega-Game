@@ -16,7 +16,7 @@ DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stay
 	deathColor = Interpolator(color, glm::vec3(0));
 }
 
-void DeathAnimation::startDeath()
+void DeathAnimation::startDeath(UI& menu)
 {
 	if (initiateDeath && tank->health == 0)
 	{
@@ -26,12 +26,16 @@ void DeathAnimation::startDeath()
 		camRot = Interpolator(tank->physics.rotation, finalRot);
 
 		initiateDeath = false;
+
+		//reset gun
+		tank->gun->reset(menu.ammoBar);
+	
 	}
 }
 
 void DeathAnimation::deathProgression(Network::Client& client, UI& menu)
 {
-	startDeath();
+	startDeath(menu);
 
 	//death fase
 	if (deathFade.step())

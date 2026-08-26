@@ -18,6 +18,7 @@ public:
 	void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera) override;
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
+	void reset(Bar& ammoBar) override;
 private:
 	float damage = 20;
 	Timer reload;

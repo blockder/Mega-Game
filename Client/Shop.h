@@ -12,6 +12,8 @@ public:
 	bool open;
 	std::deque<std::unique_ptr<Button>> buttons;
 	Square background;
+	int coins;
+
 
 	Shop() = default;
 	Shop(Game* game);

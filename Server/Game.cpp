@@ -9,7 +9,7 @@ Game::Game(Network::Server* server, Session& session)
 void Game::enter()
 {
 	//create world
-	world = World(10);
+	world = World(10, server);
 	//world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
 	world.loadMap("Models/map1.obj", "Models/transform_map1.json");
 	std::cout << "loaded map" << std::endl;
@@ -31,8 +31,8 @@ void Game::gameTick()
 {
 	listen();
 
-	world.sendPlayerMovement(*server);
-	world.sendFlags(*server);
+	world.sendPlayerMovement();
+	world.sendFlags();
 
 
 
@@ -173,26 +173,7 @@ void Game::handleEvents(Message& events, int client)
 				else
 					bullet.damage *= -1;
 
-				//update health
-				Player& player = world.getPlayer(playerId);
-				player.health -= glm::min(player.health, bullet.damage);
-
-				//send kill
-				if (player.health == 0)
-				{
-					Message output("player");
-					output.addSimple(playerId);
-					output.add("add kill");
-					server->addEvent(output, shooter.client, Network::ONE, false);
-				}
-
-
-				//send hit message
-				Message output("player");
-				output.addSimple(playerId);
-				output.add("health");
-				output.addSimple(player.health);
-				server->addUpdate(output, -1, Network::ALL);
+				world.damagePlayer(bullet.playerId, playerId, bullet.damage);
 			}
 			continue;
 		}

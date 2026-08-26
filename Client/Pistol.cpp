@@ -89,4 +89,11 @@ void Pistol::muzzleFlash_animation(float tickRatio)
 	float step = 1.0 / 2 / tickRatio;
 	muzzleFlash.scale = flashScale.interpolate(step)[0] * glm::vec3(1.5, 1.5, 0.5) * 1.0f;
 }
-
+void Pistol::reset(Bar& ammoBar)
+{
+	reload.time = 0;
+	ammo = maxAmmo;
+	ammoBar.setProgress(1);
+	shootInterval.time = 0;
+	flashScale.t = 1;
+}

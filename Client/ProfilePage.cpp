@@ -32,9 +32,9 @@ ProfilePage::ProfilePage(Lobby* lobby, int screenWidth, int screenHeight) : Page
 	createSelectionButtons();
 
 	//load models
-	models.push_back(Model("turret1", "Models/turret1.obj", "Textures/blank.png"));
-	models.push_back(Model("turret2", "Models/turret2.obj", "Textures/blank.png"));
-	models.push_back(Model("turret3", "Models/turret3.obj", "Textures/blank.png"));
+	models.push_back(Model("pistolGun", "Models/pistolGun.obj", "Textures/blank.png"));
+	models.push_back(Model("lazerGun", "Models/lazerGun.obj", "Textures/blank.png"));
+	models.push_back(Model("sniperGun", "Models/sniperGun.obj", "Textures/blank.png"));
 	models.push_front(Model("base1", "Models/base1.obj", "Textures/blank.png"));
 	models.push_front(Model("base2", "Models/base2.obj", "Textures/blank.png"));
 	models.push_front(Model("base3", "Models/base3.obj", "Textures/blank.png"));
@@ -244,9 +244,9 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 void ProfilePage::createSelectionButtons()
 {
 	//guns
-	createGunButton("turret1", "Textures/sniper_icon.png");
-	createGunButton("turret2", "Textures/pistol_icon.png");
-	createGunButton("turret3", "Textures/lazer_icon.png");
+	createGunButton("sniperGun", "Textures/sniper_icon.png");
+	createGunButton("pistolGun", "Textures/pistol_icon.png");
+	createGunButton("lazerGun", "Textures/lazer_icon.png");
 
 	//bases
 	createBaseButton("base1", "Textures/base1_icon.png");

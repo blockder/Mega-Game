@@ -70,6 +70,7 @@ int Game::enter()
 	Shader outline("Shaders/outline.vert", "Shaders/outline.frag");
 
 	
+	
 	//game loop
 	double currentTime = 0, prevFrame = 0, prevTick = 0, lastSec = 0;
 	int fpsCounter = 0;
@@ -126,6 +127,8 @@ void Game::gameTick(float time)
 	}
 	
 
+	
+
 	for (Tank& worldPlayer : world.players)
 	{
 		if (worldPlayer.health == 0)
@@ -147,6 +150,7 @@ void Game::frameTick(float time)
 	Tank& player = world.players[0];
 	
 	player.movement(window, time, camera, world);
+	player.setCenter(player.physics.center);
 
 
 	//gravity
@@ -211,7 +215,9 @@ void Game::frameTick(float time)
 	//collision resolution
 	Collision::applyCollision();
 
-	camera.move(player);
+	camera.move(player, world);
+	//camera.move(window);
+	
 
 	//UI
 	menu.shop.update();
@@ -242,6 +248,8 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& ou
 			player.nameTag.draw(effect3d, camera);
 
 	}
+
+	
 	
 	
 
@@ -339,9 +347,14 @@ void Game::handleEvents(Message& events)
 			}
 			if (header == "add kill")
 			{
-				world.getPlayer(world.myId).killCount++;
-				menu.tab.updateKills();
-				camera.shake();
+				world.getPlayer(playerId).killCount++;
+				if (playerId == world.myId)
+				{
+					menu.tab.updateKills();
+					camera.shake();
+					menu.updateCoins(menu.shop.coins + 7);
+							
+				}
 			}
 		} 
 		if (header == "flag")
@@ -417,9 +430,15 @@ void Game::handleUpdates(Message& updates)
 				player.health = health;
 				if (player.health == player.base.maxHealth)
 					player.deathAnimation.respawn();
+				
 
 			}
 			continue;
+		}
+		if (header == "add coins")
+		{
+			int addCoins = update.readSimple<int>();
+			menu.updateCoins(menu.shop.coins + addCoins);
 		}
 	}
 }

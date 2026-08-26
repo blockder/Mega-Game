@@ -20,6 +20,7 @@ public:
 	void Animation(Bar& ammoBar, float tickRatio) override;
 
 	void fire(Game& game) override;
+	void reset(Bar& ammoBar) override;
 
 private:
 	float damage = 5;

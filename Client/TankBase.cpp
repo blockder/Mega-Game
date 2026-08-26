@@ -28,8 +28,7 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, Worl
 	onGround = false;
 
 	friction(window, time, physics);
-	//if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
-	//	return;
+	//if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) return;
 	
 
 	glm::vec3 front = physics.rotation.rotate(glm::vec3(0, 0, -1));

@@ -223,7 +223,7 @@ float Mesh::getRadious()
 
 bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 {
-	float minDistance = glm::distance(loc, center) + getRadious() + 999;
+	float minDistance = glm::distance(loc, center) + getRadious() + 9999;
 	bool touch = false;
 	for (int i = 0; i < vertices.size() / 3; i++)
 	{

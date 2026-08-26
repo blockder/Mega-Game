@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include"Tank.h"
 #include "EngineMath.h"
+#include"World.h"
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
 #include<glm/gtx/rotate_vector.hpp>
@@ -74,7 +75,7 @@ void Camera::move(GLFWwindow* window)
 	//reset the cursor
 	resetMouse(window);
 }
-void Camera::move(Tank& player)
+void Camera::move(Tank& player, World& world)
 {
 	if (!active)
 		return;
@@ -85,17 +86,27 @@ void Camera::move(Tank& player)
 	localFront -= up * glm::dot(localFront, up);
 	localFront = glm::normalize(localFront);
 	glm::vec3 right = glm::normalize(glm::cross(up, localFront));
+	glm::vec3 center = player.base.collider.hitbox.center;
 	
 
 	//update location
 	glm::vec3 offset = glm::vec3(0, 1, 0) * 2.5f + localFront * 4.0f;
-	location = player.physics.center + offset;
+	location = center + offset;
 
 	//update direction
 	glm::mat3 globalRot = glm::mat3(right, up, localFront);
 	glm::mat3 localRot = glm::mat3(glm::rotate(glm::mat4(1), -0.8f, glm::vec3(1, 0, 0)));
 	rotation = globalRot * localRot;
 
+	//ray cast
+	glm::vec3 hit;
+	if (world.hitMap(center, glm::normalize(offset), hit))
+	{
+		if (glm::distance(hit, center) < glm::length(offset))
+		{
+			location = center + (hit - center) * 0.9f;
+		}
+	}
 	if (shakeTimer.time > 0)
 	{
 		shake();

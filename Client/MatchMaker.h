@@ -23,6 +23,7 @@ private:
 	void listen();
 	void handleEvent(Message event);
 	void addPlayerPool(int playerId, std::string playername);
+	void removePlayerPool(int playerId);
 	void addTeam(int playerId, Packet::Team team);
 	
 };

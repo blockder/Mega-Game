@@ -14,6 +14,8 @@ void ButtonGroup::add(std::deque<std::unique_ptr<Button>>& buttons)
 		add(button);
 }
 
+
+
 void ButtonGroup::draw(Shader& render2d, float aspectRatio)
 {
 	for (Button*& button : buttons)

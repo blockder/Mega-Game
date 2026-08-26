@@ -14,7 +14,7 @@
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
-const bool fullScreen = true;
+const bool fullScreen = false;
 
 
 
@@ -62,13 +62,13 @@ int main()
 	Network::Client client;
 
 	//connect to server
-	client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
-	//client.Connect("127.0.0.1:5555", 1);
+	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
+	client.Connect("127.0.0.1:5555", 1);
 
 	//create session
 	Session session;
-	session.mode = 0;
-	session.user = Profile("allon", "base1", "turret2", glm::vec3(0.0, 0.185, 0.0));
+	session.mode = 1;
+	session.user = Profile("allon", "base1", "lazerGun", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
 
 	//create game

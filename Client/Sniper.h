@@ -25,6 +25,7 @@ public:
 	void Animation(Bar& ammoBar, float tickRatio) override;
 	void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera) override;
 	void fire(Game& game) override;
+	void reset(Bar& ammoBar) override;
 private:
 	Timer reload;
 	Timer shootDelay;

@@ -123,6 +123,14 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 				int playerId = event.readSimple<int>();
 				playerPool[getPlayer(playerId)].ready = true;
 			}
+			if (header == "disconnect")
+			{
+				int playerId = event.readSimple<int>();
+				playerPool.erase(playerPool.begin() + getPlayer(playerId));
+				Message disconnect("disconnect");
+				disconnect.addSimple(playerId);
+				server->addEvent(disconnect, client, Network::ALL, false);
+			}
 		}
 	}
 
@@ -143,7 +151,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 	{
 		pregame = false;
 		chooseTeam = true;
-		pickCaptains();
+		bluePick = true;
 	}
 }
 int Lobby::getPlayer(int playerId)
@@ -159,6 +167,7 @@ int Lobby::getPlayer(int playerId)
 }
 void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 {
+	pickCaptains();
 
 	//handle messages
 	for (Message& events : megaMessages)
@@ -215,34 +224,34 @@ void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 
 void Lobby::pickCaptains()
 {
-	//blue captain
-	PlayerSlot& blueCaptain = playerPool[0];
-	Message addTeamB("add team");
-	addTeamB.addSimple(blueCaptain.id);
-	addTeamB.addSimple(Packet::Team::blue);
-	server->addEvent(addTeamB, -1, Network::ALL, false);
+	if (blueTeam.empty() && bluePick && !playerPool.empty())
+	{
+		//blue captain
+		PlayerSlot blueCaptain = playerPool[0];
+		Message addTeamB("add team");
+		addTeamB.addSimple(blueCaptain.id);
+		addTeamB.addSimple(Packet::Team::blue);
+		server->addEvent(addTeamB, -1, Network::ALL, false);
+		blueTeam.push_back(blueCaptain);
+		playerPool.erase(playerPool.begin());
 
-	//first pick
-	Message pick("choose player");
-	server->addEvent(pick, blueCaptain.client, Network::ONE, false);
-	bluePick = true;
+		Message pick("choose player");
+		server->addEvent(pick, blueCaptain.client, Network::ONE, false);
+	}
+	else if (redTeam.empty() && redPick && !playerPool.empty())
+	{
+		//red captain
+		PlayerSlot redCaptain = playerPool[0];
+		Message addTeamR("add team");
+		addTeamR.addSimple(redCaptain.id);
+		addTeamR.addSimple(Packet::Team::red);
+		server->addEvent(addTeamR, -1, Network::ALL, false);
+		redTeam.push_back(redCaptain);
+		playerPool.erase(playerPool.begin());
 
-	blueTeam.push_back(blueCaptain);
-	playerPool.erase(playerPool.begin());
-
-
-
-	//red captain
-	if (playerPool.size() == 0)
-		return;
-	PlayerSlot& redCaptain = playerPool[0];
-	Message addTeamR("add team");
-	addTeamR.addSimple(redCaptain.id);
-	addTeamR.addSimple(Packet::Team::red);
-	server->addEvent(addTeamR, -1, Network::ALL, false);
-
-	redTeam.push_back(redCaptain);
-	playerPool.erase(playerPool.begin());
+		Message pick("choose player");
+		server->addEvent(pick, redCaptain.client, Network::ONE, false);
+	}
 }
 
 void Lobby::switchPick()
@@ -253,13 +262,15 @@ void Lobby::switchPick()
 	{
 		bluePick = false;
 		redPick = true;
-		server->addEvent(pick, redTeam.back().client, Network::ONE, false);
+		if(!redTeam.empty())
+			server->addEvent(pick, redTeam.back().client, Network::ONE, false);
 	}
 	else if (redPick)
 	{
 		redPick = false;
 		bluePick = true;
-		server->addEvent(pick, blueTeam.back().client, Network::ONE, false);
+		if (!blueTeam.empty())
+			server->addEvent(pick, blueTeam.back().client, Network::ONE, false);
 	}
 }
 void Lobby::exit()

@@ -36,4 +36,5 @@ public:
 		, float health, glm::vec3 tankColor);
 
 	Message sendPlayer();
+	void sendCoins(Network::Server& server, int coins);
 };
