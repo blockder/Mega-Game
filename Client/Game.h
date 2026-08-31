@@ -6,6 +6,7 @@
 #include"UI.h"
 
 
+
 class Text;
 
 class Game 
@@ -28,7 +29,6 @@ public:
 	World world;
 	UI menu;
 	Session* session;
-
 	
 	Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& sesion);
 
@@ -38,7 +38,7 @@ private:
 	void start();
 	void gameTick(float time);
 	void frameTick(float time);
-	void draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& outline);
+	void draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cubemap);
 	void listen();
 	void handleEvents(Message& events);
 	void handleUpdates(Message& updates);

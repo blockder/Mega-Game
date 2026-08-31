@@ -311,7 +311,6 @@ Vertex Model::readFace(std::string face, std::vector<glm::vec3>& normals, std::v
 
 void Model::draw(Shader& shaderProgram, Camera& camera)
 {
-
 	shaderProgram.Active();
 
 	//send camera matrix
@@ -324,27 +323,28 @@ void Model::draw(Shader& shaderProgram, Camera& camera)
 
 }
 
-void Model::drawOutline(Shader& outline, Camera& camera, glm::vec3 color, float thickness, bool depthTest)
+void Model::drawOutline(Shader& effect3d, Camera& camera, glm::vec3 color, float thickness, bool depthTest)
 {
 	glStencilMask(0x00);
 	glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
 	if(!depthTest)
 		glDisable(GL_DEPTH_TEST);
 
-	outline.Active();
+	//modifications before draw
+	glm::vec3 originalColor = getColor();
+	glm::vec3 originalScale = scale;
+	scale *= thickness;
+	setColor(color);
 
-	//send camera matrix
-	glUniformMatrix4fv(glGetUniformLocation(outline.id, "camera"), 1, GL_FALSE, glm::value_ptr(camera.getMatrix()));
+	//draw call
+	draw(effect3d, camera);
 
-	//send thickness
-	glUniform1f(glGetUniformLocation(outline.id, "thickness"), thickness);
-
-	//send color
-	glUniform3fv(glGetUniformLocation(outline.id, "color"), 1, glm::value_ptr(color));
-
-	Mesh::draw(outline);
+	
+	setColor(originalColor);
+	scale = originalScale;
 
 	glStencilFunc(GL_ALWAYS, 1, 0xFF);
+	glStencilMask(0xFF);
 	glEnable(GL_DEPTH_TEST);
 }
 

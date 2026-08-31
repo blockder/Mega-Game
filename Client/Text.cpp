@@ -43,6 +43,7 @@ Text::Text(std::string text, glm::vec3 center, float height, float maxWidth)
 	this->text = text;
 	this->height = height;
 	this->maxWidth = maxWidth;
+	color = glm::vec3(1);
 	array.resize(text.length());
 	
 
@@ -139,9 +140,21 @@ void Text::createArray()
 }
 void Text::setColor(glm::vec3 color)
 {
+	this->color = color;
 	for (Partical& p : array)
 	{
 		p.square.setColor(color);
 	}
+}
+
+void Text::changeText(std::string text)
+{
+	this->text = text;
+	array.clear();
+	array.resize(text.length());
+
+	createArray();
+	setPos(center);
+	setColor(color);
 }
 

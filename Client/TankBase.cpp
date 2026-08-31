@@ -14,6 +14,7 @@ TankBase::TankBase(Collider collider, Model baseModel, float mass, float speed, 
 	this->speed = speed;
 	this->turnAngle = turnAngle;
 	this->maxHealth = maxHealth;
+	bonusMaxHealth = 0;
 	this->wheelHeight = wheelHeight;
 	onGround = true;
 	locked = false;

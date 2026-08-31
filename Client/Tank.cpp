@@ -68,12 +68,12 @@ void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& came
 	}
 }
 
-void Tank::drawOutline(Shader& outline, Camera& camera, bool xray)
+void Tank::drawOutline(Shader& effect3d, Camera& camera, bool xray)
 {
 	if (glow)
 	{
-		base.model.drawOutline(outline, camera, glm::vec3(1), 1.05, xray);
-		gun->model.drawOutline(outline, camera, glm::vec3(1), 1.05, xray);
+		base.model.drawOutline(effect3d, camera, glm::vec3(1), 1.05, xray);
+		gun->model.drawOutline(effect3d, camera, glm::vec3(1), 1.05, xray);
 	}
 }
 

@@ -16,7 +16,7 @@ DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stay
 	deathColor = Interpolator(color, glm::vec3(0));
 }
 
-void DeathAnimation::startDeath(UI& menu)
+void DeathAnimation::startDeath(UI& menu, bool mainPlayer)
 {
 	if (initiateDeath && tank->health == 0)
 	{
@@ -27,15 +27,24 @@ void DeathAnimation::startDeath(UI& menu)
 
 		initiateDeath = false;
 
-		//reset gun
-		tank->gun->reset(menu.ammoBar);
+		if (mainPlayer)
+		{
+			//tank->base.maxHealth -= tank->base.bonusMaxHealth;
+			//tank->base.bonusMaxHealth = 0;
+
+			//reset gun
+			tank->gun->reset(menu.ammoBar);
+
+			//reset shop
+			menu.shop.reset();
+		}
 	
 	}
 }
 
-void DeathAnimation::deathProgression(Network::Client& client, UI& menu)
+void DeathAnimation::deathProgression(Network::Client& client, UI& menu, bool mainPlayer)
 {
-	startDeath(menu);
+	startDeath(menu, mainPlayer);
 
 	//death fase
 	if (deathFade.step())
@@ -54,12 +63,15 @@ void DeathAnimation::deathProgression(Network::Client& client, UI& menu)
 		return;
 
 	//respawn
-	respawn();
-	Message output("player");
-	output.addSimple(tank->id);
-	output.add("health");
-	output.addSimple(tank->health);
-	client.addUpdate(output);
+	if (mainPlayer)
+	{
+		respawn();
+		Message output("player");
+		output.addSimple(tank->id);
+		output.add("health");
+		output.addSimple(tank->health);
+		client.addUpdate(output);
+	}
 }
 
 void DeathAnimation::respawn()

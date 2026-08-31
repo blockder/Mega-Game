@@ -21,12 +21,12 @@ public:
 
 	DeathAnimation() = default;
 	DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stayTimer, int invulTimer, glm::vec3 color, glm::vec3 respawnPoint);
-	void deathProgression(Network::Client& client, UI& menu);
+	void deathProgression(Network::Client& client, UI& menu, bool mainPlayer);
 	void deathAnimation(float tickRatio);
 	void respawnAnimation(Camera& camera, float tickRatio);
 	void respawn();
 private:
-	void startDeath(UI& menu);
+	void startDeath(UI& menu, bool mainPlayer);
 	glm::vec3 respawnPoint;
 
 };

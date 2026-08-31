@@ -17,7 +17,7 @@ public:
 	static std::vector<Model> loadModels(const char* file, const char* transformFile, const char* materials);
 
 	void draw(Shader& shaderProgram, Camera& camera);
-	void drawOutline(Shader& outline, Camera& camera, glm::vec3 color, float thickness, bool depthTest);
+	void drawOutline(Shader& effect3d, Camera& camera, glm::vec3 color, float thickness, bool depthTest);
 
 	
 private:

@@ -12,9 +12,11 @@ public:
 	Collider collider;
 	Model model;
 	int maxHealth;
+	int bonusMaxHealth;
 	float mass;
 	bool onGround;
 	bool locked;
+	float speed;
 
 
 	TankBase() = default;
@@ -25,7 +27,6 @@ public:
 
 private:
 	//properties
-	float speed;
 	float turnAngle;
 	float wheelHeight;
 	void friction(GLFWwindow* window, float time, RigidBody& physics);

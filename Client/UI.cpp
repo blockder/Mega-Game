@@ -20,6 +20,7 @@ UI::UI(Game& game)
 	//create shop
 	shop = Shop(&game);
 	money = Text("coins 0", glm::vec3(0.8 * aspectRatio, 0.9, 0), 0.05, 0.1);
+	updateCoins(shop.coins);
 
 	//create victory dance
 	victorydance = VictoryDance(&game.world);
@@ -32,7 +33,7 @@ void UI::draw(Shader& render2d)
 	money.draw(render2d, aspectRatio);
 
 	if (shop.open)
-		shop.draw(render2d);
+		shop.draw(render2d, aspectRatio);
 
 	if (victorydance.active)
 		victorydance.draw(render2d, aspectRatio);
@@ -42,4 +43,12 @@ void UI::updateCoins(int coins)
 {
 	shop.coins = coins;
 	money = Text("coins " + std::to_string(coins), money.center, money.height, money.maxWidth);
+}
+
+bool UI::addCoins(int coins)
+{
+	if (shop.coins + coins < 0)
+		return false;
+	updateCoins(shop.coins + coins);
+	return true;
 }

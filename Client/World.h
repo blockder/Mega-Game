@@ -4,6 +4,7 @@
 #include <memory>
 #include"Flag.h"
 #include"Tank.h"
+#include"CubeMap.h"
 
 class Hitbox;
 class Model;
@@ -27,7 +28,7 @@ public:
 	World(float chunkSize);
 	void initialize(float aspectRatio);
 	
-	void drawMap(Shader& render3d,  Camera& camera);
+	void drawMap(Shader& render3d, Shader& cubemap, Camera& camera);
 	void drawFlags(Shader& effect3d,  Camera& camera);
 	void loadMap(const char* collisionMap, const char* transform, const char* materials);
 	Model getModel(std::string name);
@@ -40,6 +41,7 @@ public:
 	bool hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
 	
 
+	CubeMap skybox;
 private:
 	glm::vec3 redBase;
 	glm::vec3 blueBase;

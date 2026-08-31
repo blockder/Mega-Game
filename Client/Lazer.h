@@ -19,8 +19,11 @@ public:
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
 	void reset(Bar& ammoBar) override;
+	Item getUpgradeItem() override;
+	Button getUpgradeButton(Item* item) override;
 private:
 	float damage = 20;
+	int reloadTimeBonus;
 	Timer reload;
 	Timer shootDelay;
 	Interpolator changeColor;

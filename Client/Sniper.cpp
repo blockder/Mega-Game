@@ -20,13 +20,14 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	//timers
 	reload = Timer(reloadTime);
 	reload.time = 0;
-	this->shootDelay = Timer(shootDelay);
+	shootDelayTimer = Timer(shootDelay);
 	flashScale = Interpolator(0, 1);
 	ultimateIcon = Square(glm::vec3(0.5, -0.5, 0), 0.1, 0.1, "Textures/button.png");
 	ultimateIcon.setColor(glm::vec3(5));
 	ultimateBar = Bar(glm::vec2(0.5, -0.6),0.1, 0.01, glm::vec3(0.45, 0.55, 1.00));
 	ultimateBar.setProgress(0);
 	ultimateActive = false;
+	bonusShootDelay = 0;
 }
 std::unique_ptr<Gun> Sniper::clone()
 {
@@ -94,7 +95,7 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 
 	//camera movement
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-	bool ableToShoot = shootDelay.time == 0 && ammo > 0;
+	bool ableToShoot = shootDelayTimer.time == 0 && ammo > 0;
 	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
 	{
 		camera.active = false;
@@ -176,7 +177,7 @@ void Sniper::aimModeFunc(GLFWwindow* window, Camera& camera, Tank& tank, float t
 }
 void Sniper::fire(Game& game)
 {
-	markPlayers(game.world, reload.time == 0 && shootDelay.time == 0);
+	markPlayers(game.world, reload.time == 0 && shootDelayTimer.time == 0);
 
 	//ultimate load
 	if (ultimateBar.getProgress() < 1)
@@ -202,7 +203,7 @@ void Sniper::fire(Game& game)
 		}
 	}
 	
-	if (shootDelay.step())
+	if (shootDelayTimer.step())
 	{
 		return;
 	}
@@ -217,7 +218,7 @@ void Sniper::fire(Game& game)
 	if (ammo == 0)
 		reload.reset();
 	else 
-		shootDelay.reset();
+		shootDelayTimer.reset();
 	game.menu.ammoBar.setProgress((float)ammo / maxAmmo);
 	leftClickFire = false;
 	startAnimation();
@@ -267,7 +268,27 @@ void Sniper::reset(Bar& ammoBar)
 	reload.time = 0;
 	ammo = maxAmmo;
 	ammoBar.setProgress(1);
-	shootDelay.time = 0;
 	leftClickFire = false;
 	flashScale.t = 1;
+	/*shootDelay -= bonusShootDelay;
+	bonusShootDelay = 0;
+	shootDelayTimer.duration = shootDelay;*/
+	shootDelayTimer.time = 0;
+}
+
+
+
+Button Sniper::getUpgradeButton(Item* item)
+{
+	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/buttons.png"), [this, item]() {
+		bonusShootDelay += -2;
+		shootDelay += -2;
+		shootDelayTimer.duration = shootDelay;
+
+		});
+}
+
+Item Sniper::getUpgradeItem()
+{
+	return Item( 2, 4);
 }

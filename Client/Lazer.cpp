@@ -1,6 +1,7 @@
 #include"Lazer.h"
 #include"Game.h"
 #include"EngineMath.h"
+#include"Item.h"
 
 Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float turnAngle,int shootDelay, int reloadTime)
 	:Gun(collider, gunModel, GunType::lazer, turnAngle)
@@ -9,6 +10,7 @@ Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float
 	this->lazer.scale = glm::vec3(0.25, 0.25, 1);
 	this->reloadTime = reloadTime;
 	this->world = world;
+	reloadTimeBonus = 0;
 	pressSpace = false;
 
 	//timers
@@ -135,9 +137,28 @@ void Lazer::lazerAnimation(float tickRatio)
 
 void Lazer::reset(Bar& ammoBar)
 {
-	reload.time = 0;
 	shootDelay.time = 0;
 	pressSpace = false;
 	fade.t = 1;
 	ammoBar.setProgress(1);
+	/*reloadTime -= reloadTimeBonus;
+	reloadTimeBonus = 0;
+	reload.duration = reloadTime;*/
+	reload.time = 0;
 }
+Button Lazer::getUpgradeButton(Item* item)
+{
+	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/button.png"), [this, item]() {
+		reloadTimeBonus += -5;
+		reloadTime += -5;
+		reload.duration = reloadTime;
+
+		} );
+}
+Item Lazer::getUpgradeItem()
+{
+	return Item(5, 4);
+}
+
+
+

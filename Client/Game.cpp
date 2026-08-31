@@ -23,7 +23,7 @@ void Game::start()
 	glViewport(0, 0, screenWidth, screenHeight);
 	glClearColor(0.3f, 0.5f, 0.5f, 1.0f);
 	glEnable(GL_DEPTH_TEST);
-	glEnable(GL_STENCIL_TEST);
+	glStencilMask(0xFF);
 	glStencilOp(GL_KEEP, GL_REPLACE, GL_REPLACE);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -46,6 +46,8 @@ void Game::start()
 
 	//create UI
 	menu = UI(*this);
+	menu.shop.createButtons();
+	
 
 
 
@@ -55,6 +57,7 @@ void Game::start()
 	
 
 
+
 }
 
 int Game::enter()
@@ -62,12 +65,14 @@ int Game::enter()
 	//on enter
 	start();
 
+	
 
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	Shader effect3d("Shaders/effect3d.vert", "Shaders/effect3d.frag");
-	Shader outline("Shaders/outline.vert", "Shaders/outline.frag");
+	Shader cubemap("Shaders/cubeMap.vert", "Shaders/cubeMap.frag");
+	
 
 	
 	
@@ -100,7 +105,7 @@ int Game::enter()
 			prevFrame = currentTime;
 			fpsCounter++;
 			frameTick(1.0 / FPS);
-			draw(render3d, render2d, effect3d, outline);
+			draw(render3d, render2d, effect3d, cubemap);
 		}
 
 		glfwPollEvents();
@@ -126,13 +131,14 @@ void Game::gameTick(float time)
 		player.fire(*this);
 	}
 	
+	
 
 	
 
 	for (Tank& worldPlayer : world.players)
 	{
 		if (worldPlayer.health == 0)
-			worldPlayer.deathAnimation.deathProgression(*client, menu);
+			worldPlayer.deathAnimation.deathProgression(*client, menu, worldPlayer.id==world.myId);
 	}
 
 
@@ -156,7 +162,7 @@ void Game::frameTick(float time)
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 	
-
+	
 
 	//integrate players
 	player.physics.integrate(time);
@@ -220,41 +226,39 @@ void Game::frameTick(float time)
 	
 
 	//UI
-	menu.shop.update();
+	if(player.health > 0)
+	menu.shop.update(window);
 	menu.hpBar.setProgress(player.health / player.base.maxHealth);
 	
 }
 
-void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& outline)
+void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cubemap)
 {
-	// Clean the back buffer and assign the new color to it
-	glStencilMask(0xFF);
+	// Clean buffers
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
-	glStencilMask(0x00);
 
 	//full objects**
-	world.drawMap(render3d, camera);
+	world.drawMap(render3d, cubemap, camera);
 	world.drawFlags(effect3d, camera);
+
 	
 	//draw all players
 	bool xrayMode = world.players[0].xrayMode();
+	glEnable(GL_STENCIL_TEST);
 	for (Tank& player : world.players)
 	{
-		glStencilMask(0xFF);
+		
 		player.draw(render3d, effect3d, render2d, camera);
-		player.drawOutline(outline, camera, !xrayMode);
+		player.drawOutline(effect3d, camera, !xrayMode);
 
 		if(player.health > 0 && player.id != world.myId)
 			player.nameTag.draw(effect3d, camera);
 
 	}
+	glDisable(GL_STENCIL_TEST);
 
 	
-	
-	
-
 	//draw UI
-	glStencilMask(0xFF);
 	menu.draw(render2d);
 
 	//transparent objects**
@@ -352,7 +356,7 @@ void Game::handleEvents(Message& events)
 				{
 					menu.tab.updateKills();
 					camera.shake();
-					menu.updateCoins(menu.shop.coins + 7);
+					menu.addCoins(7);
 							
 				}
 			}
@@ -438,7 +442,7 @@ void Game::handleUpdates(Message& updates)
 		if (header == "add coins")
 		{
 			int addCoins = update.readSimple<int>();
-			menu.updateCoins(menu.shop.coins + addCoins);
+			menu.addCoins(addCoins);
 		}
 	}
 }

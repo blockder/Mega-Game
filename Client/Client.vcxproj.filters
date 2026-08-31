@@ -183,6 +183,12 @@
     <ClCompile Include="VictoryDance.cpp">
       <Filter>Source Files\Game\UI</Filter>
     </ClCompile>
+    <ClCompile Include="CubeMap.cpp">
+      <Filter>Source Files\Game\mesh</Filter>
+    </ClCompile>
+    <ClCompile Include="Item.cpp">
+      <Filter>Source Files\Game\UI</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mesh.h">
@@ -314,6 +320,12 @@
     <ClInclude Include="VictoryDance.h">
       <Filter>Header Files\Game\UI</Filter>
     </ClInclude>
+    <ClInclude Include="CubeMap.h">
+      <Filter>Header Files\Game\mesh</Filter>
+    </ClInclude>
+    <ClInclude Include="Item.h">
+      <Filter>Header Files\Game\UI</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="Shaders\render2d.frag">
@@ -334,10 +346,10 @@
     <None Include="Shaders\effect3d.vert">
       <Filter>Source Files\Game\Shaders</Filter>
     </None>
-    <None Include="Shaders\outline.frag">
+    <None Include="Shaders\cubeMap.frag">
       <Filter>Source Files\Game\Shaders</Filter>
     </None>
-    <None Include="Shaders\outline.vert">
+    <None Include="Shaders\cubeMap.vert">
       <Filter>Source Files\Game\Shaders</Filter>
     </None>
   </ItemGroup>

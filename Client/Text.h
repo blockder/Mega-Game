@@ -10,6 +10,7 @@ public:
 	float width;
 	float height;
 	float maxWidth;
+	glm::vec3 color;
 
 	Text() = default;
 	Text(std::string text, glm::vec3 center, float height, float maxWidth);
@@ -20,6 +21,7 @@ public:
 
 	void setPos(glm::vec3 pos);
 	void setColor(glm::vec3 color);
+	void changeText(std::string text);
 
 private:
 	static GLuint fontTexture;

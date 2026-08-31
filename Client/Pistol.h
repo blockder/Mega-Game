@@ -21,9 +21,12 @@ public:
 
 	void fire(Game& game) override;
 	void reset(Bar& ammoBar) override;
+	Button getUpgradeButton(Item* item) override;
+	Item getUpgradeItem() override;
 
 private:
 	float damage = 5;
+	float bonusDamage;
 	Timer reload;
 	Timer shootInterval;
 	Interpolator flashScale;

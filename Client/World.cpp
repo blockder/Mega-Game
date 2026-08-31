@@ -77,8 +77,11 @@ void World::initialize(float aspectRatio)
 	guns.push_back(std::make_unique<Sniper>(sniper));
 }
 
-void World::drawMap(Shader& render3d, Camera& camera)
+void World::drawMap(Shader& render3d, Shader& cubemap, Camera& camera)
 {
+	//draw skybox
+	skybox.drawSkyBox(cubemap, camera);
+
 	//draw map
 	for (Model& model : map)
 	{
@@ -109,6 +112,10 @@ void World::loadMap(const char* collisionMapFile, const char* transform, const c
 
 	//load map
 	this->map = collisionMap;
+
+	//skybox
+	skybox = CubeMap(glm::vec3(0), 10, "Textures/skybox/right.png", "Textures/skybox/left.png", "Textures/skybox/top.png",
+		"Textures/skybox/bottom.png", "Textures/skybox/front.png", "Textures/skybox/back.png");
 
 }
 Model World::getModel(std::string name)

@@ -14,7 +14,7 @@ class World;
 
 class Camera
 {
-	
+	friend class CubeMap;
 public:
 	glm::vec3 location;
 	glm::mat3 rotation;

@@ -9,6 +9,7 @@ Pistol::Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	ammo = maxAmmo;
 	this->shootDelay = shootDelay;
 	this->reloadTime = reloadTime;
+	bonusDamage = 0;
 
 	reload = Timer(reloadTime);
 	shootInterval = Timer(shootDelay);
@@ -96,4 +97,22 @@ void Pistol::reset(Bar& ammoBar)
 	ammoBar.setProgress(1);
 	shootInterval.time = 0;
 	flashScale.t = 1;
+	//damage -= bonusDamage;
+	//bonusDamage = 0;
+}
+
+Button Pistol::getUpgradeButton(Item* item)
+{
+	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/button.png"), [this, item]() {
+		bonusDamage += 1;
+		damage += 1;
+
+		});
+}
+
+
+
+Item Pistol::getUpgradeItem()
+{
+	return Item( 10, 5);
 }

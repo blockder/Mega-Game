@@ -31,6 +31,7 @@ public:
 	void setUVScale(float width, float height);
 	void setTexture(GLuint textureId);
 	GLuint getTexture();
+	static GLuint loadTexture(const char* file);
 	void setOpacity(float opacity);
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
@@ -39,7 +40,6 @@ public:
 protected:
 	float opacity = 1;
 	void loadVBO();
-	static GLuint loadTexture(const char* file);
 
 private:
 	//opengl

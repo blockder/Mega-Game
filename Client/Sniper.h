@@ -26,9 +26,11 @@ public:
 	void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera) override;
 	void fire(Game& game) override;
 	void reset(Bar& ammoBar) override;
+	Button getUpgradeButton(Item* item) override;
+	Item getUpgradeItem() override;
 private:
 	Timer reload;
-	Timer shootDelay;
+	Timer shootDelayTimer;
 
 	//movement
 	bool leftClickMov;
@@ -42,6 +44,8 @@ private:
 
 	//fire
 	float damage = 10;
+	int shootDelay;
+	int bonusShootDelay;
 	Bar ultimateBar;
 	Square ultimateIcon;
 	bool leftClickFire;

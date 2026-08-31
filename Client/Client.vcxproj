@@ -154,6 +154,7 @@
     <ClCompile Include="Client.cpp" />
     <ClCompile Include="Collision.cpp" />
     <ClCompile Include="CreateAccount.cpp" />
+    <ClCompile Include="CubeMap.cpp" />
     <ClCompile Include="DeathAnimation.cpp" />
     <ClCompile Include="Flag.cpp" />
     <ClCompile Include="Framebuffer.cpp" />
@@ -161,6 +162,7 @@
     <ClCompile Include="Gun.cpp" />
     <ClCompile Include="Hitbox.cpp" />
     <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Item.cpp" />
     <ClCompile Include="Lazer.cpp" />
     <ClCompile Include="Lobby.cpp" />
     <ClCompile Include="ButtonGroup.cpp" />
@@ -199,12 +201,14 @@
     <ClInclude Include="Button.h" />
     <ClInclude Include="Collider.h" />
     <ClInclude Include="CreateAccount.h" />
+    <ClInclude Include="CubeMap.h" />
     <ClInclude Include="DeathAnimation.h" />
     <ClInclude Include="Flag.h" />
     <ClInclude Include="FontChar.h" />
     <ClInclude Include="Framebuffer.h" />
     <ClInclude Include="Game.h" />
     <ClInclude Include="Input.h" />
+    <ClInclude Include="Item.h" />
     <ClInclude Include="Lazer.h" />
     <ClInclude Include="Lobby.h" />
     <ClInclude Include="ButtonGroup.h" />
@@ -240,10 +244,10 @@
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="Shaders\cubeMap.frag" />
+    <None Include="Shaders\cubeMap.vert" />
     <None Include="Shaders\effect3d.frag" />
     <None Include="Shaders\effect3d.vert" />
-    <None Include="Shaders\outline.frag" />
-    <None Include="Shaders\outline.vert" />
     <None Include="Shaders\render3d.frag" />
     <None Include="Shaders\render3d.vert" />
     <None Include="Shaders\render2d.frag" />

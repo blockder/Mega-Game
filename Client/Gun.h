@@ -5,6 +5,7 @@
 #include"Message.h"
 #include"Client.h"
 #include"Packets.h"
+#include<functional>
 
 
 class Tank;
@@ -12,6 +13,9 @@ class Bar;
 class Camera;
 class World;
 class Game;
+class Button;
+class Item;
+class UI;
 
 
 enum class GunType
@@ -38,6 +42,8 @@ public:
 	virtual void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera);
 	virtual void fire(Game& game) = 0;
 	virtual void reset(Bar& ammoBar) = 0;
+	virtual Item getUpgradeItem() = 0;
+	virtual Button getUpgradeButton(Item* item) = 0;
 	
 protected:
 	float turnAngle;

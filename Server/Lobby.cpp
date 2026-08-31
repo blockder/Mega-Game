@@ -238,7 +238,7 @@ void Lobby::pickCaptains()
 		Message pick("choose player");
 		server->addEvent(pick, blueCaptain.client, Network::ONE, false);
 	}
-	else if (redTeam.empty() && redPick && !playerPool.empty())
+	else if (redTeam.empty() && (redPick && !playerPool.empty() || playerPool.size() == 1))
 	{
 		//red captain
 		PlayerSlot redCaptain = playerPool[0];
