@@ -5,6 +5,8 @@
 #include"Message.h"
 #include"Client.h"
 #include"Packets.h"
+#include"Timer.h"
+#include"Interpolator.h"
 #include<functional>
 
 
@@ -22,7 +24,9 @@ enum class GunType
 {
 	pistol,
 	lazer,
-	sniper
+	sniper,
+	Minigun,
+
 };
 class Gun
 {
@@ -32,10 +36,10 @@ public:
 	Quaternion rotation;
 	GunType type;
 	
+	Gun(Collider colldier, Model gunModel, GunType type, float turnAngle);
 
-	Gun(Collider collider, Model gunModel, GunType type, float turnAngle);
+	//virtual functions
 	virtual std::unique_ptr<Gun> clone() = 0;
-
 	virtual void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera);
 	virtual void startAnimation() = 0;
 	virtual void Animation(Bar& ammoBar, float tickRatio) = 0;

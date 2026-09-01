@@ -1,7 +1,6 @@
 #pragma 
 #include"Gun.h"
-#include"Timer.h"
-#include"Interpolator.h"
+
 
 
 

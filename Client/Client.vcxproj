@@ -169,6 +169,7 @@
     <ClCompile Include="MainPage.cpp" />
     <ClCompile Include="MatchMaker.cpp" />
     <ClCompile Include="Mesh.cpp" />
+    <ClCompile Include="Minigun.cpp" />
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="Page.cpp" />
     <ClCompile Include="Partical.cpp" />
@@ -214,6 +215,7 @@
     <ClInclude Include="ButtonGroup.h" />
     <ClInclude Include="MainPage.h" />
     <ClInclude Include="MatchMaker.h" />
+    <ClInclude Include="Minigun.h" />
     <ClInclude Include="Page.h" />
     <ClInclude Include="Partical.h" />
     <ClInclude Include="Pistol.h" />

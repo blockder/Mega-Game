@@ -9,6 +9,7 @@
 #include"Pistol.h"
 #include"Lazer.h"
 #include"Sniper.h"
+#include"Minigun.h"
 #include"Camera.h"
 
 
@@ -31,9 +32,13 @@ World::World(float chunkSize)
 	preloaded.push_back(Model("pistolGun", "Models/pistolGun.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("lazerGun", "Models/lazerGun.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("sniperGun", "Models/sniperGun.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("minigun", "Models/minigun.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("flameGun", "Models/flameGun.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("base1", "Models/base1.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("base2", "Models/base2.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("base3", "Models/base3.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("base4", "Models/base4.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("base5", "Models/base5.obj", "Textures/blank.png"));
 	
 
 }
@@ -46,7 +51,7 @@ void World::initialize(float aspectRatio)
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 330, 2, 15, 0.35));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 330, 3, 15, 0.35));
 	
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
@@ -56,13 +61,23 @@ void World::initialize(float aspectRatio)
 	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0), Quaternion());
 	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
 	base3.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 250, 2, 50, 0.8));
+	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 250, 1.5, 50, 0.8));
+
+	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
+	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
+	base4.setOpacity(0.5);
+	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 280, 2, 30, 0.6));
+
+	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
+	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
+	base5.setOpacity(0.5);
+	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 230, 1, 70, 0.6));
 
 	//load guns
 	Transform pistolT(glm::vec3(0, 0.23 + yoffset, -0.15), Quaternion());
 	Hitbox pistolH(pistolT.position, 0.45, 0.25, 0.6, "Textures/blank.png");
 	pistolH.setOpacity(0.5);
-	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(pistolH, pistolT), getModel("pistolGun"), getModel("muzzle"), 2, 5, 8, 30)));
+	//guns.push_back(std::make_unique<Pistol>(Pistol(Collider(pistolH, pistolT), getModel("pistolGun"), getModel("muzzle"), 2, 5, 8, 30)));
 
 	Transform lazerT(glm::vec3(0, 0.3 + yoffset, -0.5), Quaternion());
 	Hitbox lazerH(lazerT.position, 0.95, 0.3, 1.1, "Textures/blank.png");
@@ -75,6 +90,17 @@ void World::initialize(float aspectRatio)
 	Sniper sniper(Collider(sniperH, sniperT), getModel("sniperGun"), getModel("muzzle"), 2, 5, 60, 100);
 	sniper.setCrossHair(aspectRatio);
 	guns.push_back(std::make_unique<Sniper>(sniper));
+
+	Transform minigunT(glm::vec3(0, 0.22 + yoffset, 0), Quaternion());
+	Hitbox minigunH(pistolT.position, 0.7, 0.3, 0.9, "Textures/blank.png");
+	minigunH.setOpacity(0.5);
+	guns.push_back(std::make_unique<Minigun>(Minigun(Collider(minigunH, minigunT), getModel("minigun"), getModel("muzzle"), 2, 30, 30, 160)));
+
+	Transform flameGunT(glm::vec3(0, 0.45 + yoffset, 0), Quaternion());
+	Hitbox flameGunH(flameGunT.position, 1.0, 0.45, 1.5, "Textures/blank.png");
+	flameGunH.setOpacity(0.5);
+	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(flameGunH, flameGunT), getModel("flameGun"), getModel("muzzle"), 2, 30, 30, 160)));
+
 }
 
 void World::drawMap(Shader& render3d, Shader& cubemap, Camera& camera)

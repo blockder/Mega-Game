@@ -189,6 +189,9 @@
     <ClCompile Include="Item.cpp">
       <Filter>Source Files\Game\UI</Filter>
     </ClCompile>
+    <ClCompile Include="Minigun.cpp">
+      <Filter>Source Files\Game\tank</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mesh.h">
@@ -325,6 +328,9 @@
     </ClInclude>
     <ClInclude Include="Item.h">
       <Filter>Header Files\Game\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="Minigun.h">
+      <Filter>Header Files\Game\tank</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

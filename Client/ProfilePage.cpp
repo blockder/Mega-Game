@@ -35,9 +35,13 @@ ProfilePage::ProfilePage(Lobby* lobby, int screenWidth, int screenHeight) : Page
 	models.push_back(Model("pistolGun", "Models/pistolGun.obj", "Textures/blank.png"));
 	models.push_back(Model("lazerGun", "Models/lazerGun.obj", "Textures/blank.png"));
 	models.push_back(Model("sniperGun", "Models/sniperGun.obj", "Textures/blank.png"));
+	models.push_back(Model("minigun", "Models/minigun.obj", "Textures/blank.png"));
+	models.push_back(Model("flameGun", "Models/flameGun.obj", "Textures/blank.png"));
 	models.push_front(Model("base1", "Models/base1.obj", "Textures/blank.png"));
 	models.push_front(Model("base2", "Models/base2.obj", "Textures/blank.png"));
 	models.push_front(Model("base3", "Models/base3.obj", "Textures/blank.png"));
+	models.push_back(Model("base4", "Models/base4.obj", "Textures/blank.png"));
+	models.push_back(Model("base5", "Models/base5.obj", "Textures/blank.png"));
 	
 
 	//set preview
@@ -205,7 +209,7 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 	//guns
 	case 0:
 	{
-		int maxScroll = gunSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		int maxScroll = gunSel.buttons.size() * int(0.45f / 0.1f) - 16;
 		if (scrollGun + deltaScroll >= 0 && scrollGun + deltaScroll <= maxScroll)
 		{
 			scrollGun += deltaScroll;
@@ -217,7 +221,7 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 	//bases
 	case 1:
 	{
-		int maxScroll = baseSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		int maxScroll = baseSel.buttons.size() * int(0.45f / 0.1f) - 16;
 		if (scrollBase + deltaScroll >= 0 && scrollBase + deltaScroll <= maxScroll)
 		{
 			scrollBase += deltaScroll;
@@ -227,7 +231,7 @@ void ProfilePage::selectionScroll(GLFWwindow* window)
 	}
 	case 2:
 	{
-		int maxScroll = colorSel.buttons.size() * int(0.45f / 0.1f) - 17;
+		int maxScroll = colorSel.buttons.size() * int(0.45f / 0.1f) - 14;
 		if (scrollColor + deltaScroll >= 0 && scrollColor + deltaScroll <= maxScroll)
 		{
 			scrollColor += deltaScroll;
@@ -247,11 +251,15 @@ void ProfilePage::createSelectionButtons()
 	createGunButton("sniperGun", "Textures/sniper_icon.png");
 	createGunButton("pistolGun", "Textures/pistol_icon.png");
 	createGunButton("lazerGun", "Textures/lazer_icon.png");
+	createGunButton("minigun", "Textures/minigun_icon.png");
+	createGunButton("flameGun", "Textures/flameGun_icon.png");
 
 	//bases
 	createBaseButton("base1", "Textures/base1_icon.png");
 	createBaseButton("base2", "Textures/base2_icon.png");
 	createBaseButton("base3", "Textures/base3_icon.png");
+	createBaseButton("base4", "Textures/base4_icon.png");
+	createBaseButton("base5", "Textures/base5_icon.png");
 
 	//textures
 	createColorButton(glm::vec3(0.65f, 0.67f, 0.70f));
@@ -262,6 +270,7 @@ void ProfilePage::createSelectionButtons()
 	createColorButton(glm::vec3(0.35f, 0.20f, 0.10f));
 	createColorButton(glm::vec3(0.9f, 0.25f, 0.5f));
 	createColorButton(glm::vec3(0.0, 0.185, 0.0));
+	createColorButton(glm::vec3(0.11, 0.1, 0.1));
 }
 
 void ProfilePage::createColorButton(glm::vec3 color)

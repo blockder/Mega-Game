@@ -41,6 +41,7 @@ void Game::start()
 	world.players.emplace_back(session->user.username, world.getBase(session->user.baseName), world.getGun(session->user.gunName), -1, true, 
 		world.getFlag(session->team), session->user.tankColor);
 
+
 	//send player to server
 	world.players[0].sendTank(*client);
 
@@ -48,6 +49,8 @@ void Game::start()
 	menu = UI(*this);
 	menu.shop.createButtons();
 	
+	//reset gun
+	world.players[0].gun->reset(menu.ammoBar);
 
 
 

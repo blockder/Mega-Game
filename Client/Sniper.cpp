@@ -280,7 +280,7 @@ void Sniper::reset(Bar& ammoBar)
 
 Button Sniper::getUpgradeButton(Item* item)
 {
-	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/buttons.png"), [this, item]() {
+	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/button.png"), [this, item]() {
 		bonusShootDelay += -2;
 		shootDelay += -2;
 		shootDelayTimer.duration = shootDelay;
