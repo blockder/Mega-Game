@@ -157,6 +157,7 @@
     <ClCompile Include="CubeMap.cpp" />
     <ClCompile Include="DeathAnimation.cpp" />
     <ClCompile Include="Flag.cpp" />
+    <ClCompile Include="FlameGun.cpp" />
     <ClCompile Include="Framebuffer.cpp" />
     <ClCompile Include="Game.cpp" />
     <ClCompile Include="Gun.cpp" />
@@ -173,6 +174,7 @@
     <ClCompile Include="Model.cpp" />
     <ClCompile Include="Page.cpp" />
     <ClCompile Include="Partical.cpp" />
+    <ClCompile Include="Partical System.cpp" />
     <ClCompile Include="Pistol.cpp" />
     <ClCompile Include="Profile.cpp" />
     <ClCompile Include="ProfilePage.cpp" />
@@ -205,6 +207,7 @@
     <ClInclude Include="CubeMap.h" />
     <ClInclude Include="DeathAnimation.h" />
     <ClInclude Include="Flag.h" />
+    <ClInclude Include="FlameGun.h" />
     <ClInclude Include="FontChar.h" />
     <ClInclude Include="Framebuffer.h" />
     <ClInclude Include="Game.h" />
@@ -218,6 +221,7 @@
     <ClInclude Include="Minigun.h" />
     <ClInclude Include="Page.h" />
     <ClInclude Include="Partical.h" />
+    <ClInclude Include="Partical System.h" />
     <ClInclude Include="Pistol.h" />
     <ClInclude Include="Profile.h" />
     <ClInclude Include="ProfilePage.h" />
@@ -250,6 +254,8 @@
     <None Include="Shaders\cubeMap.vert" />
     <None Include="Shaders\effect3d.frag" />
     <None Include="Shaders\effect3d.vert" />
+    <None Include="Shaders\partical.frag" />
+    <None Include="Shaders\partical.vert" />
     <None Include="Shaders\render3d.frag" />
     <None Include="Shaders\render3d.vert" />
     <None Include="Shaders\render2d.frag" />

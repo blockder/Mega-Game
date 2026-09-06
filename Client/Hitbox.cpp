@@ -37,60 +37,60 @@ void Hitbox::createHitBox()
 	points.push_back(ltu);
 	points.push_back(rtu);
 	points.push_back(rbu);
-	
-	//front
-	vertices.push_back(Vertex(lbd, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(rbd, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(rbu, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(1, 1)));
 
-	vertices.push_back(Vertex(rbu, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(lbu, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(lbd, glm::vec3(0, 0 ,-1), glm::vec3(1), glm::vec2(0, 0)));
+	//front
+	vertices.push_back(Vertex(lbd, glm::vec3(0, 0, -1), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rbd, glm::vec3(0, 0, -1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rbu, glm::vec3(0, 0, -1), glm::vec2(1, 1)));
+
+	vertices.push_back(Vertex(rbu, glm::vec3(0, 0, -1), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(lbu, glm::vec3(0, 0, -1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(lbd, glm::vec3(0, 0, -1), glm::vec2(0, 0)));
 
 	//back
-	vertices.push_back(Vertex(ltd, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(rtd, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(rtu, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(ltd, glm::vec3(0, 0, 1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rtd, glm::vec3(0, 0, 1), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rtu, glm::vec3(0, 0, 1), glm::vec2(0, 1)));
 
-	vertices.push_back(Vertex(rtu, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(ltu, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(ltd, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rtu, glm::vec3(0, 0, 1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(ltu, glm::vec3(0, 0, 1), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(ltd, glm::vec3(0, 0, 1), glm::vec2(1, 0)));
 
 	//left
-	vertices.push_back(Vertex(ltd, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(lbd, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(lbu, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(ltd, glm::vec3(-1, 0, 0), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(lbd, glm::vec3(-1, 0, 0), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(lbu, glm::vec3(-1, 0, 0), glm::vec2(1, 1)));
 
-	vertices.push_back(Vertex(lbu, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(ltu, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(ltd, glm::vec3(-1, 0, 0), glm::vec3(1), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(lbu, glm::vec3(-1, 0, 0), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(ltu, glm::vec3(-1, 0, 0), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(ltd, glm::vec3(-1, 0, 0), glm::vec2(0, 0)));
 
 	//right
-	vertices.push_back(Vertex(rtd, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(rbd, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(rbu, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(rtd, glm::vec3(1, 0, 0), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rbd, glm::vec3(1, 0, 0), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rbu, glm::vec3(1, 0, 0), glm::vec2(0, 1)));
 
-	vertices.push_back(Vertex(rbu, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(rtu, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(rtd, glm::vec3(1, 0, 0), glm::vec3(1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rbu, glm::vec3(1, 0, 0), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(rtu, glm::vec3(1, 0, 0), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(rtd, glm::vec3(1, 0, 0), glm::vec2(1, 0)));
 
 	//top
-	vertices.push_back(Vertex(lbu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(rbu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(rtu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(lbu, glm::vec3(0, 1, 0), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rbu, glm::vec3(0, 1, 0), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rtu, glm::vec3(0, 1, 0), glm::vec2(1, 1)));
 
-	vertices.push_back(Vertex(rtu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(ltu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(lbu, glm::vec3(0, 1, 0), glm::vec3(1), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rtu, glm::vec3(0, 1, 0), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(ltu, glm::vec3(0, 1, 0), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(lbu, glm::vec3(0, 1, 0), glm::vec2(0, 0)));
 
 	//buttom
-	vertices.push_back(Vertex(lbd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(rbd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(rtd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(lbd, glm::vec3(0, -1, 0), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rbd, glm::vec3(0, -1, 0), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(rtd, glm::vec3(0, -1, 0), glm::vec2(0, 1)));
 
-	vertices.push_back(Vertex(rtd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(ltd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(lbd, glm::vec3(0, -1, 0), glm::vec3(1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(rtd, glm::vec3(0, -1, 0), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(ltd, glm::vec3(0, -1, 0), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(lbd, glm::vec3(0, -1, 0), glm::vec2(1, 0)));
 
 	loadVBO();
 }

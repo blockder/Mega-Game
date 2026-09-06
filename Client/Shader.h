@@ -5,8 +5,10 @@
 #include<sstream>
 #include<fstream>
 #include<iostream>
+#include<vector>
 
 std::string get_file_contents(const char* filename);
+
 
 class Shader
 {
@@ -27,4 +29,5 @@ private:
 
 	// Checks if the different Shaders have compiled properly
 	void compileErrors(unsigned int shader, const char* type);
+
 };

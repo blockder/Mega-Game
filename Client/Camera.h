@@ -15,9 +15,11 @@ class World;
 class Camera
 {
 	friend class CubeMap;
+	friend class Partical;
 public:
 	glm::vec3 location;
 	glm::mat3 rotation;
+	glm::mat3 inverseRotation;
 	bool active;
 	
 	//screen settings
@@ -31,6 +33,7 @@ public:
 
 	glm::mat4 getMatrix();
 
+	void updateState();
 	void setFOV(float FOV);
 	void move(GLFWwindow* window);
 	void move(Tank& player, World& world);
@@ -44,13 +47,14 @@ private:
 	float nearPlane = 0.1f;
 	float farPlane = 100.0f;
 	float FOV = 90.0f;
+	glm::mat4 projection;
+	glm::mat4 movement;
 	float speed = 0.05f;
 
 	//shake effect
 	Timer shakeTimer;
-	int stepI;
 	unsigned int stepAmount = 15;
-	std::vector<Interpolator> shakeSteps;
+	Interpolator shakeSteps;
 	void createSteps();
 
 };

@@ -2,10 +2,10 @@
 
 out vec4 FragColor;
 
-in vec3 color;
+
 in vec3 texCoord;
 
-
+uniform vec3 color;
 uniform samplerCube texUnit;
 uniform float opacity;
 

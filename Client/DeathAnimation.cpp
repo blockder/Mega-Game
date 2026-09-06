@@ -151,7 +151,7 @@ void DeathAnimation::deathAnimation(float tickRatio)
 	//invulnerable duration
 	if (invulDuration.time > 0)
 	{
-		glm::vec3 color = Interpolator::toVec(deathColor.start);
+		glm::vec3 color = Interpolator::toVec(deathColor.lerp(0));
 		tank->base.model.setColor(color);
 		tank->gun->model.setColor(color);
 		tank->base.model.setOpacity(0.5);

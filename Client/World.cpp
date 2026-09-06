@@ -10,6 +10,7 @@
 #include"Lazer.h"
 #include"Sniper.h"
 #include"Minigun.h"
+#include"FlameGun.h"
 #include"Camera.h"
 
 
@@ -77,7 +78,7 @@ void World::initialize(float aspectRatio)
 	Transform pistolT(glm::vec3(0, 0.23 + yoffset, -0.15), Quaternion());
 	Hitbox pistolH(pistolT.position, 0.45, 0.25, 0.6, "Textures/blank.png");
 	pistolH.setOpacity(0.5);
-	//guns.push_back(std::make_unique<Pistol>(Pistol(Collider(pistolH, pistolT), getModel("pistolGun"), getModel("muzzle"), 2, 5, 8, 30)));
+	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(pistolH, pistolT), getModel("pistolGun"), getModel("muzzle"), 2, 5, 8, 30)));
 
 	Transform lazerT(glm::vec3(0, 0.3 + yoffset, -0.5), Quaternion());
 	Hitbox lazerH(lazerT.position, 0.95, 0.3, 1.1, "Textures/blank.png");
@@ -99,7 +100,7 @@ void World::initialize(float aspectRatio)
 	Transform flameGunT(glm::vec3(0, 0.45 + yoffset, 0), Quaternion());
 	Hitbox flameGunH(flameGunT.position, 1.0, 0.45, 1.5, "Textures/blank.png");
 	flameGunH.setOpacity(0.5);
-	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(flameGunH, flameGunT), getModel("flameGun"), getModel("muzzle"), 2, 30, 30, 160)));
+	guns.push_back(std::make_unique<FlameGun>(FlameGun(Collider(flameGunH, flameGunT), getModel("flameGun"), 2, 250, 20)));
 
 }
 

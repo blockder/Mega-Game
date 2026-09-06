@@ -4,33 +4,56 @@
 Interpolator::Interpolator()
 {
 	t = 0;
-	size = 0;
+	valueSize = 0;
 }
 Interpolator::Interpolator(float start, float end) : Interpolator()
 {
-	size = 1;
-	this->start.push_back(start);
-	this->end.push_back(end);
+	valueSize = 1;
+	addValue(start, 0);
+	addValue(end, 1);
+	
 }
-
 Interpolator::Interpolator(glm::vec3 start, glm::vec3 end) : Interpolator()
 {
-	size = 3;
-	setArray(this->start, start);
-	setArray(this->end, end);
+	valueSize = 3;
+	addValue(start, 0);
+	addValue(end, 1);
 }
 Interpolator::Interpolator(Quaternion start, Quaternion end) : Interpolator()
 {
-	size = 4;
-	setArray(this->start, start);
-	setArray(this->end, end);
+	valueSize = 4;
+	addValue(makeArray(start), 0);
+	addValue(makeArray(end), 1);
 }
-
 Interpolator::Interpolator(glm::mat3 start, glm::mat3 end) : Interpolator()
 {
-	size = 9;
-	setArray(this->start, start);
-	setArray(this->end, end);
+	valueSize = 9;
+	addValue(makeArray(start), 0);
+	addValue(makeArray(end), 1);
+}
+
+void Interpolator::addValue(std::vector<float> value, float t)
+{
+	//insert position to array
+	value.insert(value.begin(), t);
+
+	//find where to insert
+	bool inside = false;
+	for (int i = 0; i < values.size(); i++)
+	{
+		if (t < values[i][0])
+		{
+			values.insert(values.begin() + i, value);
+			inside = true;
+			break;
+		}
+	}
+	if(!inside)
+	{
+		values.push_back(value); 
+		inside = true;
+	}
+
 }
 
 std::vector<float> Interpolator::interpolate(float step)
@@ -46,39 +69,66 @@ std::vector<float> Interpolator::interpolate(float step)
 
 std::vector<float> Interpolator::lerp(float t)
 {
-	std::vector<float> state;
+	std::vector<float> output;
+	output.reserve(valueSize);
 
 	//set t
 	t = glm::clamp(t, 0.0f, 1.0f);
 
-	//interpolate
-	for (int i = 0; i < size; i++)
+	//find start and end values
+	int i = 0;
+	for (; i < values.size()-1; i++)
 	{
-		state.push_back(end[i] * t + start[i] * (1 - t));
+		if (t < values[i][0])
+			break;
 	}
-	return state;
+	std::vector<float>& start = values[i - 1];
+	std::vector<float>& end = values[i];
+
+	//interpolate
+	//adjust t
+	t = (t - start[0]) / (end[0] - start[0]);
+	for (int i = 1; i < valueSize + 1; i++)
+	{
+		output.emplace_back(end[i] * t + start[i] * (1 - t));
+	}
+	return output;
 }
 
-void Interpolator::setArray(std::vector<float>& array, glm::vec3 vec)
+void Interpolator::addValue(float value, float t)
 {
-	array.clear();
+	addValue(std::vector<float>{ value }, t);
+}
+
+void Interpolator::addValue(glm::vec3 value, float t)
+{
+	addValue(makeArray(value), t);
+}
+
+
+
+std::vector<float> Interpolator::makeArray(glm::vec3 vec)
+{
+	std::vector<float> array;
 	array.push_back(vec.x);
 	array.push_back(vec.y);
 	array.push_back(vec.z);
+	return array;
 }
 
-void Interpolator::setArray(std::vector<float>& array, Quaternion quat)
+std::vector<float> Interpolator::makeArray(Quaternion quat)
 {
-	array.clear();
+	std::vector<float> array;
 	array.push_back(quat.w);
 	array.push_back(quat.i);
 	array.push_back(quat.j);
 	array.push_back(quat.k);
+	return array;
 }
 
-void Interpolator::setArray(std::vector<float>& array, glm::mat3 mat)
+std::vector<float> Interpolator::makeArray(glm::mat3 mat)
 {
-	array.clear();
+	std::vector<float> array;
 	array.push_back(mat[0].x);
 	array.push_back(mat[0].y);
 	array.push_back(mat[0].z);
@@ -88,6 +138,7 @@ void Interpolator::setArray(std::vector<float>& array, glm::mat3 mat)
 	array.push_back(mat[2].x);
 	array.push_back(mat[2].y);
 	array.push_back(mat[2].z);
+	return array;
 }
 
 glm::vec3 Interpolator::toVec(std::vector<float> array)

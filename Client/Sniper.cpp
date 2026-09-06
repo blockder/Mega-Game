@@ -37,12 +37,12 @@ std::unique_ptr<Gun> Sniper::clone()
 void Sniper::setCrossHair(float aspectRatio)
 {
 	bigCrosshair.setScale(aspectRatio, 1);
-	bigCrosshair.setUVScale(aspectRatio, 1);
+	bigCrosshair.setUV(glm::vec2(aspectRatio, 1), glm::vec2(-aspectRatio/2 + 0.5, 0));
 
 	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
-void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera)
+void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera)
 {
 	//aim mode
 	if (aimMode)
@@ -113,7 +113,9 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 		{
 			if (ableToShoot)
 			{
-				Interpolator::setArray(camPos.end, model.center);
+				std::vector<float> camEnd = Interpolator::makeArray(collider.hitbox.center);
+				camEnd.insert(camEnd.begin(), 1);
+				camPos.values[1] = camEnd;
 				float step = 1 * time;
 				camera.location = Interpolator::toVec(camPos.interpolate(step));
 				camera.rotation = Interpolator::toMat3(camRot.interpolate(step));
@@ -180,7 +182,7 @@ void Sniper::fire(Game& game)
 	markPlayers(game.world, reload.time == 0 && shootDelayTimer.time == 0);
 
 	//ultimate load
-	if (ultimateBar.getProgress() < 1)
+	if (ultimateBar.t < 1)
 	{
 		ultimateBar.addProgress(1.0 / 1200);
 	}
@@ -193,7 +195,7 @@ void Sniper::fire(Game& game)
 		}
 		return;
 	}
-	if (ultimateBar.getProgress() == 1 && !ultimateActive)
+	if (ultimateBar.t == 1 && !ultimateActive)
 	{
 		ultimateIcon.setColor(glm::vec3(1.0f));
 		if (glfwGetKey(game.window, GLFW_KEY_R) == GLFW_PRESS)

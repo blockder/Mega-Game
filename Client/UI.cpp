@@ -14,8 +14,8 @@ UI::UI(Game& game)
 	tab.updatePlayerlist();
 
 	//create bars
-	hpBar = Bar(glm::vec2(0, -0.8), 0.8, 0.04, glm::vec3(1, 0, 0));
-	ammoBar = Bar(glm::vec2(0, -0.9), 0.8, 0.04, glm::vec3(0, 1, 0));
+	hpBar = Bar(glm::vec2(0, -0.8), 0.8 * aspectRatio, 0.04, glm::vec3(1, 0, 0));
+	ammoBar = Bar(glm::vec2(0, -0.9), 0.8 * aspectRatio, 0.04, glm::vec3(0, 1, 0));
 
 	//create shop
 	shop = Shop(&game);

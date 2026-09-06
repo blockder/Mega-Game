@@ -4,10 +4,9 @@ out vec4 FragColor;
 
 in vec3 position;
 in vec3 normal;
-in vec3 color;
 in vec2 texCoord;
 
-uniform vec3 cameraLoc;
+uniform vec3 color;
 uniform sampler2D texUnit;
 uniform float opacity;
 

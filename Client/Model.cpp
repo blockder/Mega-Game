@@ -303,7 +303,7 @@ Vertex Model::readFace(std::string face, std::vector<glm::vec3>& normals, std::v
 	glm::vec3 v = points[std::stoi(v_vt_vn[0]) - 1];
 	glm::vec2 vt = texCoord[std::stoi(v_vt_vn[1]) - 1];
 	glm::vec3 vn = normals[std::stoi(v_vt_vn[2]) - 1];
-	return Vertex(v, vn, glm::vec3(1), vt);
+	return Vertex(v, vn, vt);
 }
 
 

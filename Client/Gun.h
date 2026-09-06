@@ -5,7 +5,6 @@
 #include"Message.h"
 #include"Client.h"
 #include"Packets.h"
-#include"Timer.h"
 #include"Interpolator.h"
 #include<functional>
 
@@ -26,6 +25,7 @@ enum class GunType
 	lazer,
 	sniper,
 	Minigun,
+	flame,
 
 };
 class Gun
@@ -40,10 +40,12 @@ public:
 
 	//virtual functions
 	virtual std::unique_ptr<Gun> clone() = 0;
-	virtual void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera);
+	virtual void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera);
 	virtual void startAnimation() = 0;
 	virtual void Animation(Bar& ammoBar, float tickRatio) = 0;
 	virtual void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera);
+	virtual void updateCenter(Tank& tank);
+	virtual void updateRotation(Tank& tank);
 	virtual void fire(Game& game) = 0;
 	virtual void reset(Bar& ammoBar) = 0;
 	virtual Item getUpgradeItem() = 0;

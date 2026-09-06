@@ -28,7 +28,7 @@ public:
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);
 	glm::vec3 getColor();
-	void setUVScale(float width, float height);
+	void setUV(glm::vec2 scale, glm::vec2 offset);
 	void setTexture(GLuint textureId);
 	GLuint getTexture();
 	static GLuint loadTexture(const char* file);
@@ -46,4 +46,5 @@ private:
 	GLuint VBO;
 	GLuint VAO;
 	GLuint Texture;
+	glm::vec3 color;
 };

@@ -28,7 +28,7 @@ void Collision::applyCollision()
 }
 
 
-bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2)
+bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact)
 {
 	//sphere check
 	float radious1 = mesh1.getRadious();
@@ -44,6 +44,8 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2)
 	if (!SAT(mesh1, mesh2, normal, penetration))
 		return false;
 	
+	if (!generateContact)
+		return true;
 
 	//find points inside r1 and r2
 	std::vector<glm::vec3> insideM1 = pointsInsideBody(mesh1, mesh2);
@@ -68,7 +70,7 @@ bool Collision::inside(RigidBody& r1, RigidBody& r2)
 	{
 		for (Collider* collider2 : r2.geometry)
 		{
-			if (inside(&r1, collider1->hitbox, &r2, collider2->hitbox))
+			if (inside(&r1, collider1->hitbox, &r2, collider2->hitbox, true))
 				collide = true;
 		}
 	}

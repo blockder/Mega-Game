@@ -128,6 +128,10 @@ void Shader::Delete()
 	glDeleteProgram(id);
 }
 
+
+
+
+
 // Checks if the different Shaders have compiled properly
 void Shader::compileErrors(unsigned int shader, const char* type)
 {

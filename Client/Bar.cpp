@@ -29,10 +29,7 @@ void Bar::addProgress(float step)
 	setProgress(t + step);
 }
 
-float Bar::getProgress()
-{
-	return t;
-}
+
 void Bar::progress()
 {
 	if (t == 0 && speed < 0 || t == 1 && speed > 0)

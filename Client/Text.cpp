@@ -64,11 +64,12 @@ void Text::draw(Shader& render2d, float aspectRatio)
 void Text::draw(Shader& effect3d, Camera& camera)
 {
 	//calculate center of partical in view space
-	glm::vec3 centerView = glm::inverse(camera.rotation) * (center - camera.location);
+	glm::vec3 centerView = camera.inverseRotation * (center - camera.location);
 
 	//calculate camera movement and projection
 	Camera temp = camera;
 	temp.rotation = glm::mat3(1);
+	temp.inverseRotation = glm::mat3(1);
 	temp.location = center - centerView;
 
 	for (Partical& c : array)

@@ -46,12 +46,12 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 
 }
 
-void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera)
+void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera)
 {
 	if (render)
 	{
 		base.model.draw(render3d, camera);
-		gun->draw(render3d, effect, render2d, camera);
+		gun->draw(render3d, effect, render2d, partical, camera);
 		//base.collider.hitbox.draw(render3d, camera);
 		//gun->collider.hitbox.draw(render3d, camera);
 
@@ -63,7 +63,7 @@ void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& came
 		Sniper* sniper = (Sniper*)(gun.get());
 		if (sniper->aimMode)
 		{
-			gun->draw(render3d, effect, render2d, camera);
+			gun->draw(render3d, effect, render2d, partical, camera);
 		}
 	}
 }
@@ -84,7 +84,7 @@ void Tank::setCenter(glm::vec3 center)
 	damageHitbox.center = base.collider.hitbox.center + glm::vec3(0, gun->collider.hitbox.height + extraHeight, 0);
 	glm::vec3 modelCenter = base.collider.hitbox.center + physics.rotation.rotate(glm::vec3(0, 1, 0) * base.collider.hitbox.height);
 	base.model.center = modelCenter;
-	gun->model.center = modelCenter;
+	gun->updateCenter(*this);
 	
 	nameTag.setPos(center + physics.rotation.rotate(glm::vec3(0,1,0)) * 2.5f);
 }
@@ -94,7 +94,7 @@ void Tank::setRotation(Quaternion rotation)
 	physics.updateGeometry();
 	damageHitbox.rotation = rotation;
 	base.model.rotation = rotation;
-	gun->model.rotation = rotation * gun->rotation;
+	gun->updateRotation(*this);
 }
 void Tank::movement(GLFWwindow* window, float time, Camera& camera, World& world)
 {
@@ -147,7 +147,7 @@ void Tank::sendMovement(Network::Client& client)
 	output.addSimple(id);
 	output.add("movement");
 	output.addSimple(bodyState);
-	output.addSimple(gun->model.rotation);
+	output.addSimple(gun->rotation);
 	output.addSimple(gun->collider.hitbox.center);
 	output.addSimple(base.collider.hitbox.center);
 	client.addUpdate(output);
@@ -157,17 +157,17 @@ void Tank::sendMovement(Network::Client& client)
 
 void Tank::interpolate(float step)
 {
-	if (tsPos.size == 0 || tsRot.size == 0 || tsTopRot.size == 0)
+	if (tsPos.valueSize == 0 || tsRot.valueSize == 0 || tsGunRot.valueSize == 0)
 		return;
 
 	//interpolate
 	glm::vec3 pos = Interpolator::toVec(tsPos.interpolate(step));
 	Quaternion rotation = Interpolator::toQuat(tsRot.interpolate(step));
-	Quaternion topRotation = Interpolator::toQuat(tsTopRot.interpolate(step));
+	Quaternion gunRotation = Interpolator::toQuat(tsGunRot.interpolate(step));
 
+	gun->rotation = gunRotation;
 	setCenter(pos);
 	setRotation(rotation);
-	gun->model.rotation = topRotation;
 
 }
 

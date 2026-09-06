@@ -12,7 +12,7 @@ Gun::Gun(Collider colldier, Model gunModel, GunType type, float turnAngle)
 	
 }
 
-void Gun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera)
+void Gun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
 	model.draw(render3d, camera);
 }
@@ -29,6 +29,18 @@ void Gun::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera)
 		rotation = Quaternion(localUp, -turnAngle * time) * rotation;
 	}
 }
+
+void Gun::updateCenter(Tank& tank)
+{
+	model.center = tank.base.collider.hitbox.center + tank.physics.rotation.rotate(glm::vec3(0, 1, 0) * tank.base.collider.hitbox.height);
+}
+
+void Gun::updateRotation(Tank& tank)
+{
+	model.rotation = tank.physics.rotation * rotation;
+}
+
+
 
 void Gun::sendBullet(Network::Client& client, int id, glm::vec3 loc, glm::vec3 ray, float damage)
 {

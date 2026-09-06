@@ -3,6 +3,7 @@
 #include"Collision.h"
 #include"Text.h"
 #include"EngineMath.h"
+#include<chrono>
 
 
 Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
@@ -25,6 +26,7 @@ void Game::start()
 	glEnable(GL_DEPTH_TEST);
 	glStencilMask(0xFF);
 	glStencilOp(GL_KEEP, GL_REPLACE, GL_REPLACE);
+	glStencilFunc(GL_ALWAYS, 1, 0x00);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -68,14 +70,14 @@ int Game::enter()
 	//on enter
 	start();
 
-	
 
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
 	Shader render3d("Shaders/render3d.vert", "Shaders/render3d.frag");
 	Shader effect3d("Shaders/effect3d.vert", "Shaders/effect3d.frag");
 	Shader cubemap("Shaders/cubeMap.vert", "Shaders/cubeMap.frag");
-	
+	Shader partical("Shaders/partical.vert", "Shaders/partical.frag");
+
 
 	
 	
@@ -108,7 +110,7 @@ int Game::enter()
 			prevFrame = currentTime;
 			fpsCounter++;
 			frameTick(1.0 / FPS);
-			draw(render3d, render2d, effect3d, cubemap);
+			draw(render3d, render2d, effect3d, cubemap, partical);
 		}
 
 		glfwPollEvents();
@@ -189,10 +191,11 @@ void Game::frameTick(float time)
 	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
 	for (int& i : chunkList)
 	{
-		bool collideBase = Collision::inside(&player.physics, player.base.collider.hitbox, nullptr, world.collisionMap[i]);
+		bool collideBase = Collision::inside(&player.physics, player.base.collider.hitbox, nullptr, world.collisionMap[i], true);
 		//bool collideTop = Collision::inside(&player.physics, player.gun->collider.hitbox, nullptr, world.collisionMap[i]);
 		
 	}
+	
 
 
 	if (player.health > 0)
@@ -216,17 +219,21 @@ void Game::frameTick(float time)
 
 	} 
 
+	
 
+	
 
 	//update team flags
 	world.updateFlags();
 
 	//collision resolution
 	Collision::applyCollision();
-
-	camera.move(player, world);
-	//camera.move(window);
 	
+
+
+	//camera.move(player, world);
+	camera.move(window);
+	camera.updateState();
 
 	//UI
 	if(player.health > 0)
@@ -235,7 +242,7 @@ void Game::frameTick(float time)
 	
 }
 
-void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cubemap)
+void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cubemap, Shader& partical)
 {
 	// Clean buffers
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
@@ -251,7 +258,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 	for (Tank& player : world.players)
 	{
 		
-		player.draw(render3d, effect3d, render2d, camera);
+		player.draw(render3d, effect3d, render2d, partical, camera);
 		player.drawOutline(effect3d, camera, !xrayMode);
 
 		if(player.health > 0 && player.id != world.myId)
@@ -266,6 +273,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 
 	//transparent objects**
 	glDepthMask(GL_FALSE);
+
 
 	//draw tab
 	if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
@@ -416,7 +424,7 @@ void Game::handleUpdates(Message& updates)
 			{
 				//read message
 				Packet::BodyState bodyState = update.readSimple<Packet::BodyState>();
-				Quaternion topRotation = update.readSimple<Quaternion>();
+				Quaternion gunRot = update.readSimple<Quaternion>();
 
 				//check if it's main player
 				Tank& player = world.getPlayer(id);
@@ -425,7 +433,7 @@ void Game::handleUpdates(Message& updates)
 
 				player.tsPos = Interpolator(player.physics.center, bodyState.position);
 				player.tsRot = Interpolator(player.physics.rotation, bodyState.rotation);
-				player.tsTopRot = Interpolator(player.gun->model.rotation, topRotation);
+				player.tsGunRot = Interpolator(player.gun->rotation, gunRot);
 
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;

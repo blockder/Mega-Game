@@ -15,20 +15,21 @@ Camera::Camera(int screenWidth, int screenHeight)
 {
 	location = glm::vec3(0);
 	rotation = glm::mat3(1);
+	inverseRotation = glm::mat3(1);
 	this->screenWidth = screenWidth;
 	this->screenHeight = screenHeight;
 	aspectRatio = (float)screenWidth / screenHeight;
 	active = true;
+	projection = glm::perspective(FOV, aspectRatio, nearPlane, farPlane);
 	shakeTimer = Timer(45);
 	shakeTimer.time = 0;
 	createSteps();
+	updateState();
 }
 
 glm::mat4 Camera::getMatrix()
 {
-	glm::mat4 cameraMovement = glm::translate(glm::mat4(1), location);
-	glm::mat4 view = glm::inverse(cameraMovement * glm::mat4(rotation));
-	glm::mat4 projection = glm::perspective(FOV, aspectRatio, nearPlane, farPlane);
+	glm::mat4 view = glm::mat4(inverseRotation) * movement;
 	return projection * view;
 }
 
@@ -74,6 +75,7 @@ void Camera::move(GLFWwindow* window)
 	
 	//reset the cursor
 	resetMouse(window);
+
 }
 void Camera::move(Tank& player, World& world)
 {
@@ -97,6 +99,7 @@ void Camera::move(Tank& player, World& world)
 	glm::mat3 globalRot = glm::mat3(right, up, localFront);
 	glm::mat3 localRot = glm::mat3(glm::rotate(glm::mat4(1), -0.8f, glm::vec3(1, 0, 0)));
 	rotation = globalRot * localRot;
+	
 
 	//ray cast
 	glm::vec3 hit;
@@ -112,11 +115,14 @@ void Camera::move(Tank& player, World& world)
 		shake();
 	}
 
+
+
 }
 
 void Camera::setFOV(float FOV)
 {
 	this->FOV = FOV;
+	projection = glm::perspective(FOV, aspectRatio, nearPlane, farPlane);
 }
 
 
@@ -141,40 +147,35 @@ glm::vec3 Camera::rayCast(glm::vec2 mouse)
 	ray = rotation * ray;
 	return ray;
 }
+void Camera::updateState()
+{
+	inverseRotation = glm::inverse(rotation);
+	movement = glm::translate(glm::mat4(1), -location);
+}
 void Camera::createSteps()
 {
-	shakeSteps.clear();
-	stepI = 0;
+	shakeSteps = Interpolator(glm::vec3(0), glm::vec3(0));
 	for(int i = 0; i< stepAmount; i++)
 	{
 		int x = std::rand() % 101 - 50;
 		int y = std::rand() % 101 - 50;
 		int z = std::rand() % 101 - 50;
-		glm::vec3 endStep(x, y, z);
-		endStep = glm::normalize(endStep);
+		glm::vec3 step(x, y, z);
+		step = glm::normalize(step);
 		int length = std::rand() % 8 + 3;
-		endStep *= 0.5 / length;
-		glm::vec3 startStep = glm::vec3(0);
-		if (i > 0)
-			startStep = Interpolator::toVec(shakeSteps[i - 1].end);
-		shakeSteps.push_back(Interpolator(startStep, endStep));
+		step *= 0.5 / length;
+		shakeSteps.addValue(step, (float)i / stepAmount);
 	}
 }
 void Camera::shake()
 {
 	if (shakeTimer.step())
 	{
-		location += Interpolator::toVec(shakeSteps[stepI].interpolate(float(stepAmount) / shakeTimer.duration));
-		if (shakeSteps[stepI].t == 1)
-		{
-			shakeSteps[stepI].t = 0;
-			stepI++;
-		}
+		location += Interpolator::toVec(shakeSteps.interpolate(1.0 / shakeTimer.duration));
 	}
 	else
 	{
 		shakeTimer.reset();
-		stepI = 0;
 		createSteps();
 	}
 }

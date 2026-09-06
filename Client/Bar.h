@@ -9,6 +9,7 @@ public:
 	float height;
 	Square square;
 	float speed;
+	float t;
 
 	Bar() = default;
 	Bar(glm::vec2 center, float width, float height, glm::vec3 color);
@@ -16,9 +17,7 @@ public:
 	void draw(Shader& shaderProgram, float aspectRatio);
 	void setProgress(float t);
 	void addProgress(float step);
-	float getProgress();
 	void progress();
 
-private:
-	float t;
+
 };

@@ -44,7 +44,7 @@ public:
 	//lerp
 	Interpolator tsPos;
 	Interpolator tsRot;
-	Interpolator tsTopRot;
+	Interpolator tsGunRot;
 
 	//game stats
 	unsigned int killCount;
@@ -55,7 +55,7 @@ public:
 
 	void setCenter(glm::vec3 center);
 	void setRotation(Quaternion rotation);
-	void draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera);
+	void draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera);
 	void drawOutline(Shader& effect3d, Camera& camera, bool xray);
 	void movement(GLFWwindow* window, float time, Camera& camera, World& world);
 	void interpolate(float step);

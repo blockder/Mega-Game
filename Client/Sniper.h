@@ -20,7 +20,7 @@ public:
 	std::unique_ptr<Gun> clone() override;
 	void setCrossHair(float aspectRatio);
 
-	void draw(Shader& render3d, Shader& effect, Shader& render2d, Camera& camera) override;
+	void draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera) override;
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
 	void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera) override;

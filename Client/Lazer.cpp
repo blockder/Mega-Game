@@ -18,7 +18,11 @@ Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float
 	reload.time = 0;
 	this->shootDelay = Timer(shootDelay);
 	this->shootDelay.time = 0;
+	changeColor = Interpolator(glm::vec3(1.0f, 0.25f, 0.0f), glm::vec3(1));
+	changeColor.addValue(glm::vec3(0.0f, 0.8f, 1.0f), 0.5);
+	changeColor.t = 1;
 	fade = Interpolator(1, 0);
+	fade.addValue(1, 0.5);
 	fade.t = 1;
 }
 
@@ -55,7 +59,7 @@ void Lazer::fire(Game& game)
 	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), damage);
 }
 
-void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera)
+void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
 	model.draw(render3d, camera);
 
@@ -67,10 +71,8 @@ void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& c
 
 void Lazer::startAnimation()
 {
-	animationPhase = 1;
-	changeColor = Interpolator(glm::vec3(1.0f, 0.25f, 0.0f), glm::vec3(0.0f, 0.8f, 1.0f));
+	changeColor.t = 0;
 	fade.t = 0;
-	lazer.setOpacity(1);
 	setLength();
 
 	//transform
@@ -112,27 +114,19 @@ void Lazer::setLength()
 
 void Lazer::lazerAnimation(float tickRatio)
 {
+	//calculate step
+	float step = 1.0 / 15 / tickRatio;
+	if (changeColor.t > 0.5f)
+		step /= 1.5;
 
 	//change color
-	float step = 1.0 / 15 / tickRatio;
-	if (animationPhase == 2)
-		step /= 1.5;
 	glm::vec3 color = Interpolator::toVec(changeColor.interpolate(step));
 	lazer.setColor(color);
 
-	//switch to second phase
-	if (animationPhase == 1 && changeColor.t == 1)
-	{
-		changeColor = Interpolator(Interpolator::toVec(changeColor.end), glm::vec3(1));
-		animationPhase = 2;
-	}
-
 	//change opacity
-	if (animationPhase == 2)
-	{
-		float opacity = fade.interpolate(step)[0];
-		lazer.setOpacity(opacity);
-	}
+	float opacity = fade.interpolate(step)[0];
+	lazer.setOpacity(opacity);
+	
 }
 
 void Lazer::reset(Bar& ammoBar)

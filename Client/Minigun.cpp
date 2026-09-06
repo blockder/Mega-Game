@@ -25,9 +25,9 @@ std::unique_ptr<Gun> Minigun::clone()
 	return std::make_unique<Minigun>(*this);
 }
 
-void Minigun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Camera& camera)
+void Minigun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
-	Gun::draw(render3d, effect3d, render2d, camera);
+	Gun::draw(render3d, effect3d, render2d, partical,  camera);
 
 	//draw muzzle flash
 	if (flashScale.t < 1)
@@ -133,6 +133,7 @@ void Minigun::muzzleFlash_animation(float tickRatio)
 	float step = 1.0 / 2 / tickRatio;
 	muzzleFlash.scale = flashScale.interpolate(step)[0] * glm::vec3(1.0, 1.0, 0.5) * 3.0f;
 }
+
 Item Minigun::getUpgradeItem()
 {
 	return Item(5 ,5);

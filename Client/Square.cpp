@@ -3,22 +3,16 @@
 #include<glm/gtc/matrix_transform.hpp>
 #include<glm/gtc/type_ptr.hpp>
 
-Square::Square(glm::vec3 center, float width, float height, const char* texture) : Mesh(texture)
+Square::Square(glm::vec3 center, float width, float height, const char* texture) 
+	: Square(center, width, height, Mesh::loadTexture(texture))
 {
-	this->center = center;
-	setScale(width, height);
-
-	createSquare();
-
-	loadVBO();
+	
 }
 
 Square::Square(glm::vec3 center, float width, float height, GLuint texture) : Mesh(texture)
 {
 	this->center = center;
-	this->width = width;
-	this->height = height;
-	this->scale = glm::vec3(width, height, 0);
+	setScale(width, height);
 
 	createSquare();
 
@@ -39,14 +33,14 @@ void Square::createSquare()
 	points.push_back(bl);
 
 	//triangle1
-	vertices.push_back(Vertex(tl, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 1)));
-	vertices.push_back(Vertex(tr, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 1)));
-	vertices.push_back(Vertex(br, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(tl, glm::vec3(0, 0, 1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(tr, glm::vec3(0, 0, 1), glm::vec2(1, 1)));
+	vertices.push_back(Vertex(br, glm::vec3(0, 0, 1), glm::vec2(1, 0)));
 
 	//triangle2
-	vertices.push_back(Vertex(br, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(1, 0)));
-	vertices.push_back(Vertex(bl, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 0)));
-	vertices.push_back(Vertex(tl, glm::vec3(0, 0, 1), glm::vec3(1), glm::vec2(0, 1)));
+	vertices.push_back(Vertex(br, glm::vec3(0, 0, 1), glm::vec2(1, 0)));
+	vertices.push_back(Vertex(bl, glm::vec3(0, 0, 1), glm::vec2(0, 0)));
+	vertices.push_back(Vertex(tl, glm::vec3(0, 0, 1), glm::vec2(0, 1)));
 }
 
 void Square::draw(Shader& shaderProgram, float aspectRatio)
@@ -55,7 +49,7 @@ void Square::draw(Shader& shaderProgram, float aspectRatio)
 	shaderProgram.Active();
 
 	//send aspectRatio
-	glUniform1f(glGetUniformLocation(shaderProgram.id, "aspectRatio"), 1/aspectRatio);
+	glUniform1f(glGetUniformLocation(shaderProgram.id, "aspectRatio"), 1 / aspectRatio);
 
 	Mesh::draw(shaderProgram);
 	glDepthFunc(GL_LESS);

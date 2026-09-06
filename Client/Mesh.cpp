@@ -5,45 +5,16 @@
 #include"EngineMath.h"
 
 
-Mesh::Mesh(const char* texture)
+Mesh::Mesh(const char* texture) : Mesh(loadTexture(texture))
 {
-	center = glm::vec3(0);
-	scale = glm::vec3(1);
 
-	//create VAO, and VBO
-	glCreateVertexArrays(1, &VAO);
-	glCreateBuffers(1, &VBO);
-
-	//connect VBO to VAO
-	glVertexArrayVertexBuffer(VAO, 0, VBO, 0, sizeof(Vertex)); //connects VBO to buffer-slot 0 in VAO
-
-	//set layouts
-	glEnableVertexArrayAttrib(VAO, 0);													//positions
-	glVertexArrayAttribFormat(VAO, 0, 3, GL_FLOAT, GL_FALSE, (GLuint)0);
-
-	glEnableVertexArrayAttrib(VAO, 1);													//normals
-	glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, (GLuint)3 * sizeof(float));
-
-	glEnableVertexArrayAttrib(VAO, 2);													//colors
-	glVertexArrayAttribFormat(VAO, 2, 3, GL_FLOAT, GL_FALSE, (GLuint)6 * sizeof(float));
-
-	glEnableVertexArrayAttrib(VAO, 3);													//texCoord
-	glVertexArrayAttribFormat(VAO, 3, 2, GL_FLOAT, GL_FALSE, (GLuint)9 * sizeof(float));
-
-	//assign layouts to buffer 0 
-	glVertexArrayAttribBinding(VAO, 0, 0);
-	glVertexArrayAttribBinding(VAO, 1, 0);
-	glVertexArrayAttribBinding(VAO, 2, 0);
-	glVertexArrayAttribBinding(VAO, 3, 0);
-
-	//create texture
-	this->Texture = loadTexture(texture);
 }
 
 Mesh::Mesh(GLuint texture)
 {
 	center = glm::vec3(0);
 	scale = glm::vec3(1);
+	color = glm::vec3(1);
 
 	//create VAO, and VBO
 	glCreateVertexArrays(1, &VAO);
@@ -59,17 +30,14 @@ Mesh::Mesh(GLuint texture)
 	glEnableVertexArrayAttrib(VAO, 1);													//normals
 	glVertexArrayAttribFormat(VAO, 1, 3, GL_FLOAT, GL_FALSE, (GLuint)3 * sizeof(float));
 
-	glEnableVertexArrayAttrib(VAO, 2);													//colors
-	glVertexArrayAttribFormat(VAO, 2, 3, GL_FLOAT, GL_FALSE, (GLuint)6 * sizeof(float));
-
-	glEnableVertexArrayAttrib(VAO, 3);													//texCoord
-	glVertexArrayAttribFormat(VAO, 3, 2, GL_FLOAT, GL_FALSE, (GLuint)9 * sizeof(float));
+	glEnableVertexArrayAttrib(VAO, 2);													//texCoord
+	glVertexArrayAttribFormat(VAO, 2, 2, GL_FLOAT, GL_FALSE, (GLuint)6 * sizeof(float));
 
 	//assign layouts to buffer 0 
 	glVertexArrayAttribBinding(VAO, 0, 0);
 	glVertexArrayAttribBinding(VAO, 1, 0);
 	glVertexArrayAttribBinding(VAO, 2, 0);
-	glVertexArrayAttribBinding(VAO, 3, 0);
+
 
 	this->Texture = texture;
 }
@@ -88,6 +56,9 @@ void Mesh::draw(Shader& shaderProgram)
 
 	//send texture to shader
 	glUniform1i(glGetUniformLocation(shaderProgram.id, "texUnit"), textureUnit);
+
+	//send color to shader
+	glUniform3fv(glGetUniformLocation(shaderProgram.id, "color"), 1, glm::value_ptr(color));
 
 	//send opacity to shader
 	glUniform1f(glGetUniformLocation(shaderProgram.id, "opacity"), opacity);
@@ -180,33 +151,24 @@ glm::vec3 Mesh::worldSpace(glm::vec3 point)
 
 void Mesh::setColor(glm::vec3 color)
 {
-	for (Vertex& vertex : vertices)
-	{
-		vertex.color = color;
-	}
-	loadVBO();
+	this->color = color;
 }
 
 glm::vec3 Mesh::getColor()
 {
-	return vertices[0].color;
+	return color;
 }
 
 void Mesh::setOpacity(float opacity)
 {
 	this->opacity = opacity;
 }
-void Mesh::setUVScale(float width, float height)
+void Mesh::setUV(glm::vec2 scale, glm::vec2 offset)
 {
 	for (Vertex& vertex : vertices)
 	{
-		vertex.texCoord.x -= 0.5;
-		vertex.texCoord.x *= width;
-		vertex.texCoord.x += 0.5;
-
-		vertex.texCoord.y -= 0.5;
-		vertex.texCoord.y *= height;
-		vertex.texCoord.y += 0.5;
+		vertex.texCoord *= scale;
+		vertex.texCoord += offset;
 	}
 	loadVBO();
 }
