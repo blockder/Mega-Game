@@ -4,6 +4,7 @@
 #include<glm/gtc/type_ptr.hpp>
 #include"MyCompiler.h"
 
+
 std::vector<FontChar> Text::fontChars;
 GLuint Text::fontTexture;
 
@@ -55,9 +56,9 @@ Text::Text(std::string text, glm::vec3 center, float height, float maxWidth)
 
 void Text::draw(Shader& render2d, float aspectRatio)
 {
-	for (Partical& c : array)
+	for (Square& c : array)
 	{
-		c.square.draw(render2d, aspectRatio);
+		c.draw(render2d, aspectRatio);
 	}
 }
 
@@ -72,9 +73,9 @@ void Text::draw(Shader& effect3d, Camera& camera)
 	temp.inverseRotation = glm::mat3(1);
 	temp.location = center - centerView;
 
-	for (Partical& c : array)
+	for (Square& c : array)
 	{
-		c.square.draw(effect3d, temp);
+		c.draw(effect3d, temp);
 	}
 }
 
@@ -84,9 +85,9 @@ void Text::setPos(glm::vec3 pos)
 	float nextCharPos = pos.x - width;
 	for (int i = 0; i < array.size(); i++)
 	{
-		Square& square = array[i].square;
+		Square& square = array[i];
 		glm::vec3 newPos(nextCharPos + square.width, pos.y, pos.z);
-		array[i].setPos(newPos);
+		array[i].center = newPos;
 		nextCharPos += square.width * 2;
 	}
 }
@@ -122,17 +123,16 @@ void Text::createArray()
 
 		cSquare.Mesh::loadVBO();
 
-		array[i] = Partical();
-		array[i].square = cSquare;
+		array[i] = cSquare;
 	}
 
 	//max width
 	if (width > maxWidth && maxWidth != 0)
 	{
 		float dec = maxWidth / width;
-		for (Partical& pc : array)
+		for (Square& pc : array)
 		{
-			pc.square.setScale(pc.square.width * dec, pc.square.height * dec);
+			pc.setScale(pc.width * dec, pc.height * dec);
 		}
 		width = maxWidth;
 	}
@@ -142,9 +142,9 @@ void Text::createArray()
 void Text::setColor(glm::vec3 color)
 {
 	this->color = color;
-	for (Partical& p : array)
+	for (Square& p : array)
 	{
-		p.square.setColor(color);
+		p.setColor(color);
 	}
 }
 

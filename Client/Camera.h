@@ -10,12 +10,15 @@ struct GLFWwindow;
 class Interpolator;
 class World;
 
-
+namespace ParticalSystem
+{
+	class Emission;
+}
 
 class Camera
 {
 	friend class CubeMap;
-	friend class Partical;
+	friend class ParticalSystem::Emission;
 public:
 	glm::vec3 location;
 	glm::mat3 rotation;

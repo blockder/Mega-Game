@@ -6,9 +6,14 @@
 #include<vector>
 
 
+namespace ParticalSystem
+{
+	class Emission;
+}
 
 class Mesh
 {
+	friend class ParticalSystem::Emission;
 	friend class Text;
 public:
 	//state

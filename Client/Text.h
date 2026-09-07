@@ -1,6 +1,8 @@
 #pragma once
-#include"Partical.h"
+#include"Square.h"
 #include"FontChar.h"
+#include<string>
+
 
 class Text
 {
@@ -26,7 +28,7 @@ public:
 private:
 	static GLuint fontTexture;
 	static std::vector<FontChar> fontChars;
-	std::vector<Partical> array;
+	std::vector<Square> array;
 	
 	float ImageSize = 320;
 	void createArray();

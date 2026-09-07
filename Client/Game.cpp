@@ -231,8 +231,8 @@ void Game::frameTick(float time)
 	
 
 
-	//camera.move(player, world);
-	camera.move(window);
+	camera.move(player, world);
+	//camera.move(window);
 	camera.updateState();
 
 	//UI

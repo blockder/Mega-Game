@@ -34,12 +34,10 @@ void FlameGun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader
 	model.draw(render3d, camera);
 	//damageHitbox.draw(render3d, camera);
 
-	auto start = std::chrono::high_resolution_clock::now();
+	
 	smoke.draw(partical, camera);
 	flame.draw(partical, camera);
-	auto end = std::chrono::high_resolution_clock::now();
-	float ms = std::chrono::duration<float, std::milli>(end - start).count();
-	std::cout << "draw:" << ms << std::endl;
+	
 }
 
 
@@ -58,10 +56,10 @@ void FlameGun::updateCenter(Tank& tank)
 	flame.loc = collider.hitbox.center + localForward * 5.6f;
 	smoke.loc = collider.hitbox.center + localForward * 5.6f;
 	float currentSpeed = glm::max(glm::dot(tank.physics.velocity, localForward), 0.0f) + initialSpeed;
-	flame.prop.speed = Interpolator(currentSpeed, 0.2 * currentSpeed);
+	/*flame.prop.speed = Interpolator(currentSpeed, 0.2 * currentSpeed);
 	flame.prop.speed.addValue(0.4 * currentSpeed, 0.2);
 	smoke.prop.speed = Interpolator(currentSpeed, 0.2 * currentSpeed);
-	smoke.prop.speed.addValue(0.2 * currentSpeed, 0.6);
+	smoke.prop.speed.addValue(0.2 * currentSpeed, 0.6);*/
 	
 
 
@@ -99,17 +97,13 @@ void FlameGun::Animation(Bar& ammoBar, float tickRatio)
 	}
 
 	//flame animation
-	auto start = std::chrono::high_resolution_clock::now();
 	flame.integrate(1.0 / 20 / tickRatio);
 	smoke.integrate(1.0 / 20 / tickRatio);
-	auto end = std::chrono::high_resolution_clock::now();
 	if (animationOn)
 	{
 		smoke.spawn();
 		flame.spawn();
 	}
-	float ms = std::chrono::duration<float, std::milli>(end - start).count();
-	std::cout << "integrate:" << ms << std::endl;
 
 }
 
@@ -186,9 +180,8 @@ void FlameGun::createEmission()
 	flameProp.lifeTime = 120;
 	flameProp.randomRotation = true;
 	flameProp.texGrid = 2;
-	flameProp.texture = Mesh::loadTexture("Textures/Fire.png");
 
-	flame = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), 10, 3, 0, 0.6, true, flameProp);
+	flame = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), "Textures/Fire.png", 10, 3, 0, 0.6, true, flameProp);
 
 	//create smoke
 	ParticalSystem::Properties smokeProp;
@@ -203,9 +196,8 @@ void FlameGun::createEmission()
 	smokeProp.lifeTime = 120;
 	smokeProp.randomRotation = true;
 	smokeProp.texGrid = 5;
-	smokeProp.texture = Mesh::loadTexture("Textures/smoke.png");
 
-	smoke = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), 5, 3, 0.2, 0.8, false, smokeProp);
+	smoke = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0),"Textures/smoke.png", 5, 3, 0.2, 0.8, false, smokeProp);
 }
 
 Item FlameGun::getUpgradeItem()
