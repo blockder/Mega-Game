@@ -42,7 +42,7 @@ void Sniper::setCrossHair(float aspectRatio)
 	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
 	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
-void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera)
+void Sniper::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
 	//aim mode
 	if (aimMode)
@@ -51,10 +51,9 @@ void Sniper::draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& pa
 	}
 	else
 	{
-		model.draw(render3d, camera);
 		if (flashScale.t < 1)
 		{
-			muzzleFlash.draw(effect, camera);
+			muzzleFlash.draw(effect3d, camera);
 		}
 	}
 	ultimateIcon.draw(render2d, camera.aspectRatio);

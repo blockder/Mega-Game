@@ -32,6 +32,7 @@ void Game::gameTick()
 	listen();
 
 	world.sendPlayerMovement();
+	world.updatePlayers();
 	world.sendFlags();
 
 
@@ -176,6 +177,34 @@ void Game::handleEvents(Message& events, int client)
 				world.damagePlayer(bullet.playerId, playerId, bullet.damage);
 			}
 			continue;
+		}
+		if (header == "fire")
+		{
+			//read message
+			int shooterId = event.readSimple<int>();
+			bool fireOn = event.readSimple<bool>();
+			std::vector<int> playerIds = event.readVector<int>();
+			float damage = event.readSimple<float>();
+
+			//animation message
+			Message fire("fireGun");
+			fire.addSimple(shooterId);
+			fire.addSimple(fireOn);
+			server->addEvent(fire, client, Network::ALL, false);
+
+			if (!fireOn)
+				continue;
+
+			//damage players
+			for (int id : playerIds)
+			{
+				Player& player = world.getPlayer(id);
+				if (player.fireCooldown.time > 0)
+					continue;
+
+				player.fireCooldown.reset();
+				world.damagePlayer(shooterId, id, damage);
+			}
 		}
 	}
 }

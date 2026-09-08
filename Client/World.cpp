@@ -46,13 +46,13 @@ World::World(float chunkSize)
 
 void World::initialize(float aspectRatio)
 {
-	float yoffset = 1;
+	float yoffset =0;
 
 	//load bases
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 330, 3, 15, 0.35));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 330, 3, 17, 0.35));
 	
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");

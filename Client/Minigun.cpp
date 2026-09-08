@@ -25,10 +25,8 @@ std::unique_ptr<Gun> Minigun::clone()
 	return std::make_unique<Minigun>(*this);
 }
 
-void Minigun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
+void Minigun::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
-	Gun::draw(render3d, effect3d, render2d, partical,  camera);
-
 	//draw muzzle flash
 	if (flashScale.t < 1)
 	{

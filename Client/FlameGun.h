@@ -6,13 +6,14 @@
 class FlameGun : public Gun
 {
 public:
+	bool animationOn;
 
 	FlameGun() = default;
 	FlameGun(Collider collider, Model gunModel, float turnAngle, int maxAmmo, int reloadTime);
 
 	//virtual functions
 	std::unique_ptr<Gun> clone() override;
-	void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
+	void drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
 	void updateCenter(Tank& tank) override;
 	void updateRotation(Tank& tank) override;
 	void startAnimation() override;
@@ -28,10 +29,11 @@ private:
 
 	//fire
 	Hitbox damageHitbox;
+	float damage = 5;
 	void damagePlayers(Game& game);
+	void sendFire(Game& game, std::vector<int> ids);
 
 	//animation
-	bool animationOn;
 	ParticalSystem::Emission flame;
 	ParticalSystem::Emission smoke;
 	float initialSpeed = 10;

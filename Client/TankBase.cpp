@@ -18,7 +18,7 @@ TankBase::TankBase(Collider collider, Model baseModel, float mass, float speed, 
 	this->wheelHeight = wheelHeight;
 	onGround = true;
 	locked = false;
-
+	u = 0.5;
 }
 
 void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, World& world)
@@ -37,11 +37,11 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, Worl
 
 	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 	{
-		physics.addForce(front * speed);
+		physics.addForce(front * speed, physics.center -up * 0.5f - front * 0.8f);
 	}
 	if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
 	{
-		physics.addForce(front * -speed);
+		physics.addForce(front * -speed, physics.center -up * 0.5f + front * 0.8f);
 	}
 	if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
 	{
@@ -51,6 +51,22 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, Worl
 	{
 		physics.rotation = Quaternion(up, -turnAngle * time) * physics.rotation;
 	}
+	allowedContact.clear();
+	if (glfwGetKey(window, GLFW_KEY_W) == GLFW_RELEASE)
+	{
+		//wheels[0].r1->applyImpulse(front * -1.0f, wheels[0].p1 - wheels[0].r1->center);
+		//wheels[1].r1->applyImpulse(front * -1.0f, wheels[1].p1 - wheels[1].r1->center);
+		allowedContact = { 0, 1 };
+	
+	}
+	if(glfwGetKey(window, GLFW_KEY_S) == GLFW_RELEASE)
+	{
+		//wheels[2].r1->applyImpulse(front * 1.0f, wheels[2].p1 - wheels[2].r1->center);
+		//wheels[3].r1->applyImpulse(front * 1.0f, wheels[3].p1 - wheels[3].r1->center);
+		allowedContact = { 2, 3 };
+
+	}
+
 
 }
 
@@ -70,11 +86,13 @@ void TankBase::updateWheels(World& world)
 			spring.applyDamping(10);
 
 			//generate contact
-			if (spring.currentLength < spring.restLength)
-			{
-				Contact contact(spring.r1, spring.r2, down, 0, spring.p1);
-				Collision::globalContacts.push_back(contact);
+			
+			if (spring.currentLength < spring.restLength )
+			{	
 				onGround = true;
+				Contact contact(spring.r1, spring.r2, down, 0, spring.p1, u);
+				Collision::globalContacts.push_back(contact);
+				
 			}
 		
 		}

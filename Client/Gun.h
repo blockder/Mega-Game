@@ -40,7 +40,8 @@ public:
 
 	//virtual functions
 	virtual std::unique_ptr<Gun> clone() = 0;
-	virtual void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera);
+	void draw(Shader& render3d, Camera& camera);
+	virtual void drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) = 0;
 	virtual void startAnimation() = 0;
 	virtual void Animation(Bar& ammoBar, float tickRatio) = 0;
 	virtual void movement(Tank& tank, GLFWwindow* window, float time, Camera& camera);

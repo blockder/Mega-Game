@@ -6,18 +6,20 @@ using namespace ParticalSystem;
 #include<glm/gtc/type_ptr.hpp>
 
 
-Emission::Emission(glm::vec3 loc, glm::vec3 direction, const char* texture, float perSec, int burst, float minR, float maxR, bool glow, Properties properties)
+Emission::Emission(glm::vec3 loc, glm::vec3 direction, bool localTransform, float perSec, int burst, float minR, float maxR, bool glow, Properties properties)
 {
 	//initialize parameters
 	this->loc = loc;
 	this->direction = glm::normalize(direction);
+	this->rotation = Quaternion(glm::vec3(0, 0, -1),  this->direction);
 	this->prop = properties;
 	this->minR = minR;
 	this->maxR = maxR;
 	this->burst = burst;
 	this->spawnRate = Timer(20.0 / perSec - 1);
 	this->glow = glow;
-	shape = Square(loc, 1, 1, texture);
+	this->localTransform = localTransform;
+	shape = Square(loc, 1, 1, prop.texture);
 	particals.reserve(maxParticalsCount);
 	pss.reserve(maxParticalsCount);
 
@@ -88,6 +90,12 @@ Emission::Emission(glm::vec3 loc, glm::vec3 direction, const char* texture, floa
 
 }
 
+void ParticalSystem::Emission::setDirection(Quaternion& rotation)
+{
+	this->rotation = rotation;
+	direction = rotation.rotate(glm::vec3(0, 0, -1));
+}
+
 void Emission::integrate(float time)
 {
 	for(int i=0; i< particals.size(); i++)
@@ -106,6 +114,12 @@ void Emission::integrate(float time)
 	for (Partical& partical : particals)
 	{
 		pss.push_back(partical.ps);
+		if (localTransform)
+		{
+			glm::vec3& localPos = pss.back().pos;
+			localPos = rotation.rotate(localPos) + loc;
+		}
+			
 	}
 
 	updateParticalVBO();
@@ -121,13 +135,17 @@ void Emission::spawn()
 	//spawn partical
 	for (int i = 0; i < burst; i++)
 	{
+		//location
+		glm::vec3 location = loc;
+		if (localTransform)
+			location = glm::vec3(0);
 
 		//set roation
-		Quaternion rotation;
+		Quaternion particalRotation;
 		if (prop.randomRotation)
 		{
 			float angle = (std::rand() % (randAmount + 1) - randAmount / 2) * 2.0f / randAmount * 3;
-			rotation = Quaternion(glm::vec3(0,0,1), angle);
+			particalRotation = Quaternion(glm::vec3(0,0,1), angle);
 		}
 
 		//set UV
@@ -148,13 +166,15 @@ void Emission::spawn()
 			vy += smallRange;
 		else vy -= smallRange;
 
-		glm::vec3 velocity = glm::normalize(glm::vec3(vx, vy, forward));
-		Quaternion rot(glm::vec3(0, 0 ,1), direction);
-		velocity = rot.rotate(velocity);
+		glm::vec3 velocity = glm::normalize(glm::vec3(vx, vy, -forward));
+		if (!localTransform)
+		{
+			velocity = rotation.rotate(velocity);
+		}
 		
 
 		//create partical
-		particals.emplace_back(prop.lifeTime, loc, velocity, rotation, UVOffset, prop.speed, prop.color, prop.fade, prop.scale);
+		particals.emplace_back(prop.lifeTime, location, velocity, particalRotation, UVOffset, prop.speed, prop.color, prop.fade, prop.scale);
 
 	}
 	
@@ -162,7 +182,6 @@ void Emission::spawn()
 
 void Emission::draw(Shader& particalShader, Camera& camera)
 {
-	glDepthMask(GL_FALSE);
 	if(glow) glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
 	particalShader.Active();
@@ -198,7 +217,6 @@ void Emission::draw(Shader& particalShader, Camera& camera)
 	glBindTextureUnit(textureUnit, 0);
 	
 	
-	glDepthMask(GL_TRUE);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 

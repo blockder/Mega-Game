@@ -12,7 +12,7 @@ public:
 
 	//virtual functions
 	std::unique_ptr<Gun> clone() override;
-	void draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
+	void drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
 	void fire(Game& game) override;

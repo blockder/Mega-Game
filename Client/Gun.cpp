@@ -12,7 +12,7 @@ Gun::Gun(Collider colldier, Model gunModel, GunType type, float turnAngle)
 	
 }
 
-void Gun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
+void Gun::draw(Shader& render3d, Camera& camera)
 {
 	model.draw(render3d, camera);
 }

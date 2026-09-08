@@ -28,7 +28,7 @@ void Collision::applyCollision()
 }
 
 
-bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact)
+bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact, float u)
 {
 	//sphere check
 	float radious1 = mesh1.getRadious();
@@ -58,12 +58,12 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, b
 		return false;
 
 	//generate contacts
-	generateContacts(r1, r2, insideM1, normal, penetration);
-	generateContacts(r2, r1, insideM2, -normal, penetration);
+	generateContacts(r1, r2, insideM1, normal, penetration, u);
+	generateContacts(r2, r1, insideM2, -normal, penetration, u);
 
 	return true;
 }
-bool Collision::inside(RigidBody& r1, RigidBody& r2)
+bool Collision::inside(RigidBody& r1, RigidBody& r2, float u)
 {
 	bool collide = false;
 	for (Collider*& collider1 : r1.geometry)
@@ -209,11 +209,11 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 	return true;
 }
 
-void Collision::generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration)
+void Collision::generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration, float u)
 {
 	for (glm::vec3& point : pointsInside)
 	{
-		globalContacts.push_back(Contact(body, other, normal, penetration, point));
+		globalContacts.push_back(Contact(body, other, normal, penetration, point, u));
 	}
 }
 
@@ -443,7 +443,6 @@ glm::vec3 Contact::solvePenetration()
 
 void Contact::solveVelocity()
 {
-	float u = 0.5;
 	glm::vec3 relVelocity = other->getVelocity(relOther) - body->getVelocity(relBody);
 
 	//contact space
@@ -505,7 +504,7 @@ float Contact::getCorrection()
 	float closingVelocity = getClosingVelocity();
 	return -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
 }
-Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point)
+Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point, float u)
 {
 	this->body = body;
 	this->other = other;
@@ -526,6 +525,7 @@ Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float pene
 	contactToWorld[0] = glm::normalize(glm::cross(normal, glm::vec3(0.3333, -1.333, 3.5)));
 	contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
 	worldToContact = glm::inverse(contactToWorld);
+	this->u = u;
 
 	
 }

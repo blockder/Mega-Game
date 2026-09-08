@@ -5,6 +5,7 @@
 #include"Mesh.h"
 #include"Packets.h"
 #include"Server.h"
+#include"Timer.h"
 
 class Player
 {
@@ -21,7 +22,7 @@ public:
 	std::string topName;
 	glm::vec3 tankColor;
 	Packet::Team team;
-
+	Timer fireCooldown;
 
 	
 	//properties

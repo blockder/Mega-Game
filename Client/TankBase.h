@@ -34,5 +34,7 @@ private:
 	//wheels
 	std::vector<Spring> wheels;
 	std::vector<Contact> wheelContacts;
+	float u;
+	std::vector<int> allowedContact;
 	void updateWheels(World& world);
 };

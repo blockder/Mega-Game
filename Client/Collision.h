@@ -15,7 +15,7 @@ struct Contact
 	float accumulatedNormal;
 
 	Contact() = default;
-	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point);
+	Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point, float u);
 
 	void solveVelocity();
 	glm::vec3 solvePenetration();
@@ -24,6 +24,7 @@ struct Contact
 private:
 	glm::mat3 contactToWorld;
 	glm::mat3 worldToContact;
+	float u;
 
 };
 
@@ -50,8 +51,8 @@ public:
 	static std::vector<Contact> globalContacts;
 
 	static void applyCollision();
-	static bool inside(RigidBody& r1, RigidBody& r2);
-	static bool inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact);
+	static bool inside(RigidBody& r1, RigidBody& r2, float u = 0.5);
+	static bool inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact, float u = 0.5);
 
 private:
 
@@ -60,6 +61,6 @@ private:
 	static std::vector<glm::vec3> findNormals(Mesh& mesh1, Mesh& mesh2);
 	static bool SAT(Mesh& body, Mesh& other, glm::vec3& normal, float& penetration);
 	static void projectAxis(Mesh& mesh, glm::vec3 axis, float& maxD, float& minD);
-	static void generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration);
+	static void generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration, float u);
 	static void sort(std::vector<ContactGroup>& groups);
 };

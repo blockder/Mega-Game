@@ -39,6 +39,7 @@ namespace Packet
 		Bullet(int playerId, glm::vec3 loc, glm::vec3 direction, float damage)
 			: playerId(playerId), loc(loc), direction(direction), damage(damage) {}
 	};
+	
 	enum class Team
 	{
 		red,

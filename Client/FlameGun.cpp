@@ -14,7 +14,7 @@ FlameGun::FlameGun(Collider collider, Model gunModel, float turnAngle, int maxAm
 	this->ammo = Timer(maxAmmo);
 
 	//fire
-	damageHitbox = Hitbox(glm::vec3(0), collider.hitbox.width, collider.hitbox.height, 3, "Textures/blank.png");
+	damageHitbox = Hitbox(glm::vec3(0), collider.hitbox.width, collider.hitbox.width , 5, "Textures/blank.png");
 	damageHitbox.setOpacity(0.3);
 	createEmission();
 
@@ -29,12 +29,8 @@ std::unique_ptr<Gun> FlameGun::clone()
 	return std::make_unique<FlameGun>(*this);
 }
 
-void FlameGun::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
-{
-	model.draw(render3d, camera);
-	//damageHitbox.draw(render3d, camera);
-
-	
+void FlameGun::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
+{	
 	smoke.draw(partical, camera);
 	flame.draw(partical, camera);
 	
@@ -49,20 +45,12 @@ void FlameGun::updateCenter(Tank& tank)
 
 	//update damage hitbox
 	glm::vec3 localForward = model.rotation.rotate(glm::vec3(0, 0, -1));
-	float forward = damageHitbox.scale.z + collider.hitbox.scale.z;
+	float forward = damageHitbox.scale.z + collider.hitbox.scale.z + 4.0f;
 	damageHitbox.center = collider.hitbox.center + localForward * forward;
 
 	//update emission
 	flame.loc = collider.hitbox.center + localForward * 5.6f;
 	smoke.loc = collider.hitbox.center + localForward * 5.6f;
-	float currentSpeed = glm::max(glm::dot(tank.physics.velocity, localForward), 0.0f) + initialSpeed;
-	/*flame.prop.speed = Interpolator(currentSpeed, 0.2 * currentSpeed);
-	flame.prop.speed.addValue(0.4 * currentSpeed, 0.2);
-	smoke.prop.speed = Interpolator(currentSpeed, 0.2 * currentSpeed);
-	smoke.prop.speed.addValue(0.2 * currentSpeed, 0.6);*/
-	
-
-
 }
 
 void FlameGun::updateRotation(Tank& tank)
@@ -73,8 +61,8 @@ void FlameGun::updateRotation(Tank& tank)
 	damageHitbox.rotation = model.rotation;
 
 	//update emission
-	flame.direction = model.rotation.rotate(glm::vec3(0, 0, -1)); 
-	smoke.direction = model.rotation.rotate(glm::vec3(0, 0, -1));
+	flame.setDirection(model.rotation); 
+	smoke.setDirection(model.rotation);
 }
 
 void FlameGun::startAnimation()
@@ -118,6 +106,7 @@ void FlameGun::fire(Game& game)
 	{
 		animationOn = false;
 		firing = false;
+		sendFire(game, std::vector<int>());
 		return;
 	}
 
@@ -153,7 +142,7 @@ void FlameGun::damagePlayers(Game& game)
 	Tank& main = game.world.getPlayer(game.world.myId);
 	for (Tank& player : game.world.players)
 	{
-		if (player.team == main.team)
+		if (player.team != main.team || player.id == game.world.myId)
 			continue;
 		if (Collision::inside(nullptr, damageHitbox, nullptr, player.damageHitbox, false))
 		{
@@ -161,43 +150,67 @@ void FlameGun::damagePlayers(Game& game)
 		}
 	}
 	
+	sendFire(game, ids);
+}
+
+void FlameGun::sendFire(Game& game, std::vector<int> ids)
+{
+	Message fire("fire");
+	fire.addSimple(game.world.myId);
+	fire.addSimple(firing);
+	fire.add(ids);
+	fire.addSimple(damage);
+	game.client->addEvent(fire, false);
 }
 
 void FlameGun::createEmission()
 {
 	//create flame
+	float flameSpeed = 30;
 	ParticalSystem::Properties flameProp;
 	flameProp.color = Interpolator(glm::vec3(1.0f, 0.8f, 0.2f), glm::vec3(1,0,0));
-	flameProp.color.addValue(glm::vec3(1.0, 0.1, 0.0), 0.4);
+	flameProp.color.addValue(glm::vec3(1.0, 0.1, 0.0), 0.25);
 	flameProp.fade = Interpolator(0, 0);
-	flameProp.fade.addValue(1, 0.2);
-	flameProp.fade.addValue(0.6, 0.6);
-	flameProp.scale = Interpolator(0.4, 0.8);
-	flameProp.scale.addValue(0.8, 0.5);
-	flameProp.speed = Interpolator(initialSpeed, 0.2 * initialSpeed);
-	flameProp.speed.addValue(0.4 * initialSpeed, 0.2);
+	flameProp.fade.addValue(1, 0.1);
+	flameProp.fade.addValue(0, 0.3);
+	flameProp.scale = Interpolator(0.4, 1.5);
+	flameProp.scale.addValue(0.9, 0.1);
+	flameProp.speed = Interpolator(flameSpeed, 0);
+	flameProp.speed.addValue(0.6 * flameSpeed, 0.1);
+	flameProp.speed.addValue(0.4 * flameSpeed, 0.2);
+
 	flameProp.faceCamera = true;
 	flameProp.lifeTime = 120;
 	flameProp.randomRotation = true;
+	flameProp.texture = Mesh::loadTexture("Textures/Fire.png");
 	flameProp.texGrid = 2;
 
-	flame = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), "Textures/Fire.png", 10, 3, 0, 0.6, true, flameProp);
+	flame = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), false, 10, 4, 0, 0.6, true, flameProp);
 
 	//create smoke
+	float smokeSpeed = 20;
 	ParticalSystem::Properties smokeProp;
 	smokeProp.color = Interpolator(glm::vec3(0), glm::vec3(0));
 	smokeProp.fade = Interpolator(0, 0);
-	smokeProp.fade.addValue(0.7, 0.6);
-	smokeProp.fade.addValue(0.5 , 0.3);
-	smokeProp.scale = Interpolator(0.7, 1);
-	smokeProp.speed = Interpolator(initialSpeed, 0.2 * initialSpeed);
-	smokeProp.speed.addValue(0.2 * initialSpeed, 0.8);
+	
+	smokeProp.fade.addValue(0.2, 0.1);
+	smokeProp.fade.addValue(0.3, 0.3);
+	smokeProp.fade.addValue(0.5, 0.35);
+	smokeProp.fade.addValue(0, 0.5);
+	
+
+	smokeProp.scale = Interpolator(1, 1.2);
+	smokeProp.speed = Interpolator(smokeSpeed, 0);
+	smokeProp.speed.addValue(0.6 * smokeSpeed, 0.3);
+	smokeProp.speed.addValue(0.2 * smokeSpeed, 0.4);
+	smokeProp.speed.addValue(0, 0.5);
 	smokeProp.faceCamera = true;
 	smokeProp.lifeTime = 120;
 	smokeProp.randomRotation = true;
+	smokeProp.texture = Mesh::loadTexture("Textures/smoke.png");
 	smokeProp.texGrid = 5;
 
-	smoke = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0),"Textures/smoke.png", 5, 3, 0.2, 0.8, false, smokeProp);
+	smoke = ParticalSystem::Emission(glm::vec3(0, 0, 110), glm::vec3(0, 1, 0), false, 5, 4, 0.2, 0.8, false, smokeProp);
 }
 
 Item FlameGun::getUpgradeItem()

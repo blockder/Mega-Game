@@ -28,6 +28,7 @@ public:
 	bool hitMap(glm::vec3 loc, glm::vec3 ray, float& hitDistance, int renderDistance);
 	void sendFlags();
 	void sendPlayerMovement();
+	void updatePlayers();
 	void damagePlayer(int shooterId, int playerId, float damage);
 private:
 	Network::Server* server;

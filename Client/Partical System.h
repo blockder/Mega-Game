@@ -13,7 +13,9 @@ namespace ParticalSystem
 		Interpolator scale;
 		Interpolator speed;
 		bool faceCamera;
+		GLuint texture;
 		int texGrid;
+
 	};
 
 class Emission
@@ -21,12 +23,14 @@ class Emission
 public:
 	glm::vec3 loc;
 	glm::vec3 direction;
+	Quaternion rotation;
 	Properties prop;
 	Square shape;
 
 	Emission() = default;
-	Emission(glm::vec3 loc, glm::vec3 direction, const char* texture, float perSec, int burst, float minR, float maxR, bool glow, Properties properties);
+	Emission(glm::vec3 loc, glm::vec3 direction, bool localTransform, float perSec, int burst, float minR, float maxR, bool glow, Properties properties);
 
+	void setDirection(Quaternion& rotation);
 	void integrate(float time);
 	void spawn();
 	void draw(Shader& partical, Camera& camera);
@@ -39,6 +43,7 @@ private:
 	float maxR;
 	int randAmount = 20;
 	bool glow;
+	bool localTransform;
 	size_t maxParticalsCount = 1000;
 
 	//particals

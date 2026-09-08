@@ -150,6 +150,13 @@ void::World::sendPlayerMovement()
 		server->addUpdate(output, player.client, Network::ALL);
 	}
 }
+void World::updatePlayers()
+{
+	for (Player& player : playerlist)
+	{
+		player.fireCooldown.step();
+	}
+}
 void World::damagePlayer(int shooterId, int playerId, float damage)
 {
 	//update health

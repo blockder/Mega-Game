@@ -28,7 +28,7 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 	//visual
 	render = true;
 	glow = false;
-	glm::vec3 respawnPoint = flag.base + glm::vec3(0, -flag.hitbox.height + 0.5, 0);
+	glm::vec3 respawnPoint = flag.base + glm::vec3(0, -flag.hitbox.height + 3, 0);
 	deathAnimation = DeathAnimation(this, 40, 30, 100, 80, tankColor, respawnPoint);
 	nameTag = Text(name, physics.center + glm::vec3(0,2.5,0), 0.2, 0);
 	nameTag.setColor(glm::vec3(1, 0, 0));
@@ -46,25 +46,15 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 
 }
 
-void Tank::draw(Shader& render3d, Shader& effect, Shader& render2d, Shader& partical, Camera& camera)
+void Tank::draw(Shader& render3d, Camera& camera)
 {
 	if (render)
 	{
 		base.model.draw(render3d, camera);
-		gun->draw(render3d, effect, render2d, partical, camera);
+		gun->draw(render3d, camera);
 		//base.collider.hitbox.draw(render3d, camera);
 		//gun->collider.hitbox.draw(render3d, camera);
 
-	}
-
-	//sniper case
-	if (gun->type == GunType::sniper)
-	{
-		Sniper* sniper = (Sniper*)(gun.get());
-		if (sniper->aimMode)
-		{
-			gun->draw(render3d, effect, render2d, partical, camera);
-		}
 	}
 }
 

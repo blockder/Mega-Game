@@ -23,10 +23,8 @@ std::unique_ptr<Gun> Pistol::clone()
 	return std::make_unique<Pistol>(*this);
 }
 
-void Pistol::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
+void Pistol::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
-	Gun::draw(render3d, effect3d, render2d, partical, camera);
-
 	//draw muzzle flash
 	if (flashScale.t < 1)
 	{

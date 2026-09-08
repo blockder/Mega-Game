@@ -59,9 +59,8 @@ void Lazer::fire(Game& game)
 	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), damage);
 }
 
-void Lazer::draw(Shader& render3d, Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
+void Lazer::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
-	model.draw(render3d, camera);
 
 	if (fade.t < 1)
 	{

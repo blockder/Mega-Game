@@ -4,6 +4,7 @@
 #include"Text.h"
 #include"EngineMath.h"
 #include<chrono>
+#include"FlameGun.h"
 
 
 Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
@@ -258,7 +259,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 	for (Tank& player : world.players)
 	{
 		
-		player.draw(render3d, effect3d, render2d, partical, camera);
+		player.draw(render3d, camera);
 		player.drawOutline(effect3d, camera, !xrayMode);
 
 		if(player.health > 0 && player.id != world.myId)
@@ -274,6 +275,11 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 	//transparent objects**
 	glDepthMask(GL_FALSE);
 
+	//draw gun animation
+	for (Tank& player : world.players)
+	{
+		player.gun->drawAnimation(effect3d, render2d, partical, camera);
+	}
 
 	//draw tab
 	if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
@@ -405,6 +411,17 @@ void Game::handleEvents(Message& events)
 		{
 			menu.victorydance.startAnimation();
 		}
+		if (header == "fireGun")
+		{
+			int shooterId = event.readSimple<int>();
+			bool fireOn = event.readSimple<bool>();
+			Tank& shooter = world.getPlayer(shooterId);
+			if (shooter.gun->type == GunType::flame)
+			{
+				FlameGun* flameGun = (FlameGun*)shooter.gun.get();
+				flameGun->animationOn = fireOn;
+			}
+		}
 	}
 }
 
@@ -455,6 +472,7 @@ void Game::handleUpdates(Message& updates)
 			int addCoins = update.readSimple<int>();
 			menu.addCoins(addCoins);
 		}
+		
 	}
 }
 

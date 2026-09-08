@@ -22,6 +22,7 @@ Player::Player(int client, glm::vec3 pos, Mesh baseHitbox, Mesh topHitbox, std::
 	float extraHeight = 1.0f;
 	damageHitbox = Mesh(baseHitbox.center + glm::vec3(0, topHitbox.scale.y + extraHeight, 0), baseHitbox.scale.x, baseHitbox.scale.y + topHitbox.scale.y + extraHeight,
 		baseHitbox.scale.z);
+	fireCooldown = Timer(20);
 }
 
 Message Player::sendPlayer()
