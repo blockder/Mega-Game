@@ -1,5 +1,6 @@
 #include "RigidBody.h"
 #include "EngineMath.h"
+#include <cmath>
 
 
 RigidBody::RigidBody(glm::vec3 center, float mass, std::vector<Collider*> geom, bool modifable)
@@ -74,7 +75,6 @@ void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 pRel)
 {
 	this->velocity += inverseMass * impulse;
 	this->angularVelocity += worldInverseInersia * glm::cross(impulse, -pRel);
-	
 }
 
 glm::vec3 RigidBody::getVelocity(glm::vec3 pRel)

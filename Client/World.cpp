@@ -46,33 +46,34 @@ World::World(float chunkSize)
 
 void World::initialize(float aspectRatio)
 {
-	float yoffset =0;
+	float yoffset =0.5;
+
 
 	//load bases
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 330, 3, 17, 0.35));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(200, 0.35, 60)));
 	
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
 	base2.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 300, 2, 30, 0.5));
+	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(300, 0.5, 100)));
 
 	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0), Quaternion());
 	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
 	base3.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 250, 1.5, 50, 0.8));
+	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(300, 0.6, 150)));
 
 	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
 	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
 	base4.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 280, 2, 30, 0.6));
+	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(300, 0.6, 150)));
 
 	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
 	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
 	base5.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 230, 1, 70, 0.6));
+	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 50, 5, 70, Spring(320, 0.6, 200)));
 
 	//load guns
 	Transform pistolT(glm::vec3(0, 0.23 + yoffset, -0.15), Quaternion());

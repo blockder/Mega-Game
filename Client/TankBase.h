@@ -1,7 +1,7 @@
 #pragma once
 #include"Model.h"
 #include"Collider.h"
-#include"Spring.h"
+#include"Wheel.h"
 #include"Collision.h"
 
 class RigidBody;
@@ -20,21 +20,20 @@ public:
 
 
 	TankBase() = default;
-	TankBase(Collider collider, Model baseModel, float mass, float speed, float turnAngle, int maxHealth, float wheelHeight);
-	void createWheels(RigidBody& physics);
+	TankBase(Collider collider, Model baseModel, float mass, float speed, float turnAngle, int maxHealth, Spring spring);
+
+	void initializeWheels();
 
 	void movement(GLFWwindow* window, float time, RigidBody& physics, World& world);
 
 private:
 	//properties
 	float turnAngle;
-	float wheelHeight;
-	void friction(GLFWwindow* window, float time, RigidBody& physics);
+
 
 	//wheels
-	std::vector<Spring> wheels;
-	std::vector<Contact> wheelContacts;
-	float u;
-	std::vector<int> allowedContact;
-	void updateWheels(World& world);
+	std::vector<Wheel> wheels;
+	void createWheels(Spring spring);
+
+	
 };

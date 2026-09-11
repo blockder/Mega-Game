@@ -168,6 +168,12 @@ void Game::frameTick(float time)
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 	
+	if (glfwGetKey(window, GLFW_KEY_J) == GLFW_PRESS)
+	{
+		player.physics.velocity = glm::vec3(0);
+		player.physics.angularVelocity = glm::vec3(0);
+		player.setCenter(player.physics.center + glm::vec3(0, 1, 0) * 0.2f);
+	}
 	
 
 	//integrate players
@@ -192,7 +198,7 @@ void Game::frameTick(float time)
 	std::vector<int> chunkList = world.chunks.getData(playerBoundingBox);
 	for (int& i : chunkList)
 	{
-		bool collideBase = Collision::inside(&player.physics, player.base.collider.hitbox, nullptr, world.collisionMap[i], true);
+		bool collideBase = Collision::inside(&player.physics, player.base.collider.hitbox, nullptr, world.collisionMap[i], true, 0.5, 0);
 		//bool collideTop = Collision::inside(&player.physics, player.gun->collider.hitbox, nullptr, world.collisionMap[i]);
 		
 	}
@@ -230,6 +236,7 @@ void Game::frameTick(float time)
 	//collision resolution
 	Collision::applyCollision();
 	
+	player.setCenter(player.physics.center);
 
 
 	camera.move(player, world);

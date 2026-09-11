@@ -187,24 +187,34 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 {
 	float minDistance = glm::distance(loc, center) + getRadious() + 9999;
 	bool touch = false;
+	bool pointInside = true;
 	for (int i = 0; i < vertices.size() / 3; i++)
 	{
 		glm::vec3 t1 = worldSpace(vertices[i * 3].pos);
 		glm::vec3 t2 = worldSpace(vertices[i * 3 + 1].pos);
 		glm::vec3 t3 = worldSpace(vertices[i * 3 + 2].pos);
+		glm::vec3 normal = rotation.rotate(vertices[i * 3].normal);
 
 		glm::vec3 currentHit;
 		if (Math::interTriangle(t1, t2, t3, loc, ray, currentHit))
 		{
 			float distance = glm::distance(loc, currentHit);
-			if (distance < minDistance && glm::dot(currentHit - loc, ray) > 0)
+			if (distance < minDistance)
 			{
 				touch = true;
 				minDistance = distance;
 				hit = currentHit;
 			}
 		}
+		pointInside = Math::planeDistance(t1, normal, loc) <= 0 && pointInside;
+
 	}
+
+	//check if hit is in ray direction
+	if (glm::dot(hit - loc, ray) < 0 && !pointInside && glm::distance(hit, loc) > 0.05)
+		touch = false;
+	
+
 	return touch;
 }
 

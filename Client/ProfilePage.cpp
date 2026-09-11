@@ -57,6 +57,7 @@ void ProfilePage::update(GLFWwindow* window, float time)
 	
 	moveCamera(window);
 	selectionScroll(window);
+	camera.updateState();
 
 	//buttons
 	buttons[0]->clicked(window, screenWidth, screenHeight);
@@ -194,6 +195,7 @@ void ProfilePage::moveCamera(GLFWwindow* window)
 	
 	if (firstPress)
 		firstPress = false;
+
 }
 
 void ProfilePage::selectionScroll(GLFWwindow* window)

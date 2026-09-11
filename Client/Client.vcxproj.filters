@@ -198,6 +198,9 @@
     <ClCompile Include="FlameGun.cpp">
       <Filter>Source Files\Game\tank</Filter>
     </ClCompile>
+    <ClCompile Include="Wheel.cpp">
+      <Filter>Source Files\Game\physics</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Mesh.h">
@@ -343,6 +346,9 @@
     </ClInclude>
     <ClInclude Include="FlameGun.h">
       <Filter>Header Files\Game\tank</Filter>
+    </ClInclude>
+    <ClInclude Include="Wheel.h">
+      <Filter>Header Files\Game\physics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

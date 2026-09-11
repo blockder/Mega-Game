@@ -72,6 +72,7 @@ void Text::draw(Shader& effect3d, Camera& camera)
 	temp.rotation = glm::mat3(1);
 	temp.inverseRotation = glm::mat3(1);
 	temp.location = center - centerView;
+	temp.updateState();
 
 	for (Square& c : array)
 	{

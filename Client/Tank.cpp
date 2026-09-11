@@ -38,7 +38,7 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 	//physics
 	std::vector<Collider*> colliders = { &Tank::base.collider, &Tank::gun->collider };
 	physics = RigidBody(respawnPoint, base.mass, colliders, modifable);
-	this->base.createWheels(physics);
+	this->base.initializeWheels();
 
 	//game stats
 	this->killCount = 0;

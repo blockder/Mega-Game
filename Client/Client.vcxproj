@@ -192,6 +192,7 @@
     <ClCompile Include="TextButton.cpp" />
     <ClCompile Include="UI.cpp" />
     <ClCompile Include="VictoryDance.cpp" />
+    <ClCompile Include="Wheel.cpp" />
     <ClCompile Include="World.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -247,6 +248,7 @@
     <ClInclude Include="UI.h" />
     <ClInclude Include="Vertex.h" />
     <ClInclude Include="VictoryDance.h" />
+    <ClInclude Include="Wheel.h" />
     <ClInclude Include="World.h" />
   </ItemGroup>
   <ItemGroup>

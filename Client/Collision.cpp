@@ -28,7 +28,7 @@ void Collision::applyCollision()
 }
 
 
-bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact, float u)
+bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact, float u, float c)
 {
 	//sphere check
 	float radious1 = mesh1.getRadious();
@@ -58,8 +58,8 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, b
 		return false;
 
 	//generate contacts
-	generateContacts(r1, r2, insideM1, normal, penetration, u);
-	generateContacts(r2, r1, insideM2, -normal, penetration, u);
+	generateContacts(r1, r2, insideM1, normal, penetration, u, c);
+	generateContacts(r2, r1, insideM2, -normal, penetration, u, c);
 
 	return true;
 }
@@ -209,11 +209,11 @@ bool Collision::SAT(Mesh& body, Mesh& other, glm::vec3& finalNormal, float& fina
 	return true;
 }
 
-void Collision::generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration, float u)
+void Collision::generateContacts(RigidBody* body, RigidBody* other, std::vector<glm::vec3>& pointsInside, glm::vec3 normal, float penetration, float u, float c)
 {
 	for (glm::vec3& point : pointsInside)
 	{
-		globalContacts.push_back(Contact(body, other, normal, penetration, point, u));
+		globalContacts.push_back(Contact(body, other, normal, penetration, point, u, c));
 	}
 }
 
@@ -322,11 +322,10 @@ bool ContactGroup::add(Contact& contact)
 
 void ContactGroup::resolveVelocity()
 {
-	float c = 0;
-	//update seperating velocity
+	//set seperate velocity
 	for (Contact& contact : contacts)
 	{
-		contact.seperateVelocity = -c * contact.getClosingVelocity();
+		contact.updateSeperateVelocity();
 	}
 
 	int iteration = 0;
@@ -382,6 +381,7 @@ void ContactGroup::resolvePenetration()
 		Contact& contact = contacts[contactI];
 		glm::vec3 otherPush = contact.solvePenetration();
 		
+		
 		//update all penetrations
 		updatePenetrations(contact.body, contact.other, -otherPush, otherPush, contact.relBody, contact.relOther);
 		
@@ -429,6 +429,9 @@ void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 pu
 
 glm::vec3 Contact::solvePenetration()
 {
+	if (c < 0)
+		return glm::vec3(0);
+
 	float unitPushImpact = glm::dot(normal, other->pushImpact(normal, relOther, relOther) + body->pushImpact(normal, relBody, relBody));
 	float pushLength = penetration / unitPushImpact;
 	glm::vec3 push = normal * pushLength;
@@ -504,7 +507,11 @@ float Contact::getCorrection()
 	float closingVelocity = getClosingVelocity();
 	return -std::min(accumulatedNormal, closingVelocity - seperateVelocity);
 }
-Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point, float u)
+void Contact::updateSeperateVelocity()
+{
+	seperateVelocity = -c * getClosingVelocity();
+}
+Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float penetration, glm::vec3 point, float u, float c)
 {
 	this->body = body;
 	this->other = other;
@@ -526,6 +533,7 @@ Contact::Contact(RigidBody* body, RigidBody* other, glm::vec3 normal, float pene
 	contactToWorld[2] = glm::normalize(glm::cross(normal, contactToWorld[0]));
 	worldToContact = glm::inverse(contactToWorld);
 	this->u = u;
+	this->c = c;
 
 	
 }

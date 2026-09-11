@@ -1,35 +1,42 @@
 #include"Spring.h"
 #include"RigidBody.h"
 #include"EngineMath.h"
+#include"Collision.h"
 
-Spring::Spring(glm::vec3 p1, glm::vec3 p2, float k, float restLength, RigidBody* r1, RigidBody* r2)
+Spring::Spring(float k, float restLength, float damping)
 {
-	this->p1 = p1;
-	this->p2 = p2;
+	p1 = glm::vec3(0);
+	p2 = glm::vec3(0);
 	this->k = k;
 	this->restLength = restLength;
-	this->r1 = r1;
-	this->r2 = r2;
+	this->damping = damping;
 }
 
-void Spring::applyForce()
+float Spring::applyForce(RigidBody* r1, RigidBody* r2)
 {
 	currentLength = glm::distance(p1, p2);
-	if (currentLength >= restLength)
-		return;
+	if (currentLength >= restLength || currentLength == 0)
+		return 0;
+	
+	
 
-	float force = (restLength - currentLength) * k / currentLength;
+	float force = (restLength - currentLength) * k;
 
 	if(r1 != nullptr)
-		r1->addForce((p1 - p2) * force, p1);
+		r1->addForce((p1 - p2) / currentLength * force, p1);
 	if (r2 != nullptr)
-		r2->addForce((p2 - p1) * force, p2);
+		r2->addForce((p2 - p1) / currentLength * force, p2);
+
+	return force;
 }
 
-void Spring::applyDamping(float damping)
+float Spring::applyDamping(RigidBody* r1, RigidBody* r2, float time)
 {
+	currentLength = glm::distance(p1, p2);
 	if (currentLength >= restLength || currentLength < 0.1)
-		return;
+		return 0;
+	glm::vec3 direction = (p1 - p2) / currentLength;
+	
 
 	//calculate damping
 	glm::vec3 relVelocity = glm::vec3(0);
@@ -37,36 +44,28 @@ void Spring::applyDamping(float damping)
 		relVelocity += r1->getVelocity(p1 - r1->center);
 	if (r2 != nullptr)
 		relVelocity -= r2->getVelocity(p2 - r2->center);
-	float dampingForce = -glm::dot(p1 - p2, relVelocity) / currentLength * damping;
 
-	//aplly force
+	float currentSpeed = glm::dot(direction, relVelocity);
+	float dampingForce = -currentSpeed * damping;
+	float speedDirection = 0;
+	if (std::abs(currentSpeed) > 0)
+		speedDirection = currentSpeed / std::abs(currentSpeed);
+	
+	//apply force
 	if (r1 != nullptr)
-		r1->addForce((p1 - p2) * dampingForce / r1->inverseMass, p1);
+	{
+		Contact contact(r1, nullptr, direction * speedDirection , 0, p1, 0, -0.5);
+		Collision::globalContacts.push_back(contact);
+		//r1->addForce(direction * dampingForce, p1);
+	}
 	if (r2 != nullptr)
-		r2->addForce((p2 - p1) * dampingForce / r2->inverseMass, p2);
-}
-
-void Spring::stickPoints(Mesh* m1, glm::vec3 p1, Mesh* m2, glm::vec3 p2)
-{
-	this->m1 = m1;
-	this->m2 = m2;
-	this->anchor1 = p1;
-	this->anchor2 = p2;
-}
-
-void Spring::setPoints()
-{
-	setPoints(m1, anchor1, m2, anchor2);
-}
-
-void Spring::setPoints(Mesh* m1, glm::vec3 p1, Mesh* m2, glm::vec3 p2)
-{
-	if (m1 != nullptr)
 	{
-		this->p1 = m1->worldSpace(p1);
+		Contact contact(r2, nullptr, direction * -speedDirection , 0, p2, 0, -0.5);
+		Collision::globalContacts.push_back(contact);
+		//r2->addForce(-direction * dampingForce, p2);
 	}
-	if (m2 != nullptr)
-	{
-		this->p2 = m2->worldSpace(p2);
-	}
+
+	return dampingForce;
 }
+
+
