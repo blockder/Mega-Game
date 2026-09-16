@@ -8,16 +8,16 @@ class Lazer : public Gun
 public:
 	Model lazer;
 	int reloadTime;
-	World* world;
 
 	Lazer() = default;
-	Lazer(Collider collider, Model gunModel, Model lazer, World* world, float turnAngle, int shootDelay, int reloadTime);
+	Lazer(Collider collider, Model gunModel, Model lazer, float turnAngle, int shootDelay, int reloadTime);
 	std::unique_ptr<Gun> clone() override;
 
 	void fire(Game& game) override;
 	void drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
 	void startAnimation() override;
 	void Animation(Bar& ammoBar, float tickRatio) override;
+	void setLength(World& world);
 	void reset(Bar& ammoBar) override;
 	Item getUpgradeItem() override;
 	Button getUpgradeButton(Item* item) override;
@@ -31,5 +31,7 @@ private:
 	bool pressSpace;
 
 	void lazerAnimation(float tickRatio);
-	void setLength();
+
+	//sound
+	Sound lazerSound;
 };

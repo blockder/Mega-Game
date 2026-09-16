@@ -18,6 +18,9 @@ Minigun::Minigun(Collider collider, Model gunModel, Model muzzleFlash, float tur
 	//fire
 	spacePress = false;
 
+	//sound
+	gunshot = Sound("Media/minigun_shot.wav");
+	gunshot.setVolume(0.01);
 	
 }
 std::unique_ptr<Gun> Minigun::clone()
@@ -37,6 +40,8 @@ void Minigun::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical
 void Minigun::startAnimation()
 {
 	flashScale.t = 0;
+	gunshot.setPos(model.center);
+	gunshot.play();
 }
 
 void Minigun::Animation(Bar& ammoBar, float tickRatio)

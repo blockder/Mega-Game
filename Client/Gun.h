@@ -7,6 +7,7 @@
 #include"Packets.h"
 #include"Interpolator.h"
 #include<functional>
+#include"Sound.h"
 
 
 class Tank;

@@ -22,6 +22,11 @@ FlameGun::FlameGun(Collider collider, Model gunModel, float turnAngle, int maxAm
 	animationOn = false;
 	firing = false;
 	reload.time = 0;
+
+	//sound
+	fireSound = Sound("Media/fire_shot.wav");
+	fireSound.setVolume(0.1);
+	
 }
 
 std::unique_ptr<Gun> FlameGun::clone()
@@ -51,6 +56,7 @@ void FlameGun::updateCenter(Tank& tank)
 	//update emission
 	flame.loc = collider.hitbox.center + localForward * 5.6f;
 	smoke.loc = collider.hitbox.center + localForward * 5.6f;
+	fireSound.setPos(flame.loc);
 }
 
 void FlameGun::updateRotation(Tank& tank)
@@ -91,7 +97,13 @@ void FlameGun::Animation(Bar& ammoBar, float tickRatio)
 	{
 		smoke.spawn();
 		flame.spawn();
+
+		//play sound
+		if(!fireSound.isPlaying())
+		fireSound.play();
 	}
+	else
+		fireSound.stop();
 
 }
 
@@ -142,7 +154,7 @@ void FlameGun::damagePlayers(Game& game)
 	Tank& main = game.world.getPlayer(game.world.myId);
 	for (Tank& player : game.world.players)
 	{
-		if (player.team != main.team || player.id == game.world.myId)
+		if (player.team == main.team || player.id == game.world.myId)
 			continue;
 		if (Collision::inside(nullptr, damageHitbox, nullptr, player.damageHitbox, false))
 		{

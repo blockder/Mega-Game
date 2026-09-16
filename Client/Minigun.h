@@ -34,6 +34,8 @@ private:
 	//fire
 	bool spacePress;
 	float damage = 1;
+	//sound
+	Sound gunshot;
 	
 	
 };

@@ -5,7 +5,8 @@
 #include"EngineMath.h"
 #include<chrono>
 #include"FlameGun.h"
-
+#include"Lazer.h"
+#include"Sound.h"
 
 Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
 {
@@ -31,13 +32,15 @@ void Game::start()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	//draw loading screen
+	drawLoadingScreen();
+
 	//create camera
 	camera = Camera(screenWidth, screenHeight);
 	camera.location.z = 120.0f;
 
 	//create world
-	world = World(chunkSize);
-	world.initialize(camera.aspectRatio);
+	world = World(chunkSize, aspectRatio);
 
 
 	//create player
@@ -79,8 +82,6 @@ int Game::enter()
 	Shader cubemap("Shaders/cubeMap.vert", "Shaders/cubeMap.frag");
 	Shader partical("Shaders/partical.vert", "Shaders/partical.frag");
 
-
-	
 	
 	//game loop
 	double currentTime = 0, prevFrame = 0, prevTick = 0, lastSec = 0;
@@ -168,12 +169,7 @@ void Game::frameTick(float time)
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 	
-	if (glfwGetKey(window, GLFW_KEY_J) == GLFW_PRESS)
-	{
-		player.physics.velocity = glm::vec3(0);
-		player.physics.angularVelocity = glm::vec3(0);
-		player.setCenter(player.physics.center + glm::vec3(0, 1, 0) * 0.2f);
-	}
+	
 	
 
 	//integrate players
@@ -242,6 +238,9 @@ void Game::frameTick(float time)
 	camera.move(player, world);
 	//camera.move(window);
 	camera.updateState();
+
+	//update listener position
+	alListener3f(AL_POSITION, camera.location.x, camera.location.y, camera.location.z);
 
 	//UI
 	if(player.health > 0)
@@ -371,7 +370,16 @@ void Game::handleEvents(Message& events)
 			}
 			if (header == "fire")
 			{
-				world.getPlayer(playerId).gun->startAnimation();
+				Tank& shooter = world.getPlayer(playerId);
+				shooter.gun->startAnimation();
+
+				//lazer
+				if (shooter.gun->type == GunType::lazer)
+				{
+					Lazer* lazer = (Lazer*)shooter.gun.get();
+					lazer->setLength(world);
+				}
+
 			}
 			if (header == "add kill")
 			{
@@ -381,6 +389,7 @@ void Game::handleEvents(Message& events)
 					menu.tab.updateKills();
 					camera.shake();
 					menu.addCoins(7);
+					world.killSound.play();
 							
 				}
 			}
@@ -481,6 +490,20 @@ void Game::handleUpdates(Message& updates)
 		}
 		
 	}
+}
+
+void Game::drawLoadingScreen()
+{
+	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");
+	Square loadingBackground(glm::vec3(0), aspectRatio, 1, "Textures/button.png");
+
+	// Clean buffers
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
+
+	loadingBackground.draw(render2d, aspectRatio);
+
+	// display what was drawn
+	glfwSwapBuffers(window);
 }
 
 void Game::exit()

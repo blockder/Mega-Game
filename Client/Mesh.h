@@ -29,6 +29,7 @@ public:
 	Mesh(const char* texture);
 	Mesh(GLuint texture);
 
+
 	virtual void draw(Shader& shaderProgram);
 	glm::vec3 worldSpace(glm::vec3 point);
 	void setColor(glm::vec3 color);

@@ -74,8 +74,8 @@ void TankBase::createWheels(Spring spring)
 	//create wheels
 	Wheel fl(&collider.hitbox, collider.hitbox.points[0] + glm::vec3(0, 0, -0.1), spring, 10, 10);
 	Wheel fr(&collider.hitbox, collider.hitbox.points[3] + glm::vec3(0, 0, -0.1), spring, 10, 20);
-	Wheel br(&collider.hitbox, collider.hitbox.points[2], spring, 10, 20);
-	Wheel bl(&collider.hitbox, collider.hitbox.points[1], spring, 10, 20);
+	Wheel br(&collider.hitbox, collider.hitbox.points[2] + glm::vec3(0, 0, 0.1), spring, 10, 20);
+	Wheel bl(&collider.hitbox, collider.hitbox.points[1] + glm::vec3(0, 0, 0.1), spring, 10, 20);
 
 	//push 
 	wheels.push_back(fl);

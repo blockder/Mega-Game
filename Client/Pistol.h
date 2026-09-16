@@ -31,5 +31,8 @@ private:
 	Interpolator flashScale;
 	Model muzzleFlash;
 	void muzzleFlash_animation(float tickRatio);
+
+	//sound
+	Sound gunshot;
 	
 };

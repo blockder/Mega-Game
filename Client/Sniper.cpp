@@ -28,6 +28,10 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	ultimateBar.setProgress(0);
 	ultimateActive = false;
 	bonusShootDelay = 0;
+
+	//sound
+	gunshot = Sound("Media/sniper_shot.wav");
+	gunshot.setVolume(0.05);
 }
 std::unique_ptr<Gun> Sniper::clone()
 {
@@ -64,6 +68,8 @@ void Sniper::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical,
 void Sniper::startAnimation()
 {
 	flashScale.t = 0;
+	gunshot.setPos(model.center);
+	gunshot.play();
 }
 
 void Sniper::Animation(Bar& ammoBar, float tickRatio)
@@ -86,6 +92,7 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 	aimMode = false;
 	tank.render = true;
 	camera.setFOV(90);
+
 
 	if (tank.health == 0)
 		return;
@@ -160,6 +167,11 @@ void Sniper::aimModeFunc(GLFWwindow* window, Camera& camera, Tank& tank, float t
 
 	//get angles
 	targetAngle += mouse * 10.0f;
+
+	//limit angle
+	targetAngle.y = glm::clamp(targetAngle.y, -max_y_angle, max_y_angle);
+
+	//calculate speed
 	glm::vec2 speed = (targetAngle - crossAngle) * time * 4.0f;
 
 	if (glm::length(speed) > 0.05)
@@ -231,8 +243,8 @@ void Sniper::fire(Game& game)
 		ultimateBar.setProgress(0);
 	}
 
-
 	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), Damage);
+	
 
 }
 void Sniper::markPlayers(World& world, bool readyToFire)

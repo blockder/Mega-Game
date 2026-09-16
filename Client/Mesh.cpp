@@ -45,6 +45,8 @@ Mesh::Mesh(GLuint texture)
 
 
 
+
+
 void Mesh::draw(Shader& shaderProgram)
 {
 	shaderProgram.Active();

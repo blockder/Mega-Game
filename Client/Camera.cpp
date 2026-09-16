@@ -8,6 +8,7 @@
 #include<glm/gtx/rotate_vector.hpp>
 #include<glm/gtx/vector_angle.hpp>
 #include<iostream>
+#include<openAL/al.h>
 
 
 
@@ -151,6 +152,7 @@ void Camera::updateState()
 {
 	inverseRotation = glm::inverse(rotation);
 	movement = glm::translate(glm::mat4(1), -location);
+
 }
 void Camera::createSteps()
 {

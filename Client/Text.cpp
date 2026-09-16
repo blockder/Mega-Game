@@ -5,11 +5,13 @@
 #include"MyCompiler.h"
 
 
+
 std::vector<FontChar> Text::fontChars;
 GLuint Text::fontTexture;
 
 void Text::loadChars(const char* sourceFile)
 {
+
 	//check if file is valid
 	std::ifstream file(sourceFile);
 	if (!file.is_open())

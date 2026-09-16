@@ -26,6 +26,32 @@ bool MyCompiler::search(std::ifstream& file, std::streampos startPos,  char star
 	return complete;
 }
 
+bool MyCompiler::search(std::ifstream& file, std::string word)
+{
+	bool foundWord = false;
+	char c;
+	int i = 0;
+	std::streampos start_word_pos;
+	while (!foundWord && file.get(c))
+	{
+		if (c == word[i])
+		{
+			if(i == 0)
+				start_word_pos = file.tellg();
+			i++;
+		}
+		else if(i > 0)
+		{
+			i = 0;
+			file.seekg(start_word_pos);
+		}
+
+		if (i == word.size())
+			foundWord = true;
+	}
+	return foundWord;
+}
+
 std::vector<std::string> MyCompiler::splitLine(std::string line, std::string delimiter)
 {
 	std::vector<std::string> words;

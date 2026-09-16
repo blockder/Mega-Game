@@ -16,6 +16,9 @@ Pistol::Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	flashScale = Interpolator(0, 1);
 	flashScale.t = 1;
 	
+	//sound
+	gunshot = Sound("Media/pistol_shot.wav");
+	gunshot.setVolume(0.005);
 }
 
 std::unique_ptr<Gun> Pistol::clone()
@@ -64,6 +67,8 @@ void Pistol::fire(Game& game)
 void Pistol::startAnimation()
 {
 	flashScale.t = 0;
+	gunshot.setPos(model.center);
+	gunshot.play();
 }
 void Pistol::Animation(Bar& ammoBar, float tickRatio)
 {
@@ -90,7 +95,7 @@ void Pistol::muzzleFlash_animation(float tickRatio)
 }
 void Pistol::reset(Bar& ammoBar)
 {
-	reload.time = 0;
+	reload.reset();
 	ammo = maxAmmo;
 	ammoBar.setProgress(1);
 	shootInterval.time = 0;

@@ -8,6 +8,8 @@
 #include"Session.h"
 #include"Text.h"
 #include"Input.h"
+#include<openAL/al.h>
+#include<openAL/alc.h>
 
 
 //window settings
@@ -15,6 +17,7 @@ GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
 const bool fullScreen = false;
+const float masterVolume = 0.5;
 
 
 
@@ -61,6 +64,21 @@ int main()
 
 	Network::Client client;
 
+	//initialize openAL
+	ALCdevice* device = alcOpenDevice(nullptr);
+	if (!device)
+		std::cout << "didn't find device" << std::endl;
+
+	//create context
+	ALCcontext* context = alcCreateContext(device, NULL);
+	if (!context)
+		std::cout << "falied to create context" << std::endl;
+	alcMakeContextCurrent(context);
+	alDistanceModel(AL_INVERSE_DISTANCE);
+	alListenerf(AL_GAIN, masterVolume);
+	
+
+
 	//connect to server
 	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
 	client.Connect("127.0.0.1:5555", 1);
@@ -90,11 +108,15 @@ int main()
 	}
 
 
-	//close window, glfw, network
+	//close window, glfw, network, and openAL
 	client.Disconnect();
 	glfwDestroyWindow(window);
 	glfwTerminate();
 	WSACleanup();
+	alcMakeContextCurrent(NULL);
+	alcDestroyContext(context);
+	alcCloseDevice(device);
+
 	return 0;
 }
 

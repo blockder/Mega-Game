@@ -3,13 +3,12 @@
 #include"EngineMath.h"
 #include"Item.h"
 
-Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float turnAngle,int shootDelay, int reloadTime)
+Lazer::Lazer(Collider collider, Model gunModel, Model lazer, float turnAngle,int shootDelay, int reloadTime)
 	:Gun(collider, gunModel, GunType::lazer, turnAngle)
 {
 	this->lazer = lazer;
 	this->lazer.scale = glm::vec3(0.25, 0.25, 1);
 	this->reloadTime = reloadTime;
-	this->world = world;
 	reloadTimeBonus = 0;
 	pressSpace = false;
 
@@ -24,6 +23,10 @@ Lazer::Lazer(Collider collider, Model gunModel, Model lazer, World* world, float
 	fade = Interpolator(1, 0);
 	fade.addValue(1, 0.5);
 	fade.t = 1;
+
+	//sound
+	lazerSound = Sound("Media/lazer_shot.wav");
+	lazerSound.setVolume(0.05);
 }
 
 std::unique_ptr<Gun> Lazer::clone()
@@ -54,6 +57,7 @@ void Lazer::fire(Game& game)
 	//fire
 	reload.reset();
 	startAnimation();
+	setLength(game.world);
 	game.menu.ammoBar.setProgress(0);
 	pressSpace = false;
 	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), damage);
@@ -72,13 +76,16 @@ void Lazer::startAnimation()
 {
 	changeColor.t = 0;
 	fade.t = 0;
-	setLength();
 
 	//transform
 	glm::vec3 front = model.rotation.rotate(glm::vec3(0, 0, -1));
 	glm::vec3 up = model.rotation.rotate(glm::vec3(0, 1, 0));
-	lazer.center = model.center + front * 4.7f + up * 0.14f;
+	lazer.center = model.center + front * 5.1f + up * 0.14f;
 	lazer.rotation = model.rotation;
+
+	//sound
+	lazerSound.setPos(lazer.center);
+	lazerSound.play();
 }
 
 void Lazer::Animation(Bar& ammoBar, float tickRatio)
@@ -101,13 +108,13 @@ void Lazer::Animation(Bar& ammoBar, float tickRatio)
 		lazerAnimation(tickRatio);
 }
 
-void Lazer::setLength()
+void Lazer::setLength(World& world)
 {
 	lazer.scale.z = 100.0f;
 	glm::vec3 hit;
-	if (world->hitMap(model.center, model.rotation.rotate(glm::vec3(0, 0, -1)), hit))
+	if (world.hitMap(lazer.center, lazer.rotation.rotate(glm::vec3(0, 0, -1)), hit))
 	{
-		lazer.scale.z = glm::distance(hit, model.center);
+		lazer.scale.z = glm::distance(hit, lazer.center);
 	}
 }
 

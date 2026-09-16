@@ -14,6 +14,7 @@ DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stay
 	invulDuration = Timer(invulTimer);
 
 	deathColor = Interpolator(color, glm::vec3(0));
+	explosionSound = Sound("Media/explosion.wav");
 }
 
 void DeathAnimation::startDeath(UI& menu, bool mainPlayer)
@@ -37,6 +38,10 @@ void DeathAnimation::startDeath(UI& menu, bool mainPlayer)
 
 			//reset shop
 			menu.shop.reset();
+
+			//play death sound
+			explosionSound.setPos(tank->physics.center);
+			explosionSound.play();
 		}
 	
 	}

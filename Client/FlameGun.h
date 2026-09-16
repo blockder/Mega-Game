@@ -38,4 +38,7 @@ private:
 	ParticalSystem::Emission smoke;
 	float initialSpeed = 10;
 	void createEmission();
+
+	//sound
+	Sound fireSound;
 };

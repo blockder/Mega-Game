@@ -4,6 +4,7 @@
 #include"Interpolator.h"
 #include"Square.h"
 #include"Bar.h"
+#include"Sound.h"
 
 class Sniper : public Gun
 {
@@ -40,6 +41,7 @@ private:
 	glm::vec2 crossAngle;
 	glm::vec2 targetAngle;
 	glm::vec2 angularSpeed;
+	float max_y_angle = 30.0f;
 	void aimModeFunc(GLFWwindow* window, Camera& camera, Tank& tank, float time);
 
 	//fire
@@ -54,4 +56,7 @@ private:
 	//animation
 	Interpolator flashScale;
 	void muzzleFlash_animation(float tickRatio);
+
+	//sound
+	Sound gunshot;
 };

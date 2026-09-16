@@ -5,6 +5,7 @@
 #include"Flag.h"
 #include"Tank.h"
 #include"CubeMap.h"
+#include"Sound.h"
 
 class Hitbox;
 class Model;
@@ -22,11 +23,13 @@ public:
 	Grid chunks;
 	Flag red;
 	Flag blue;
+	Sound killSound;
+
 
 
 	World() = default;
-	World(float chunkSize);
-	void initialize(float aspectRatio);
+	World(float chunkSize, float aspectRatio);
+	
 	
 	void drawMap(Shader& render3d, Shader& cubemap, Camera& camera);
 	void drawFlags(Shader& effect3d,  Camera& camera);
@@ -49,4 +52,7 @@ private:
 	std::vector<TankBase> bases;
 	std::vector<std::unique_ptr<Gun>> guns;
 	void createTeamFlags();
+	void loadModels();
+	void loadGuns(float yoffset, float aspectRatio);
+	void loadBases(float yoffset);
 };

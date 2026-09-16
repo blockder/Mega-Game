@@ -43,4 +43,5 @@ private:
 	void listen();
 	void handleEvents(Message& events);
 	void handleUpdates(Message& updates);
+	void drawLoadingScreen();
 };
