@@ -297,7 +297,6 @@ Button Sniper::getUpgradeButton(Item* item)
 		bonusShootDelay += -2;
 		shootDelay += -2;
 		shootDelayTimer.duration = shootDelay;
-
 		});
 }
 

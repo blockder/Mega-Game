@@ -27,6 +27,7 @@ Model::Model(const Model& other) : Mesh(other.textureName.c_str())
 	this->scale = other.scale;
 	this->vertices = other.vertices;
 	this->points = other.points;
+	this->color = other.color;
 	loadVBO();
 }
 

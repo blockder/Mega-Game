@@ -149,6 +149,7 @@
   <ItemGroup>
     <ClCompile Include="Flag.cpp" />
     <ClCompile Include="Game.cpp" />
+    <ClCompile Include="Landmine.cpp" />
     <ClCompile Include="Lobby.cpp" />
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="Player.cpp" />
@@ -164,6 +165,7 @@
   <ItemGroup>
     <ClInclude Include="Flag.h" />
     <ClInclude Include="Game.h" />
+    <ClInclude Include="Landmine.h" />
     <ClInclude Include="Lobby.h" />
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="Player.h" />

@@ -227,7 +227,7 @@ void FlameGun::createEmission()
 
 Item FlameGun::getUpgradeItem()
 {
-	return Item(3, 3);
+	return Item( 3, 3);
 }
 
 Button FlameGun::getUpgradeButton(Item* item)
@@ -235,6 +235,6 @@ Button FlameGun::getUpgradeButton(Item* item)
 	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/blank.png"),
 		[this, item]()
 		{
-
+			
 		});
 }

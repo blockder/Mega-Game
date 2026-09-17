@@ -64,22 +64,25 @@ void RigidBody::addForce(glm::vec3 force)
 }
 void RigidBody::addForce(glm::vec3 force, glm::vec3 point)
 {
+	glm::vec3 pRel = point - center;
 	netForce += force;
-	netTorque += glm::cross(force, center - point);
+	netTorque += glm::cross(force, -pRel);
 }
 void RigidBody::addTorque(glm::vec3 torque)
 {
 	netTorque += torque;
 }
-void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 pRel)
+void RigidBody::applyImpulse(glm::vec3 impulse, glm::vec3 point)
 {
+	glm::vec3 pRel = point - center;
 	this->velocity += inverseMass * impulse;
 	this->angularVelocity += worldInverseInersia * glm::cross(impulse, -pRel);
 }
 
-glm::vec3 RigidBody::getVelocity(glm::vec3 pRel)
+glm::vec3 RigidBody::getVelocity(glm::vec3 point)
 {
 	//to get velocity you need -pRel
+	glm::vec3 pRel = point - center;
 	return glm::cross(angularVelocity, pRel) + velocity;
 }
 
@@ -108,10 +111,11 @@ glm::vec3 RigidBody::pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 
 	return glm::cross(angularChange, pRel) + linearChange;
 }
 
-void RigidBody::applyPush(glm::vec3 push, glm::vec3 pRel)
+void RigidBody::applyPush(glm::vec3 push, glm::vec3 point)
 {
 	if (glm::length(push) == 0 || !modifable)
 		return;
+	glm::vec3 pRel = point - center;
 	glm::vec3 linearChange = push * inverseMass;
 	glm::vec3 angularChange = worldInverseInersia * glm::cross(push, -pRel);
 	float angle = glm::length(angularChange);

@@ -51,6 +51,9 @@
     <ClCompile Include="PlayerSlot.cpp">
       <Filter>Source Files\Lobby</Filter>
     </ClCompile>
+    <ClCompile Include="Landmine.cpp">
+      <Filter>Source Files\Game</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="World.h">
@@ -79,6 +82,9 @@
     </ClInclude>
     <ClInclude Include="Session.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Landmine.h">
+      <Filter>Header Files\Game</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

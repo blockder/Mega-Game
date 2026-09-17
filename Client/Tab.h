@@ -13,7 +13,7 @@ public:
 	Text redScore;
 	Text blueScore;
 	Square background;
-	Text kills;
+
 
 	Tab() = default;
 	Tab(World* world);
@@ -22,7 +22,6 @@ public:
 
 	void updatePlayerlist();
 	void updateScore();
-	void updateKills();
 private:
 	void updateSize();
 

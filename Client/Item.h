@@ -1,10 +1,10 @@
 #pragma once
 
 #include"Bar.h"
-#include"Button.h"
 #include"Text.h"
 
-class UI;
+class Button;
+class Shop;
 
 class Item
 {
@@ -22,7 +22,8 @@ public:
 
 	void draw(Shader& render2d, float aspectRatio);
 
-	void click(UI& menu, GLFWwindow* window, int screenWidth, int screenHeight);
+	void click(Shop& shop, GLFWwindow* window, int screenWidth, int screenHeight);
+	void addLevels(int levels);
 	void reset();
 private:
 

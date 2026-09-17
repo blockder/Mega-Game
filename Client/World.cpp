@@ -30,8 +30,8 @@ World::World(float chunkSize, float aspectRatio)
 	
 
 	loadModels();
-	loadGuns(0.5, aspectRatio);
-	loadBases(0.5);
+	loadGuns(0.1, aspectRatio);
+	loadBases(0.1);
 
 }
 
@@ -46,6 +46,12 @@ void World::drawMap(Shader& render3d, Shader& cubemap, Camera& camera)
 	for (Model& model : map)
 	{
 		model.draw(render3d, camera);
+	}
+
+	//draw landmines
+	for (std::pair<const int, Model>& landmine : landmines)
+	{
+		landmine.second.draw(render3d, camera);
 	}
 }
 
@@ -160,6 +166,7 @@ void World::createTeamFlags()
 
 void World::loadModels()
 {
+	preloaded.push_back(Model("landmine", "Models/landmine.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("muzzle", "Models/muzzle_flash.obj", "Textures/muzzle_flash_texture.png"));
 	preloaded.push_back(Model("laser", "Models/lazer.obj", "Textures/lazer.png"));
 	preloaded.push_back(Model("pistolGun", "Models/pistolGun.obj", "Textures/blank.png"));
@@ -211,27 +218,27 @@ void World::loadBases(float yoffset)
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(400, 0.35, 60)));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(200, 0.35, 60)));
 
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
 	base2.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(600, 0.5, 100)));
+	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(400, 0.5, 100)));
 
 	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0), Quaternion());
 	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
 	base3.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(600, 0.6, 150)));
+	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(400, 0.6, 150)));
 
 	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
 	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
 	base4.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(600, 0.6, 150)));
+	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(400, 0.6, 150)));
 
 	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
 	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
 	base5.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 50, 5, 70, Spring(650, 0.6, 200)));
+	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 50, 5, 70, Spring(600, 0.6, 200)));
 }
 
 void World::updateFlags()

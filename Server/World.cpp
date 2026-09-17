@@ -157,6 +157,17 @@ void World::updatePlayers()
 		player.fireCooldown.step();
 	}
 }
+void World::updateLandmines()
+{
+	for (int i = 0; i < landmines.size(); i++)
+	{
+		if (landmines[i].explode(*server, *this))
+		{
+			landmines.erase(landmines.begin() + i);
+			i--;
+		}
+	}
+}
 void World::damagePlayer(int shooterId, int playerId, float damage)
 {
 	//update health

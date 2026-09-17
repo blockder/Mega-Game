@@ -57,7 +57,7 @@ void Wheel::applyForce(RigidBody& physics, float time)
 	glm::vec3 side = rotation.rotate(glm::vec3(1, 0, 0));
 
 	//side force
-	glm::vec3 pVelocity = physics.getVelocity(spring.p1 - physics.center);
+	glm::vec3 pVelocity = physics.getVelocity(spring.p1);
 	float lateralForce = -glm::dot(pVelocity, side) * sideFriction;
 	physics.addForce(side * lateralForce, spring.p1);
 	

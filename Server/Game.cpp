@@ -34,7 +34,7 @@ void Game::gameTick()
 	world.sendPlayerMovement();
 	world.updatePlayers();
 	world.sendFlags();
-
+	world.updateLandmines();
 
 
 	//check to finish game
@@ -261,6 +261,26 @@ void Game::handleUpdates(Message& updates, int client)
 				output.addSimple(health);
 				server->addUpdate(output, player.client, Network::ALL);
 			}
+		}
+		if (header == "create landmine")
+		{
+			//read message
+			int playerId = update.readSimple<int>();
+			Packet::Team team = update.readSimple<Packet::Team>();
+			glm::vec3 pos = update.readSimple<glm::vec3>();
+
+			//create landmine
+			Landmine landmine(pos, playerId, team);
+			world.landmines.push_back(landmine);
+
+
+			//send to players
+			Message output("create landmine");
+			output.addSimple(landmine.id);
+			output.addSimple(team);
+			output.addSimple(pos);
+			server->addUpdate(output, -1, Network::ALL);
+
 		}
 	}
 }

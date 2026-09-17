@@ -6,6 +6,7 @@
 #include"Tank.h"
 #include"CubeMap.h"
 #include"Sound.h"
+#include<unordered_map>
 
 class Hitbox;
 class Model;
@@ -16,9 +17,12 @@ class Camera;
 class World
 {
 public:
+	//collections
 	std::vector<Model> map;
 	std::vector<Model> collisionMap;
 	std::vector<Tank> players;
+	std::unordered_map<int, Model> landmines;
+
 	int myId;
 	Grid chunks;
 	Flag red;

@@ -139,7 +139,7 @@ void Minigun::muzzleFlash_animation(float tickRatio)
 
 Item Minigun::getUpgradeItem()
 {
-	return Item(5 ,5);
+	return Item( 5 ,5);
 }
 Button Minigun::getUpgradeButton(Item* item)
 {
@@ -147,5 +147,6 @@ Button Minigun::getUpgradeButton(Item* item)
 		[this, item]()
 		{
 			maxAmmo += 5;
+			
 		});
 }

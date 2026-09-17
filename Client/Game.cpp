@@ -53,7 +53,8 @@ void Game::start()
 
 	//create UI
 	menu = UI(*this);
-	menu.shop.createButtons();
+	menu.shop.createButtons(world.players[0], menu);
+
 	
 	//reset gun
 	world.players[0].gun->reset(menu.ammoBar);
@@ -244,7 +245,7 @@ void Game::frameTick(float time)
 
 	//UI
 	if(player.health > 0)
-	menu.shop.update(window);
+	menu.shop.update(window, screenWidth, screenHeight);
 	menu.hpBar.setProgress(player.health / player.base.maxHealth);
 	
 }
@@ -276,7 +277,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 
 	
 	//draw UI
-	menu.draw(render2d);
+	menu.draw(render2d, aspectRatio, window);
 
 	//transparent objects**
 	glDepthMask(GL_FALSE);
@@ -287,9 +288,6 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 		player.gun->drawAnimation(effect3d, render2d, partical, camera);
 	}
 
-	//draw tab
-	if (glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS)
-		menu.tab.draw(render2d, aspectRatio);
 
 	glDepthMask(GL_TRUE);
 
@@ -386,9 +384,9 @@ void Game::handleEvents(Message& events)
 				world.getPlayer(playerId).killCount++;
 				if (playerId == world.myId)
 				{
-					menu.tab.updateKills();
+					menu.updateKills(world);
 					camera.shake();
-					menu.addCoins(7);
+					menu.shop.addCoins(7);
 					world.killSound.play();
 							
 				}
@@ -486,7 +484,46 @@ void Game::handleUpdates(Message& updates)
 		if (header == "add coins")
 		{
 			int addCoins = update.readSimple<int>();
-			menu.addCoins(addCoins);
+			menu.shop.addCoins(addCoins);
+		}
+		if (header == "create landmine")
+		{
+			//read message
+			int bombId = update.readSimple<int>();
+			Packet::Team team = update.readSimple<Packet::Team>();
+			glm::vec3 pos = update.readSimple<glm::vec3>();
+
+			//create model
+			Model bombModel = world.getModel("landmine");
+			bombModel.center = pos;
+			bombModel.scale *= 0.1f;
+			if (team == Packet::Team::blue)
+				bombModel.setColor(glm::vec3(0, 0, 1));
+			else if (team == Packet::Team::red)
+				bombModel.setColor(glm::vec3(1, 0, 0));
+
+			//create landmine
+			world.landmines.insert(std::pair<int, Model>(bombId, bombModel));
+		}
+		if (header == "explode landmine")
+		{
+			int bombId = update.readSimple<int>();
+			int otherPlayerId = update.readSimple<int>();
+			Tank& otherPlayer = world.getPlayer(otherPlayerId);
+
+			glm::vec3 landminePos = world.landmines[bombId].center;
+
+			//apply knockback to player
+			otherPlayer.physics.applyImpulse(glm::vec3(0, 8, 0), landminePos);
+
+			//play sound
+			otherPlayer.deathAnimation.explosionSound.setPos(otherPlayer.physics.center);
+			otherPlayer.deathAnimation.explosionSound.play();
+
+			//erase landmine
+			world.landmines.erase(bombId);
+
+
 		}
 		
 	}

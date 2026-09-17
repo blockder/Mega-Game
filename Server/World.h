@@ -6,14 +6,17 @@
 #include"Mesh.h"
 #include"grid.h"
 #include"Flag.h"
-
+#include"Landmine.h"
 
 
 class World
 {
 public:
+	//collesctions
 	std::vector<Player> playerlist;
 	std::vector<Mesh> collisionMap;
+	std::vector<Landmine> landmines;
+
 	Grid chunks;
 	Flag red;
 	Flag blue;
@@ -29,6 +32,7 @@ public:
 	void sendFlags();
 	void sendPlayerMovement();
 	void updatePlayers();
+	void updateLandmines();
 	void damagePlayer(int shooterId, int playerId, float damage);
 private:
 	Network::Server* server;

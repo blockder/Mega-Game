@@ -402,19 +402,19 @@ void ContactGroup::updatePenetrations(RigidBody* r1, RigidBody* r2, glm::vec3 pu
 		//calculate pBody and pOther
 		if (contact.body == r1)
 		{
-			bodyMovement = r1->pushImpact(push1, pop1, contact.relBody);
+			bodyMovement = r1->pushImpact(push1, pop1, contact.relBody + r1->center);
 		}
 		if (contact.body == r2)
 		{
-			bodyMovement = r2->pushImpact(push2, pop2, contact.relBody);
+			bodyMovement = r2->pushImpact(push2, pop2, contact.relBody + r2->center);
 		}
 		if (contact.other == r1)
 		{
-			otherMovement = r1->pushImpact(push1, pop1, contact.relOther);
+			otherMovement = r1->pushImpact(push1, pop1, contact.relOther + r1->center);
 		}
 		if (contact.other == r2)
 		{
-			otherMovement = r2->pushImpact(push2, pop2, contact.relOther);
+			otherMovement = r2->pushImpact(push2, pop2, contact.relOther + r2->center);
 		}
 
 		//update penetration
@@ -437,8 +437,8 @@ glm::vec3 Contact::solvePenetration()
 	glm::vec3 push = normal * pushLength;
 
 	//apply changes
-	other->applyPush(push, relOther);
-	body->applyPush(-push, relBody);
+	other->applyPush(push, relOther + other->center);
+	body->applyPush(-push, relBody + body->center);
 
 	//return push for Other
 	return push;
@@ -446,7 +446,7 @@ glm::vec3 Contact::solvePenetration()
 
 void Contact::solveVelocity()
 {
-	glm::vec3 relVelocity = other->getVelocity(relOther) - body->getVelocity(relBody);
+	glm::vec3 relVelocity = other->getVelocity(relOther + other->center) - body->getVelocity(relBody + body->center);
 
 	//contact space
 	relVelocity = worldToContact * relVelocity;
@@ -490,15 +490,15 @@ void Contact::solveVelocity()
 	impulse = contactToWorld * impulse;
 
 	//apply impulse
-	other->applyImpulse(impulse, relOther);
-	body->applyImpulse(-impulse, relBody);
+	other->applyImpulse(impulse, relOther + other->center);
+	body->applyImpulse(-impulse, relBody + body->center);
 
 }
 
 float Contact::getClosingVelocity()
 {
-	glm::vec3 bodyVel = body->getVelocity(relBody);
-	glm::vec3 otherVel = other->getVelocity(relOther);
+	glm::vec3 bodyVel = body->getVelocity(relBody + body->center);
+	glm::vec3 otherVel = other->getVelocity(relOther + other->center);
 	return glm::dot(normal, otherVel - bodyVel);
 }
 

@@ -45,7 +45,7 @@ public:
 	void applyImpulse(glm::vec3 impulse, glm::vec3 pRel);
 	glm::vec3 impulseImpact(glm::vec3 impulse, glm::vec3 pRel);
 	glm::vec3 pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 pRel);
-	void applyPush(glm::vec3 push, glm::vec3 pRel);
+	void applyPush(glm::vec3 push, glm::vec3 point);
 	void updateGeometry();
 private:
 	//extra

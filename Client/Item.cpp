@@ -1,5 +1,6 @@
 #include"Item.h"
-#include"UI.h"
+#include"Shop.h"
+#include"Button.h"
 
 Item::Item(unsigned int maxLevel, int price)
 {
@@ -15,17 +16,17 @@ void Item::setButton(Button* button)
 	bar.setProgress(0);
 	priceDisplay = Text("-"+std::to_string(price), button->square.center + glm::vec3(0, -0.08, 0), 0.04, 0);
 }
-void Item::click(UI& menu, GLFWwindow* window, int screenWidth, int screenHeight)
+void Item::click(Shop& shop, GLFWwindow* window, int screenWidth, int screenHeight)
 {
-	if (level == maxLevel || menu.shop.coins < price)
+	if (level == maxLevel || shop.coins < price)
 		return;
 	if (button->clicked(window, screenWidth, screenHeight))
 	{
-		level++;
-		menu.addCoins(-price);
-		bar.setProgress(float(level)/ maxLevel);
+		addLevels(1);
+		shop.addCoins(-price);
 		priceDisplay.changeText("-" + std::to_string(price));
 	}
+	
 
 }
 void Item::reset()
@@ -40,4 +41,10 @@ void Item::draw(Shader& render2d, float aspectRatio)
 	//button->draw(render2d, aspectRatio);
 	bar.draw(render2d, aspectRatio);
 	priceDisplay.draw(render2d, aspectRatio);
+}
+
+void Item::addLevels(int levels)
+{
+	level = glm::max(0, int(level) + levels);
+	bar.setProgress(float(level) / maxLevel);
 }

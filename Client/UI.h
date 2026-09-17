@@ -7,25 +7,22 @@ class Game;
 
 class UI
 {
-	
+	friend class Shop;
 public:
 	Tab tab;
 	Bar hpBar;
 	Bar ammoBar;
 	VictoryDance victorydance;
 	Shop shop;
+	Text kills;
+	Text bombs;
 
 	UI() = default;
 	UI(Game& game);
 
-	void draw(Shader& render2d);
-	void updateCoins(int coins);
-	bool addCoins(int coins);
+	void draw(Shader& render2d, float aspectRatio, GLFWwindow* window);
+	void updateKills(World& world);
 private:
-	GLFWwindow* window;
-	int screenWidth;
-	int screenHeight;
-	float aspectRatio;
-	Text money;
+	Square bomb_icon;
 
 };

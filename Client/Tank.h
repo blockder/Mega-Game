@@ -16,7 +16,7 @@ namespace Network { class Client; }
 class World;
 class Flag;
 class Game;
-
+class Shop;
 
 class Tank
 {
@@ -48,6 +48,8 @@ public:
 
 	//game stats
 	unsigned int killCount;
+	unsigned int landmines;
+	Timer landmineTimer;
 
 
 	Tank() = default;
@@ -63,6 +65,7 @@ public:
 	void sendMovement(Network::Client& client);
 	void fire(Game& game);
 	bool xrayMode();
+	void poopLandmine(World& world, GLFWwindow* window, Network::Client& client, UI& menu);
 
 private:
 	float extraHeight = 1.0f;

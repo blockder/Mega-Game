@@ -16,8 +16,7 @@ Tab::Tab(World* world)
 	blueScore = Text("0", glm::vec3(0.25,0,0), 0.1, 0);
 	updateSize();
 
-	//kills
-	kills = Text("kills: " + std::to_string(0), glm::vec3(0,0,0), 0.05, 0);
+
 }
 
 void Tab::updatePlayerlist()
@@ -69,27 +68,18 @@ void Tab::draw(Shader& shaderProgram, float aspectRatio)
 	redScore.draw(shaderProgram, aspectRatio);
 	blueScore.draw(shaderProgram, aspectRatio);
 
-	//kills
-	kills.draw(shaderProgram, aspectRatio);
 }
 
 void Tab::updateSize()
 {
 	//update background 
-	float height = glm::max((int)redTeam.size(), (int)blueTeam.size()) * 0.05f + redScore.height + kills.height + 0.1f;
+	float height = glm::max((int)redTeam.size(), (int)blueTeam.size()) * 0.05f + redScore.height + 0.1f;
 	background.setScale(background.width, height);
 	background.center.y = 1 - height;
 
 	//update score
-	redScore.setPos(glm::vec3(redScore.center.x, 1 - 2 * height + redScore.height + kills.height + 0.05f, 0));
-	blueScore.setPos(glm::vec3(blueScore.center.x, 1 - 2 * height + blueScore.height + kills.height + 0.05f, 0));
-
-	//update kills
-	kills.setPos(glm::vec3(kills.center.x, 1 - 2 * height + kills.height , 0));
+	redScore.setPos(glm::vec3(redScore.center.x, 1 - 2 * height + redScore.height +  0.05f, 0));
+	blueScore.setPos(glm::vec3(blueScore.center.x, 1 - 2 * height + blueScore.height +  0.05f, 0));
 
 }
-void Tab::updateKills()
-{
-	unsigned int killCount = world->getPlayer(world->myId).killCount;
-	kills = Text("kills: " + std::to_string(killCount), kills.center, kills.height, kills.maxWidth);
-}
+

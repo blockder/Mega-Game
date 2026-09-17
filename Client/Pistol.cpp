@@ -109,7 +109,6 @@ Button Pistol::getUpgradeButton(Item* item)
 	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/button.png"), [this, item]() {
 		bonusDamage += 1;
 		damage += 1;
-
 		});
 }
 

@@ -152,12 +152,13 @@ Button Lazer::getUpgradeButton(Item* item)
 		reloadTimeBonus += -5;
 		reloadTime += -5;
 		reload.duration = reloadTime;
+		
 
 		} );
 }
 Item Lazer::getUpgradeItem()
 {
-	return Item(5, 4);
+	return Item( 5, 4);
 }
 
 

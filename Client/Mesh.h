@@ -45,6 +45,7 @@ public:
 
 protected:
 	float opacity = 1;
+	glm::vec3 color;
 	void loadVBO();
 
 private:
@@ -52,5 +53,4 @@ private:
 	GLuint VBO;
 	GLuint VAO;
 	GLuint Texture;
-	glm::vec3 color;
 };

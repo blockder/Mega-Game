@@ -5,6 +5,8 @@
 #include"Camera.h"
 #include"Sniper.h"
 #include"Flag.h"
+#include"Shop.h"
+#include"game.h"
 #include<memory>
 
 
@@ -42,7 +44,8 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 
 	//game stats
 	this->killCount = 0;
-
+	landmines = 0;
+	landmineTimer = Timer(40);
 
 }
 
@@ -165,6 +168,8 @@ void Tank::fire(Game& game)
 {
 	gun->fire(game);
 
+	//poop llandmines
+	poopLandmine(game.world, game.window, *game.client, game.menu);
 }
 
 bool Tank::xrayMode()
@@ -176,5 +181,33 @@ bool Tank::xrayMode()
 
 	Sniper* sniper = (Sniper*)(gun.get());
 	return sniper->ultimateActive;
+}
+void Tank::poopLandmine(World& world, GLFWwindow* window, Network::Client& client, UI& menu)
+{
+	if (landmineTimer.step())
+		return;
+	if (glfwGetKey(window, GLFW_KEY_7) == GLFW_RELEASE)
+		return;
+	if (landmines == 0)
+		return;
+	glm::vec3 loc;
+	if(!world.hitMap(physics.center, glm::vec3(0, -1, 0), loc))
+		return;
+
+	//poop landmine
+	landmines--;
+	landmineTimer.reset();
+	menu.bombs.changeText( std::to_string(landmines));
+	menu.shop.items[3].addLevels(-1);
+
+
+	//send message to server
+	Message output("create landmine");
+	output.addSimple(id);
+	output.addSimple(team);
+	output.addSimple(loc);
+	client.addUpdate(output);
+
+
 }
 
