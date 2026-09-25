@@ -14,7 +14,7 @@ DeathAnimation::DeathAnimation(Tank* tank, int fadeTimer, int flyTimer, int stay
 	invulDuration = Timer(invulTimer);
 
 	deathColor = Interpolator(color, glm::vec3(0));
-	explosionSound = Sound("Media/explosion.wav");
+	explosionSound = Sound("Media/explosion.wav", 1);
 }
 
 void DeathAnimation::startDeath(UI& menu, bool mainPlayer)
@@ -32,9 +32,6 @@ void DeathAnimation::startDeath(UI& menu, bool mainPlayer)
 		{
 			//tank->base.maxHealth -= tank->base.bonusMaxHealth;
 			//tank->base.bonusMaxHealth = 0;
-
-			//reset gun
-			tank->gun->reset(menu.ammoBar);
 
 			//reset shop
 			menu.shop.reset();
@@ -70,6 +67,7 @@ void DeathAnimation::deathProgression(Network::Client& client, UI& menu, bool ma
 	//respawn
 	if (mainPlayer)
 	{
+		tank->gun->reset(menu.ammoBar);	//reset gun
 		respawn();
 		Message output("player");
 		output.addSimple(tank->id);

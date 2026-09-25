@@ -30,7 +30,7 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	bonusShootDelay = 0;
 
 	//sound
-	gunshot = Sound("Media/sniper_shot.wav");
+	gunshot = Sound("Media/sniper_shot.wav", 1);
 	gunshot.setVolume(0.05);
 }
 std::unique_ptr<Gun> Sniper::clone()

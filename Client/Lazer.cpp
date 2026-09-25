@@ -25,7 +25,7 @@ Lazer::Lazer(Collider collider, Model gunModel, Model lazer, float turnAngle,int
 	fade.t = 1;
 
 	//sound
-	lazerSound = Sound("Media/lazer_shot.wav");
+	lazerSound = Sound("Media/lazer_shot.wav", 1);
 	lazerSound.setVolume(0.05);
 }
 

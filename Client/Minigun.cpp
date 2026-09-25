@@ -19,7 +19,7 @@ Minigun::Minigun(Collider collider, Model gunModel, Model muzzleFlash, float tur
 	spacePress = false;
 
 	//sound
-	gunshot = Sound("Media/minigun_shot.wav");
+	gunshot = Sound("Media/minigun_shot.wav", 1);
 	gunshot.setVolume(0.01);
 	
 }

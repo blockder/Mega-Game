@@ -17,7 +17,7 @@ Pistol::Pistol(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	flashScale.t = 1;
 	
 	//sound
-	gunshot = Sound("Media/pistol_shot.wav");
+	gunshot = Sound("Media/pistol_shot.wav", 1);
 	gunshot.setVolume(0.005);
 }
 

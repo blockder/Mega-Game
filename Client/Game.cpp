@@ -123,6 +123,7 @@ int Game::enter()
 	return 0;
 
 }
+bool lockS = false;
 
 void Game::gameTick(float time)
 {
@@ -139,7 +140,7 @@ void Game::gameTick(float time)
 		player.fire(*this);
 	}
 	
-	
+
 
 	
 
@@ -158,7 +159,6 @@ void Game::gameTick(float time)
 	if (menu.victorydance.active)
 		menu.victorydance.danceAnimation(*this);
 }
-
 void Game::frameTick(float time)
 {
 	Tank& player = world.players[0];
@@ -171,7 +171,6 @@ void Game::frameTick(float time)
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
 	
 	
-	
 
 	//integrate players
 	player.physics.integrate(time);
@@ -179,10 +178,9 @@ void Game::frameTick(float time)
 	for (Tank& otherPlayer : world.players)
 	{
 		otherPlayer.interpolate((float)TPS / FPS);
+		otherPlayer.gun->Animation(menu.ammoBar, (float)FPS / TPS);
 
-		if(otherPlayer.health > 0)
-			otherPlayer.gun->Animation(menu.ammoBar, (float)FPS / TPS);
-		else
+		if (otherPlayer.health == 0)
 		{
 			//other death animation
 			otherPlayer.deathAnimation.deathAnimation((float)FPS / TPS);

@@ -21,7 +21,7 @@ World::World(float chunkSize, float aspectRatio)
 	players.reserve(20);
 	chunks = Grid(chunkSize);
 	myId = -1;
-	killSound = Sound("Media/ding.wav");
+	killSound = Sound("Media/ding.wav", 1);
 
 	//create team flags
 	redBase = glm::vec3(0, 0, 120);

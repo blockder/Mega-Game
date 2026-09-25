@@ -18,3 +18,18 @@ public:
 	
 	
 };
+
+struct WAVFile
+{
+	uint16_t num_channels;
+	uint32_t sample_rate;
+	uint16_t bits_per_sample;
+	uint32_t data_size;
+	int format;
+
+	WAVFile() = default;
+	WAVFile(uint16_t num_channels, uint32_t sample_rate, uint16_t bits_per_sample, uint32_t data_size, int format)
+		:num_channels(num_channels), sample_rate(sample_rate), bits_per_sample(bits_per_sample), data_size(data_size), format(format) {
+	}
+
+};

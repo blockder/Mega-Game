@@ -24,7 +24,7 @@ FlameGun::FlameGun(Collider collider, Model gunModel, float turnAngle, int maxAm
 	reload.time = 0;
 
 	//sound
-	fireSound = Sound("Media/fire_shot.wav");
+	fireSound = Sound("Media/fire_shot.wav", 1);
 	fireSound.setVolume(0.1);
 	
 }
@@ -104,6 +104,7 @@ void FlameGun::Animation(Bar& ammoBar, float tickRatio)
 	}
 	else
 		fireSound.stop();
+	
 
 }
 

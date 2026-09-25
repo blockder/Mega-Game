@@ -30,7 +30,6 @@ public:
 	UI menu;
 	Session* session;
 	
-	
 	Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& sesion);
 
 	int enter();
