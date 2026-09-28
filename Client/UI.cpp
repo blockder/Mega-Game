@@ -26,6 +26,10 @@ UI::UI(Game& game)
 	//landmines
 	bombs = Text( std::to_string(0), glm::vec3(0.2 * game.aspectRatio, 0.85, 0), 0.04, 0);
 	bomb_icon = Square(glm::vec3(0.2 * game.aspectRatio, 0.9, 0), 0.1, 0.1, "Textures/bomb_icon.png");
+
+	//chat
+	chat = Chat(glm::vec3(-0.7 * game.aspectRatio, 0, 0), 0.3 * game.aspectRatio, 0.4, 10, 15);
+	
 }
 
 void UI::draw(Shader& render2d, float aspectRatio, GLFWwindow* window)
@@ -36,6 +40,7 @@ void UI::draw(Shader& render2d, float aspectRatio, GLFWwindow* window)
 	bomb_icon.draw(render2d, aspectRatio);
 	bombs.draw(render2d, aspectRatio);
 	shop.moneyDisplay.draw(render2d, aspectRatio);
+	chat.draw(render2d, aspectRatio);
 
 	if (shop.open)
 		shop.draw(render2d, aspectRatio);

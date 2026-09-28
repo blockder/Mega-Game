@@ -183,12 +183,16 @@ void World::damagePlayer(int shooterId, int playerId, float damage)
 		output.addSimple(shooterId);
 		output.add("add kill");
 		server->addEvent(output, -1, Network::ALL, false);
+		
 
 		//if player was flag holder
 		if (getFlag(shooter.team).stolen && playerId == getFlag(shooter.team).holder)
 		{
 			shooter.sendCoins(*server, 5);
 		}
+
+		//send kill message
+		sendChatMessage(player.name + " was killed by " + shooter.name, "", glm::vec3(0));
 
 	}
 
@@ -317,4 +321,12 @@ bool World::score(Flag& flag)
 	}
 	return false;
 
+}
+void World::sendChatMessage(std::string message, std::string sender, glm::vec3 color)
+{
+	Message output("chat");
+	output.add(sender);
+	output.addSimple(color);
+	output.add(message);
+	server->addUpdate(output, -1, Network::ALL);
 }

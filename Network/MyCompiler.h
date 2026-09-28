@@ -10,7 +10,7 @@
 class MyCompiler
 {
 public:
-	static std::vector<std::string> splitLine(std::string line, std::string delimiter);
+	static std::vector<std::string> splitLine(std::string line, std::string delimiter, int minWordSize = 0);
 	
 	static bool search(std::ifstream& file, std::streampos startPos, char start, char end, std::string& result);
 

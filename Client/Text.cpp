@@ -38,7 +38,7 @@ void Text::loadChars(const char* sourceFile)
 	}
 
 	//load texture
-	fontTexture = Mesh::loadTexture("Textures/text.png");
+	fontTexture = Mesh::loadTexture("Textures/font_atlas.png");
 
 }
 Text::Text(std::string text, glm::vec3 center, float height, float maxWidth)
@@ -90,7 +90,7 @@ void Text::setPos(glm::vec3 pos)
 	{
 		Square& square = array[i];
 		glm::vec3 newPos(nextCharPos + square.width, pos.y, pos.z);
-		array[i].center = newPos;
+		square.center = newPos;
 		nextCharPos += square.width * 2;
 	}
 }
@@ -99,6 +99,8 @@ void Text::setPos(glm::vec3 pos)
 void Text::createArray()
 {
 	width = 0;
+
+	//load char squares
 	for (int i = 0; i < array.size(); i++)
 	{
 		int cNum = (int)text[i] - int(' ');
@@ -106,36 +108,23 @@ void Text::createArray()
 			std::cout << "unrecognized char" << std::endl;
 
 		FontChar& fc = fontChars[cNum];
+		Square charSquare(glm::vec3(0, 0, 0), height * fc.width / fc.height, height, fontTexture);
+		width += charSquare.width;
 
-		Square cSquare(glm::vec3(0, 0, 0), height * fc.width / 34 , height * fc.height / 34 , fontTexture);
-		width += cSquare.width;
+		//set texture coordinate
+		charSquare.setUV(glm::vec2((float)fc.width / ImageSize, (float)fc.height / ImageSize),		//scale
+			glm::vec2((float)fc.x / ImageSize, float(ImageSize - fc.y - fc.height) / ImageSize));	//offset
 
-		//find texture coordinate
-		glm::vec2 bl(fc.x , (ImageSize - fc.y - fc.height));
-		glm::vec2 br(fc.x + fc.width, ImageSize - fc.y - fc.height);
-		glm::vec2 tr(fc.x + fc.width, ImageSize - fc.y);
-		glm::vec2 tl(fc.x , ImageSize - fc.y);
-
-		//change UV
-		cSquare.vertices[0].texCoord = tl / ImageSize;
-		cSquare.vertices[1].texCoord = tr / ImageSize;
-		cSquare.vertices[2].texCoord = br / ImageSize;
-		cSquare.vertices[3].texCoord = br / ImageSize;
-		cSquare.vertices[4].texCoord = bl / ImageSize;
-		cSquare.vertices[5].texCoord = tl / ImageSize;
-
-		cSquare.Mesh::loadVBO();
-
-		array[i] = cSquare;
+		array[i] = charSquare;
 	}
 
 	//max width
 	if (width > maxWidth && maxWidth != 0)
 	{
 		float dec = maxWidth / width;
-		for (Square& pc : array)
+		for (Square& charSquare : array)
 		{
-			pc.setScale(pc.width * dec, pc.height * dec);
+			charSquare.setScale(charSquare.width * dec, charSquare.height * dec);
 		}
 		width = maxWidth;
 	}
@@ -151,6 +140,18 @@ void Text::setColor(glm::vec3 color)
 	}
 }
 
+void Text::setColor(glm::vec3 color, int word)
+{
+	int start, end;
+	if (findWord(word, start, end))
+	{
+		for (int i = start; i < end; i++)
+		{
+			array[i].setColor(color);
+		}
+	}
+}
+
 void Text::changeText(std::string text)
 {
 	this->text = text;
@@ -162,3 +163,20 @@ void Text::changeText(std::string text)
 	setColor(color);
 }
 
+bool Text::findWord(int wordNum, int& start, int& end)
+{
+	size_t startPos = 0;
+	for (int i = 0; i < wordNum; i++)
+	{
+		startPos = text.find(' ', startPos + 1);
+		if (startPos == std::string::npos)
+			return false;
+	}
+	start = startPos;
+	size_t endPos = text.find(' ', startPos + 1);
+	if (endPos == std::string::npos)
+		endPos = text.size() - 1;
+	end = endPos;
+	return true;
+	
+}

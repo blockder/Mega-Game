@@ -25,18 +25,17 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, Worl
 {
 	
 	//if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS) return;
+	int power = 0;
+	int diffrential = 0;
 	if (onGround && !locked)
 	{
-
 		//forward and break
-		int power = 0;
 		if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
 			power = speed;
 		if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
 			power = -speed;
 
 		//turn left right
-		int diffrential = 0;
 		if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
 		{
 			diffrential = turnAngle * 10;
@@ -46,11 +45,11 @@ void TankBase::movement(GLFWwindow* window, float time, RigidBody& physics, Worl
 			diffrential = -turnAngle * 10;
 		}
 
-		wheels[0].power = power + diffrential;
-		wheels[1].power = power - diffrential;
-		wheels[2].power = power - diffrential;
-		wheels[3].power = power + diffrential;
 	}
+	wheels[0].power = power + diffrential;
+	wheels[1].power = power - diffrential;
+	wheels[2].power = power - diffrential;
+	wheels[3].power = power + diffrential;
 	
 
 	//force generator

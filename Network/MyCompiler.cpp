@@ -52,12 +52,12 @@ bool MyCompiler::search(std::ifstream& file, std::string word)
 	return foundWord;
 }
 
-std::vector<std::string> MyCompiler::splitLine(std::string line, std::string delimiter)
+std::vector<std::string> MyCompiler::splitLine(std::string line, std::string delimiter, int minWordSize)
 {
 	std::vector<std::string> words;
-	while (line.find(delimiter) != std::string::npos)
+	while (line.find(delimiter, minWordSize) != std::string::npos)
 	{
-		int pos = line.find(delimiter);
+		int pos = line.find(delimiter, minWordSize);
 		if (pos > 0)
 			words.push_back(line.substr(0, pos));
 		line.erase(0, pos + delimiter.size());

@@ -7,6 +7,7 @@
 #include"FlameGun.h"
 #include"Lazer.h"
 #include"Sound.h"
+#include"Input.h"
 
 Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
 {
@@ -123,7 +124,7 @@ int Game::enter()
 	return 0;
 
 }
-bool lockS = false;
+
 
 void Game::gameTick(float time)
 {
@@ -135,14 +136,13 @@ void Game::gameTick(float time)
 	player.sendMovement(*client);
 
 	//death progression
-	if (player.health > 0)
+	if (player.health > 0 && !menu.chat.writeMode)
 	{
 		player.fire(*this);
 	}
 	
-
-
 	
+
 
 	for (Tank& worldPlayer : world.players)
 	{
@@ -150,6 +150,10 @@ void Game::gameTick(float time)
 			worldPlayer.deathAnimation.deathProgression(*client, menu, worldPlayer.id==world.myId);
 	}
 
+	//UI
+	menu.chat.update(window, *client, player);
+	Input::character = 0;
+	Input::scroll = 0;
 
 	//send messages to server
 	client->sendEvents();
@@ -163,7 +167,8 @@ void Game::frameTick(float time)
 {
 	Tank& player = world.players[0];
 	
-	player.movement(window, time, camera, world);
+	
+	player.movement(*this, time);
 	player.setCenter(player.physics.center);
 
 
@@ -242,9 +247,11 @@ void Game::frameTick(float time)
 	alListener3f(AL_POSITION, camera.location.x, camera.location.y, camera.location.z);
 
 	//UI
-	if(player.health > 0)
+	if(player.health > 0 && !menu.chat.writeMode)
 	menu.shop.update(window, screenWidth, screenHeight);
 	menu.hpBar.setProgress(player.health / player.base.maxHealth);
+	
+	
 	
 }
 
@@ -522,6 +529,17 @@ void Game::handleUpdates(Message& updates)
 			world.landmines.erase(bombId);
 
 
+		}
+		if (header == "chat")
+		{
+			std::string sender = update.read();
+			glm::vec3 color = update.readSimple<glm::vec3>();
+			std::string message = update.read();
+
+			if (sender.size() > 0)
+				menu.chat.addMessage(message, sender, color);
+			else
+				menu.chat.addMessage(message);
 		}
 		
 	}

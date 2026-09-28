@@ -59,7 +59,7 @@ public:
 	void setRotation(Quaternion rotation);
 	void draw(Shader& render3d, Camera& camera);
 	void drawOutline(Shader& effect3d, Camera& camera, bool xray);
-	void movement(GLFWwindow* window, float time, Camera& camera, World& world);
+	void movement(Game& game, float time);
 	void interpolate(float step);
 	void sendTank(Network::Client& client);
 	void sendMovement(Network::Client& client);

@@ -3,6 +3,7 @@
 #include"Tab.h"
 #include"Shop.h"
 #include"VictoryDance.h"
+#include"Chat.h"
 class Game;
 
 class UI
@@ -16,6 +17,7 @@ public:
 	Shop shop;
 	Text kills;
 	Text bombs;
+	Chat chat;
 
 	UI() = default;
 	UI(Game& game);

@@ -34,6 +34,7 @@ public:
 	void updatePlayers();
 	void updateLandmines();
 	void damagePlayer(int shooterId, int playerId, float damage);
+	void sendChatMessage(std::string message, std::string sender, glm::vec3 color);
 private:
 	Network::Server* server;
 	glm::vec3 blueBase;

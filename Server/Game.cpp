@@ -282,6 +282,15 @@ void Game::handleUpdates(Message& updates, int client)
 			server->addUpdate(output, -1, Network::ALL);
 
 		}
+		if (header == "chat")
+		{
+			//read
+			std::string name = update.read();
+			glm::vec3 color = update.readSimple<glm::vec3>();
+			std::string message = update.read();
+
+			world.sendChatMessage(message, name, color);
+		}
 	}
 }
 
@@ -293,6 +302,8 @@ void Game::finishGame()
 	server->addEvent(gameOver, -1, Network::ALL, false);
 	exit();
 }
+
+
 
 void Game::exit()
 {

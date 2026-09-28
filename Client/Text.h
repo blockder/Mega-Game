@@ -8,6 +8,7 @@ class Text
 {
 public:
 	std::string text;
+	std::vector<Square> array;
 	glm::vec3 center;
 	float width;
 	float height;
@@ -23,15 +24,16 @@ public:
 
 	void setPos(glm::vec3 pos);
 	void setColor(glm::vec3 color);
+	void setColor(glm::vec3 color, int word);
 	void changeText(std::string text);
 
 private:
 	static GLuint fontTexture;
 	static std::vector<FontChar> fontChars;
-	std::vector<Square> array;
 	
-	float ImageSize = 320;
+	unsigned int ImageSize = 512;
 	void createArray();
+	bool findWord(int wordNum, int& start, int& end);
 	
 	
 };

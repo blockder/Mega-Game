@@ -89,16 +89,18 @@ void Tank::setRotation(Quaternion rotation)
 	base.model.rotation = rotation;
 	gun->updateRotation(*this);
 }
-void Tank::movement(GLFWwindow* window, float time, Camera& camera, World& world)
+void Tank::movement(Game& game, float time)
 {
-	base.movement(window, time, physics, world);
-	gun->movement(*this, window, time, camera);
+	base.movement(game.window, time, physics, game.world);
+
+	if(!game.menu.chat.writeMode)
+	gun->movement(*this, game.window, time, game.camera);
 	
 	//set model state
 	setCenter(physics.center);
 	setRotation(physics.rotation);
 
-	if (glfwGetKey(window, GLFW_KEY_K) == GLFW_PRESS)
+	if (glfwGetKey(game.window, GLFW_KEY_K) == GLFW_PRESS && !game.menu.chat.writeMode)
 	{
 		health = 0;
 	}
