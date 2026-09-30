@@ -15,6 +15,7 @@ public:
 	Model(const char* name, const char* file, const char* texture);
 	Model(const Model& other);
 	static std::vector<Model> loadModels(const char* file, const char* transformFile, const char* materials);
+	static std::vector<Model> loadModels(const char* file, const char* materials);
 
 	void draw(Shader& shaderProgram, Camera& camera);
 	void drawOutline(Shader& effect3d, Camera& camera, glm::vec3 color, float thickness, bool depthTest);

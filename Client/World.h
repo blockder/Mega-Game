@@ -45,7 +45,8 @@ public:
 	TankBase getBase(std::string baseName);
 	std::unique_ptr<Gun> getGun(std::string topname);
 	void updateFlags();
-	bool hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
+	bool hitMap(glm::vec3 loc, glm::vec3 ray, float maxDistance, glm::vec3& hit);
+	bool scanMap(glm::vec3 loc, int chunkRadius, glm::vec3& hit, glm::vec3& normal);
 	
 
 	CubeMap skybox;

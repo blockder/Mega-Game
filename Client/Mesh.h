@@ -32,6 +32,7 @@ public:
 
 	virtual void draw(Shader& shaderProgram);
 	glm::vec3 worldSpace(glm::vec3 point);
+	glm::vec3 getNormal(int vertex);
 	void setColor(glm::vec3 color);
 	glm::vec3 getColor();
 	void setUV(glm::vec2 scale, glm::vec2 offset);
@@ -41,7 +42,7 @@ public:
 	void setOpacity(float opacity);
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
-	glm::vec3 getNormal(int vertex);
+	bool touchRay(glm::vec3 loc, float maxDistance, glm::vec3& hit, glm::vec3& normal);
 
 protected:
 	float opacity = 1;

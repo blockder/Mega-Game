@@ -58,6 +58,12 @@ void Tank::draw(Shader& render3d, Camera& camera)
 		//base.collider.hitbox.draw(render3d, camera);
 		//gun->collider.hitbox.draw(render3d, camera);
 
+		for (Wheel& wheel : base.wheels)
+		{
+			//if (wheel.onGround)
+			//wheel.shit.draw(render3d, camera);
+		}
+
 	}
 }
 
@@ -193,7 +199,7 @@ void Tank::poopLandmine(World& world, GLFWwindow* window, Network::Client& clien
 	if (landmines == 0)
 		return;
 	glm::vec3 loc;
-	if(!world.hitMap(physics.center, glm::vec3(0, -1, 0), loc))
+	if(!world.hitMap(physics.center, glm::vec3(0, -1, 0), 100, loc))
 		return;
 
 	//poop landmine

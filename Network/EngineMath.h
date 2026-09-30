@@ -20,9 +20,11 @@ public:
 	static bool insideTriangle(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3, glm::vec3 l1, glm::vec3 l2, glm::vec3& inter);
 	static float planeDistance(glm::vec3 planeP, glm::vec3 planeN, glm::vec3 point);
 	static std::vector<glm::vec3> chunkLine(glm::vec3 loc, glm::vec3 direction, float chunkSize, int amount);
+	static std::vector<glm::vec3> chunkSphere(glm::vec3 loc, int chunkRadius, float chunkSize);
 	static int roundDown(float num);
 	static bool sphereIntersection(glm::vec3 center, float radious, glm::vec3 loc, glm::vec3 ray, glm::vec3& inter);
 	static glm::vec2 getMouse(GLFWwindow* window, int screenWidth, int screenHeight);
 	static glm::vec3 getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3);
 private:
+	static std::vector<glm::vec3> generateChunkSquare(glm::vec3 middleChunk, int lengthX, int lengthY, int lengthZ);
 };

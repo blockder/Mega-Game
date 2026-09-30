@@ -33,7 +33,7 @@ float Spring::applyForce(RigidBody* r1, RigidBody* r2)
 float Spring::applyDamping(RigidBody* r1, RigidBody* r2, float time)
 {
 	currentLength = glm::distance(p1, p2);
-	if (currentLength >= restLength || currentLength < 0.1)
+	if (currentLength >= restLength || currentLength < 0.1 )
 		return 0;
 	glm::vec3 direction = (p1 - p2) / currentLength;
 	
@@ -60,14 +60,14 @@ float Spring::applyDamping(RigidBody* r1, RigidBody* r2, float time)
 	if (r1 != nullptr)
 	{
 		Contact contact(r1, nullptr, direction * speedDirection , 0, p1, 0, c);
-		Collision::globalContacts.push_back(contact);
-		//r1->addForce(direction * dampingForce, p1);
+		//Collision::globalContacts.push_back(contact);
+		r1->addForce(direction * dampingForce, p1);
 	}
 	if (r2 != nullptr)
 	{
 		Contact contact(r2, nullptr, direction * -speedDirection , 0, p2, 0, c);
-		Collision::globalContacts.push_back(contact);
-		//r2->addForce(-direction * dampingForce, p2);
+		//Collision::globalContacts.push_back(contact);
+		r2->addForce(-direction * dampingForce, p2);
 	}
 
 	return dampingForce;

@@ -81,6 +81,7 @@ glm::vec3 Math::getNormal(glm::vec3 t1, glm::vec3 t2, glm::vec3 t3)
 
 
 
+
 std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float chunkSize, int amount)
 {
 	std::vector<glm::vec3> chunkList;
@@ -160,6 +161,61 @@ std::vector<glm::vec3> Math::chunkLine(glm::vec3 loc, glm::vec3 direction, float
 		amount--;
 	}
 	return chunkList;
+}
+
+std::vector<glm::vec3> Math::chunkSphere(glm::vec3 loc, int chunkRadius, float chunkSize)
+{
+	std::vector<glm::vec3> coordinates;
+
+	//make center chunk coordinate
+	loc.x = roundDown(loc.x / chunkSize);
+	loc.y = roundDown(loc.y / chunkSize);
+	loc.z = roundDown(loc.z / chunkSize);
+	coordinates.push_back(loc);
+
+	
+	for (int distance = 1; distance < chunkRadius; distance++)
+	{
+		int sideLength = distance * 2 - 1;
+
+		//sides
+		std::vector<glm::vec3> front = generateChunkSquare(loc + glm::vec3(0, 0, -distance), sideLength, sideLength + 2, 1);
+		std::vector<glm::vec3> back = generateChunkSquare(loc + glm::vec3(0, 0, distance), sideLength, sideLength + 2, 1);
+		std::vector<glm::vec3> right = generateChunkSquare(loc + glm::vec3(distance, 0, 0), 1, sideLength + 2, sideLength + 2);
+		std::vector<glm::vec3> left = generateChunkSquare(loc + glm::vec3(-distance, 0, 0), 1, sideLength + 2, sideLength + 2);
+		std::vector<glm::vec3> up = generateChunkSquare(loc + glm::vec3(0, distance, 0), sideLength, 1, sideLength);
+		std::vector<glm::vec3> down = generateChunkSquare(loc + glm::vec3(0, -distance, 0), sideLength, 1, sideLength);
+
+		//add to all coordinates
+		coordinates.insert(coordinates.end(), front.begin(), front.end());
+		coordinates.insert(coordinates.end(), back.begin(), back.end());
+		coordinates.insert(coordinates.end(), right.begin(), right.end());
+		coordinates.insert(coordinates.end(), left.begin(), left.end());
+		coordinates.insert(coordinates.end(), up.begin(), up.end());
+		coordinates.insert(coordinates.end(), down.begin(), down.end());
+	}
+
+	return coordinates;
+}
+std::vector<glm::vec3> Math::generateChunkSquare(glm::vec3 middleChunk, int lengthX, int lengthY, int lengthZ)
+{
+	std::vector<glm::vec3> coordinates;
+	int startZ = -lengthZ / 2;
+	int startY = -lengthY / 2;
+	int startX = -lengthX / 2;
+
+	for (int z = startZ; z < startZ + lengthZ; z++)
+	{
+		for (int y = startY; y < startY + lengthY; y++)
+		{
+			for (int x = startX; x < startX + lengthX; x++)
+			{
+				coordinates.push_back(glm::vec3(x, y, z) + middleChunk);
+			}
+		}
+	}
+
+	return coordinates;
 }
 
 int Math::roundDown(float num)

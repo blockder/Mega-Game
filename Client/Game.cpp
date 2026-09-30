@@ -67,8 +67,6 @@ void Game::start()
 	world.loadMap("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl");
 	
 
-
-
 }
 
 int Game::enter()
@@ -215,8 +213,7 @@ void Game::frameTick(float time)
 				continue;
 
 			bool collide = Collision::inside(player.physics, world.players[i].physics);
-			if (collide)
-				player.base.onGround = true;
+	
 		}
 	}
 	else

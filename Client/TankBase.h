@@ -14,11 +14,11 @@ public:
 	int maxHealth;
 	int bonusMaxHealth;
 	float mass;
-	bool onGround;
 	bool locked;
 	float speed;
 
 
+	std::vector<Wheel> wheels;
 	TankBase() = default;
 	TankBase(Collider collider, Model baseModel, float mass, float speed, float turnAngle, int maxHealth, Spring spring);
 
@@ -32,7 +32,6 @@ private:
 
 
 	//wheels
-	std::vector<Wheel> wheels;
 	void createWheels(Spring spring);
 
 	

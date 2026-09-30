@@ -33,13 +33,33 @@ Model::Model(const Model& other) : Mesh(other.textureName.c_str())
 
 std::vector<Model> Model::loadModels(const char* sourceFile, const char* transformFile,  const char* materialFile)
 {
-	//get transforms 
+	std::vector<Model> models = loadModels(sourceFile, materialFile);
+
+	//get transform
 	std::vector<TransformMesh> transforms = getTransforms(transformFile);
 
-	//get materials
-	std::vector<Material> materials = getMaterials(materialFile);
-
+	for (Model& model : models)
+	{
+		//set transform
+		for (TransformMesh& t : transforms)
+		{
+			if (t.name == model.name)
+			{
+				model.center = t.position;
+				model.rotation = Quaternion(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
+				model.scale = t.scale;
+				break;
+			}
+		}
+	}
+	return models;
+}
+std::vector<Model> Model::loadModels(const char* sourceFile, const char* materialsFile)
+{
 	std::vector<Model> models;
+
+	//get mateials
+	std::vector<Material> materials = getMaterials(materialsFile);
 
 	//check if file is valid
 	std::ifstream file(sourceFile);
@@ -53,6 +73,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 	std::vector<glm::vec2> texCoord;
 	std::vector<glm::vec3> normals;
 	std::vector<glm::vec3> points;
+
 	Model currentModel("Textures/blank.png");
 	std::string line;
 	while (std::getline(file, line))
@@ -96,18 +117,6 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 			models.push_back(currentModel);
 			currentModel = Model("Textures/blank.png");
 			currentModel.name = splitLine[1];
-
-			//set transform
-			for (TransformMesh& t : transforms)
-			{
-				if (t.name == currentModel.name)
-				{
-					currentModel.center = t.position;
-					currentModel.rotation = Quaternion(t.rotation.x, t.rotation.y, t.rotation.z, t.rotation.w);
-					currentModel.scale = t.scale;
-					break;
-				}
-			}
 		}
 
 		//load material
@@ -129,7 +138,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 			//load texture
 			currentModel.textureName = mat.textureName;
 			currentModel.setTexture(Mesh::loadTexture(mat.textureName.c_str()));
-			
+
 		}
 	}
 
@@ -140,10 +149,9 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* transfo
 	//erase first model
 	models.erase(models.begin());
 
-	
+
 	return models;
 }
-
 void Model::loadModel(const char* sourceFile)
 {
 

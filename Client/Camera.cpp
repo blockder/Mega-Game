@@ -104,7 +104,7 @@ void Camera::move(Tank& player, World& world)
 
 	//ray cast
 	glm::vec3 hit;
-	if (world.hitMap(center, glm::normalize(offset), hit))
+	if (world.hitMap(center, glm::normalize(offset), 100, hit))
 	{
 		if (glm::distance(hit, center) < glm::length(offset))
 		{

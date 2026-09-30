@@ -150,6 +150,14 @@ glm::vec3 Mesh::worldSpace(glm::vec3 point)
 {
 	return rotation.rotate(scale * point) + center;
 }
+glm::vec3 Mesh::getNormal(int vertex)
+{
+	glm::vec3 normal = vertices[vertex].normal;
+	normal /= scale;
+	normal = rotation.rotate(normal);
+	normal = glm::normalize(normal);
+	return normal;
+}
 
 void Mesh::setColor(glm::vec3 color)
 {
@@ -195,7 +203,7 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 		glm::vec3 t1 = worldSpace(vertices[i * 3].pos);
 		glm::vec3 t2 = worldSpace(vertices[i * 3 + 1].pos);
 		glm::vec3 t3 = worldSpace(vertices[i * 3 + 2].pos);
-		glm::vec3 normal = rotation.rotate(vertices[i * 3].normal);
+		glm::vec3 normal = getNormal(i * 3);
 
 		glm::vec3 currentHit;
 		if (Math::interTriangle(t1, t2, t3, loc, ray, currentHit))
@@ -220,11 +228,31 @@ bool Mesh::touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 	return touch;
 }
 
-glm::vec3 Mesh::getNormal(int vertex)
+bool Mesh::touchRay(glm::vec3 loc, float maxDistance, glm::vec3& hit, glm::vec3& normal)
 {
-	glm::vec3 normal = vertices[vertex].normal;
-	normal /= scale;
-	normal = rotation.rotate(normal);
-	normal = glm::normalize(normal);
-	return normal;
+	float minDistance = maxDistance;
+	bool touch = false;
+
+	for (int i = 0; i < vertices.size() / 3; i++)
+	{
+		glm::vec3 t1 = worldSpace(vertices[i * 3].pos);
+		glm::vec3 t2 = worldSpace(vertices[i * 3 + 1].pos);
+		glm::vec3 t3 = worldSpace(vertices[i * 3 + 2].pos);
+		glm::vec3 faceNormal = getNormal(i * 3);
+
+		glm::vec3 currentHit;
+		if (Math::interTriangle(t1, t2, t3, loc, faceNormal, currentHit))
+		{
+			float distance = glm::distance(currentHit, loc);
+			if (distance < minDistance)
+			{
+				minDistance = distance;
+				hit = currentHit;
+				normal = faceNormal;
+				touch = true;
+			}
+		}
+	}
+	return touch;
 }
+

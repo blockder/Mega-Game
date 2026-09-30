@@ -112,9 +112,9 @@ void Lazer::setLength(World& world)
 {
 	lazer.scale.z = 100.0f;
 	glm::vec3 hit;
-	if (world.hitMap(lazer.center, lazer.rotation.rotate(glm::vec3(0, 0, -1)), hit))
+	if (world.hitMap(lazer.center, lazer.rotation.rotate(glm::vec3(0, 0, -1)), 100, hit))
 	{
-		lazer.scale.z = glm::distance(hit, lazer.center);
+		lazer.scale.z = glm::distance(hit, lazer.center) / 2.0f;
 	}
 }
 

@@ -30,8 +30,8 @@ World::World(float chunkSize, float aspectRatio)
 	
 
 	loadModels();
-	loadGuns(0.1, aspectRatio);
-	loadBases(0.1);
+	loadGuns(0.2, aspectRatio);
+	loadBases(0.2);
 
 }
 
@@ -233,12 +233,12 @@ void World::loadBases(float yoffset)
 	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
 	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
 	base4.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(400, 0.6, 150)));
+	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(300, 0.6, 150)));
 
 	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
 	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
 	base5.setOpacity(0.5);
-	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 50, 5, 70, Spring(600, 0.6, 200)));
+	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 70, 5, 70, Spring(600, 0.6, 200)));
 }
 
 void World::updateFlags()
@@ -259,47 +259,22 @@ void World::updateFlags()
 	}
 }
 
-bool World::hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
+bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float maxDistance, glm::vec3& hit)
 {
 	// get all chunks to be checked
-	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, 10);
+	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, maxDistance / chunks.chunkSize);
 
-	float minDistance;
+	float minDistance = maxDistance;
 	bool hitMap = false;
-	int chunk = 0;
-	int i = 0;
 
-	
-	//find first hit
-	for (; chunk < chunkList.size(); chunk++)
+
+	//for rach chunk
+	for (int chunk = 0; chunk < chunkList.size(); chunk++)
 	{
-		glm::vec3& chunkCoordinate = chunkList[chunk];
+		std::vector<int> blocks = chunks.getData(chunkList[chunk]);
 
-		std::vector<int> blocks = chunks.getData(chunkCoordinate);
-		for (i = 0; i < blocks.size(); i++)
-		{
-			Mesh& block = collisionMap[blocks[i]];
-			glm::vec3 possibleHit;
-			if (block.touchRay(loc, ray, possibleHit))
-			{
-				minDistance = glm::distance(loc, possibleHit);
-				hitMap = true;
-				hit = possibleHit;
-				break;
-			}
-		}
-		if (hitMap)
-			break;
-	}
-
-
-	//check for closer hits
-	for (; chunk < chunkList.size(); chunk++)
-	{
-		glm::vec3& chunkCoordinate = chunkList[chunk];
-		std::vector<int> blocks = chunks.getData(chunkCoordinate);
-
-		for (; i < blocks.size(); i++)
+		//for each block in chunk
+		for (int i = 0; i < blocks.size(); i++)
 		{
 			Mesh& block = collisionMap[blocks[i]];
 			glm::vec3 possibleHit;
@@ -310,11 +285,47 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit)
 				{
 					minDistance = distance;
 					hit = possibleHit;
+					hitMap = true;
 				}
 			}
 		}
-		i = 0;
 	}
+	return hitMap;
+}
+
+bool World::scanMap(glm::vec3 loc, int chunkRadius, glm::vec3& hit, glm::vec3& normal)
+{
+	// get all chunks to be checked
+	std::vector<glm::vec3> chunkList = Math::chunkSphere(loc, chunkRadius, chunks.chunkSize);
+	float minDistance = chunkRadius * chunks.chunkSize;
+	bool hitMap = false;
+
+	
+	//for each chunk
+	for (int chunk = 0; chunk < chunkList.size(); chunk++)
+	{
+		std::vector<int> blocks = chunks.getData(chunkList[chunk]);
+
+		//for each mesh in chunk
+		for (int i = 0; i < blocks.size(); i++)
+		{
+			Mesh& block = collisionMap[blocks[i]];
+			glm::vec3 possibleHit, possibleNormal;
+			if (block.touchRay(loc, minDistance, possibleHit, possibleNormal))
+			{
+				float distance = glm::distance(loc, possibleHit);
+				bool groundNormal = glm::dot(glm::vec3(0, 1, 0), possibleNormal) > 0.5f;
+				if (distance < minDistance && groundNormal)
+				{
+					minDistance = distance;
+					hit = possibleHit;
+					normal = possibleNormal;
+					hitMap = true;
+				}
+			}
+		}
+	}
+	
 	return hitMap;
 }
 

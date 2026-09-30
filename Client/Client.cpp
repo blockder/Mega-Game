@@ -86,7 +86,7 @@ int main()
 	//create session
 	Session session;
 	session.mode = 1;
-	session.user = Profile("allon", "base4", "sniperGun", glm::vec3(0.0, 0.185, 0.0));
+	session.user = Profile("allon", "base4", "lazerGun", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
 
 	//create game
