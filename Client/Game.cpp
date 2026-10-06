@@ -8,6 +8,7 @@
 #include"Lazer.h"
 #include"Sound.h"
 #include"Input.h"
+#include"MyCompiler.h"
 
 Game::Game(GLFWwindow* window, Network::Client& client, int screenWidth, int screenHeight, Session& session)
 {
@@ -32,6 +33,7 @@ void Game::start()
 	glStencilFunc(GL_ALWAYS, 1, 0x00);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glEnable(GL_FRAMEBUFFER_SRGB);
 
 	//draw loading screen
 	drawLoadingScreen();
@@ -41,7 +43,7 @@ void Game::start()
 	camera.location.z = 120.0f;
 
 	//create world
-	world = World(chunkSize, aspectRatio);
+	world = World(chunkSize, aspectRatio, session->mapId);
 
 
 	//create player
@@ -63,9 +65,10 @@ void Game::start()
 
 
 	//load map
-	//world.loadMap("Models/testerMap.obj", "Models/mapTransform.json", "Models/testerMap.mtl");
-	world.loadMap("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl");
-	
+	world.loadMap();
+
+	JSON::Value value = JSON::compile("Media/ctest.json");
+
 
 }
 
@@ -181,7 +184,8 @@ void Game::frameTick(float time)
 	for (Tank& otherPlayer : world.players)
 	{
 		otherPlayer.interpolate((float)TPS / FPS);
-		otherPlayer.gun->Animation(menu.ammoBar, (float)FPS / TPS);
+		if (otherPlayer.health > 0)
+			otherPlayer.gun->Animation(menu.ammoBar, (float)FPS / TPS);
 
 		if (otherPlayer.health == 0)
 		{
@@ -287,6 +291,7 @@ void Game::draw(Shader& render3d, Shader& render2d, Shader& effect3d, Shader& cu
 	//draw gun animation
 	for (Tank& player : world.players)
 	{
+		if(player.health > 0)
 		player.gun->drawAnimation(effect3d, render2d, partical, camera);
 	}
 
@@ -500,9 +505,9 @@ void Game::handleUpdates(Message& updates)
 			bombModel.center = pos;
 			bombModel.scale *= 0.1f;
 			if (team == Packet::Team::blue)
-				bombModel.setColor(glm::vec3(0, 0, 1));
+				bombModel.color = glm::vec3(0, 0, 1);
 			else if (team == Packet::Team::red)
-				bombModel.setColor(glm::vec3(1, 0, 0));
+				bombModel.color = glm::vec3(1, 0, 0);
 
 			//create landmine
 			world.landmines.insert(std::pair<int, Model>(bombId, bombModel));

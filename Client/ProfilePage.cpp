@@ -47,8 +47,8 @@ ProfilePage::ProfilePage(Lobby* lobby, int screenWidth, int screenHeight) : Page
 	//set preview
 	base = &getModel(lobby->session->user.baseName);
 	gun = &getModel(lobby->session->user.gunName);
-	base->setColor(lobby->session->user.tankColor);
-	gun->setColor(lobby->session->user.tankColor);
+	base->color = lobby->session->user.tankColor;
+	gun->color = lobby->session->user.tankColor;
 }
 
 void ProfilePage::update(GLFWwindow* window, float time)
@@ -281,9 +281,9 @@ void ProfilePage::createColorButton(glm::vec3 color)
 	Button colorButton(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, "Textures/blank.png"),
 		[this, color]() {
 	this->lobby->session->user.tankColor = color;
-	this->gun->setColor(color);
-	this->base->setColor(color); });
-	colorButton.square.setColor(color);
+	this->gun->color = color;
+	this->base->color = color; });
+	colorButton.square.color = color;
 	colorButton.enableEffect = false;
 	if (lobby->session->user.tankColor == color) colorButton.lock();
 	buttons.push_back(std::make_unique<Button>(colorButton));
@@ -296,7 +296,7 @@ void ProfilePage::createBaseButton(std::string modelName, const char* texture)
 	Button base1(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, texture),
 		[this, modelName]() {this->lobby->session->user.baseName = modelName;
 	this->base = &getModel(modelName); 
-	this->base->setColor(lobby->session->user.tankColor); });
+	this->base->color = lobby->session->user.tankColor; });
 	if (lobby->session->user.baseName == modelName) base1.lock();
 	buttons.push_back(std::make_unique<Button>(base1));
 	baseSel.add(buttons.back());
@@ -308,7 +308,7 @@ void ProfilePage::createGunButton(std::string modelName, const char* texture)
 	Button turret1(Square(glm::vec3(0.4, y, 0), 0.2, 0.2, texture),
 		[this, modelName]() {this->lobby->session->user.gunName = modelName;
 	this->gun = &getModel(modelName);
-	this->gun->setColor(lobby->session->user.tankColor);});
+	this->gun->color = lobby->session->user.tankColor;});
 	if (lobby->session->user.gunName == modelName) turret1.lock();
 	buttons.push_back(std::make_unique<Button>(turret1));
 	gunSel.add(buttons.back());

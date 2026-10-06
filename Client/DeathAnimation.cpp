@@ -79,8 +79,8 @@ void DeathAnimation::deathProgression(Network::Client& client, UI& menu, bool ma
 
 void DeathAnimation::respawn()
 {
-	tank->base.model.setOpacity(1);
-	tank->gun->model.setOpacity(1);
+	tank->base.model.opacity = 1;
+	tank->gun->model.opacity = 1;
 	deathColor.t = 0;
 	tank->health = tank->base.maxHealth;
 	initiateDeath = true;
@@ -140,10 +140,10 @@ void DeathAnimation::deathAnimation(float tickRatio)
 	if (deathFade.time > 0)
 	{
 		glm::vec3 color = Interpolator::toVec(deathColor.interpolate(1.0 / deathFade.duration / tickRatio));
-		tank->base.model.setColor(color);
-		tank->gun->model.setColor(color);
-		tank->base.model.setOpacity(1 - deathColor.t);
-		tank->gun->model.setOpacity(1 - deathColor.t);
+		tank->base.model.color = color;
+		tank->gun->model.color = color;
+		tank->base.model.opacity = 1 - deathColor.t;
+		tank->gun->model.opacity = 1 - deathColor.t;
 		return;
 	}
 
@@ -155,10 +155,10 @@ void DeathAnimation::deathAnimation(float tickRatio)
 	if (invulDuration.time > 0)
 	{
 		glm::vec3 color = Interpolator::toVec(deathColor.lerp(0));
-		tank->base.model.setColor(color);
-		tank->gun->model.setColor(color);
-		tank->base.model.setOpacity(0.5);
-		tank->gun->model.setOpacity(0.5);
+		tank->base.model.color = color;
+		tank->gun->model.color = color;
+		tank->base.model.opacity = 0.5;
+		tank->gun->model.opacity = 0.5;
 		return;
 	}
 

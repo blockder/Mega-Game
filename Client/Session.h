@@ -8,8 +8,8 @@ class Session
 public:
 	int mode;
 	Profile user;
-	std::string mapName;
+	unsigned int mapId;
 	Packet::Team team;
-
+	
 
 };

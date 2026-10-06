@@ -6,7 +6,7 @@ class Session
 {
 public:
 	int mode;
-	std::string mapName;
+	int mapId;
 
 
 };

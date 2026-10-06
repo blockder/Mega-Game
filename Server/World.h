@@ -7,6 +7,7 @@
 #include"grid.h"
 #include"Flag.h"
 #include"Landmine.h"
+#include<unordered_map>
 
 
 class World
@@ -22,8 +23,9 @@ public:
 	Flag blue;
 
 	World() = default;
-	World(float chunkSize, Network::Server* server);
+	World(float chunkSize, Network::Server* server, int mapId);
 
+	void loadMap();
 	void loadMap(const char* modelfile, const char* transformFile);
 	Player& getPlayer(int playerId);
 
@@ -37,8 +39,8 @@ public:
 	void sendChatMessage(std::string message, std::string sender, glm::vec3 color);
 private:
 	Network::Server* server;
-	glm::vec3 blueBase;
-	glm::vec3 redBase;
+	static std::unordered_map<int, Packet::MapInfo> mapList;
+	Packet::MapInfo mapInfo;
 	Flag& getFlag(Packet::Team team);
 	bool dropFlag(Flag& flag);
 	bool stoleFlag(Flag& flag);

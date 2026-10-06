@@ -90,6 +90,11 @@ Emission::Emission(glm::vec3 loc, glm::vec3 direction, bool localTransform, floa
 
 }
 
+ParticalSystem::Emission::Emission(const Emission& other) : Emission(other.loc, other.direction, other.localTransform, 0, other.burst, other.minR, other.maxR, other.glow, other.prop)
+{
+	this->spawnRate = other.spawnRate;
+}
+
 void ParticalSystem::Emission::setDirection(Quaternion& rotation)
 {
 	this->rotation = rotation;

@@ -20,6 +20,8 @@ public:
 	glm::vec3 center;
 	Quaternion rotation;
 	glm::vec3 scale;
+	glm::vec3 color;
+	float opacity = 1;
 	
 	//model
 	std::vector<Vertex> vertices;
@@ -28,25 +30,21 @@ public:
 	Mesh() = default;
 	Mesh(const char* texture);
 	Mesh(GLuint texture);
+	Mesh(const Mesh& other);
 
 
 	virtual void draw(Shader& shaderProgram);
 	glm::vec3 worldSpace(glm::vec3 point);
 	glm::vec3 getNormal(int vertex);
-	void setColor(glm::vec3 color);
-	glm::vec3 getColor();
 	void setUV(glm::vec2 scale, glm::vec2 offset);
 	void setTexture(GLuint textureId);
 	GLuint getTexture();
 	static GLuint loadTexture(const char* file);
-	void setOpacity(float opacity);
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
 	bool touchRay(glm::vec3 loc, float maxDistance, glm::vec3& hit, glm::vec3& normal);
 
 protected:
-	float opacity = 1;
-	glm::vec3 color;
 	void loadVBO();
 
 private:
@@ -54,4 +52,5 @@ private:
 	GLuint VBO;
 	GLuint VAO;
 	GLuint Texture;
+
 };

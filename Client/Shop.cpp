@@ -10,7 +10,7 @@ Shop::Shop(Game& game)
 
 	//background
 	background = Square(glm::vec3(0), 0.8, 0.8, "Textures/blank.png");
-	background.setColor(glm::vec3(0.2, 0.1, 0.05));
+	background.color = glm::vec3(0.2, 0.1, 0.05);
 
 	moneyDisplay = Text("coins " + std::to_string(coins), glm::vec3(0.8 * game.aspectRatio, 0.9, 0), 0.05, 0.1);
 
@@ -37,10 +37,10 @@ void Shop::update(GLFWwindow* window, int screenWidth, int screenHeight)
 	glfwSetCursor(window, NULL);
 
 	//exit
-	buttons[0]->clicked(window, screenHeight, screenHeight);
+	buttons[0]->clicked(window, screenWidth, screenHeight);
 
 	//heal
-	buttons[1]->clicked(window, screenHeight, screenHeight);
+	buttons[1]->clicked(window, screenWidth, screenHeight);
 	
 
 
@@ -48,7 +48,7 @@ void Shop::update(GLFWwindow* window, int screenWidth, int screenHeight)
 	//rest of buttons
 	for (Item& item : items)
 	{
-		item.click(*this, window, screenHeight, screenHeight);
+		item.click(*this, window, screenWidth, screenHeight);
 	}
 	
 

@@ -29,6 +29,7 @@ public:
 
 	Emission() = default;
 	Emission(glm::vec3 loc, glm::vec3 direction, bool localTransform, float perSec, int burst, float minR, float maxR, bool glow, Properties properties);
+	Emission(const Emission& other);
 
 	void setDirection(Quaternion& rotation);
 	void integrate(float time);

@@ -31,6 +31,7 @@ private:
 	bool pressSpace;
 
 	void lazerAnimation(float tickRatio);
+	
 
 	//sound
 	Sound lazerSound;

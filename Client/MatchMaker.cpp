@@ -172,6 +172,8 @@ void MatchMaker::handleEvent(Message events)
 		}
 		if (header == "start game")
 		{
+			int mapId = event.readSimple<int>();
+			lobby->session->mapId = mapId;
 			lobby->exit();
 		}
 	}

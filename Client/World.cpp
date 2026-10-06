@@ -13,22 +13,25 @@
 #include"FlameGun.h"
 #include"Camera.h"
 
+std::unordered_map<int, Packet::MapInfo> World::mapList = {
+	{1, Packet::MapInfo("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
+	{2, Packet::MapInfo("Models/map2.obj", "Models/transform_map2.json", "Models/map2.mtl", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+};
 
 
-World::World(float chunkSize, float aspectRatio)
+World::World(float chunkSize, float aspectRatio, int mapId)
 {
 	collisionMap.reserve(100);
 	players.reserve(20);
 	chunks = Grid(chunkSize);
 	myId = -1;
 	killSound = Sound("Media/ding.wav", 1);
+	this->mapInfo = mapList[mapId];
 
 	//create team flags
-	redBase = glm::vec3(0, 0, 120);
-	blueBase = glm::vec3(0, 0, -120);
 	createTeamFlags();
 	
-
+	//pre load models
 	loadModels();
 	loadGuns(0.2, aspectRatio);
 	loadBases(0.2);
@@ -63,7 +66,10 @@ void World::drawFlags(Shader& effect3d, Camera& camera)
 }
 
 
-
+void World::loadMap()
+{
+	loadMap(mapInfo.objName.c_str(), mapInfo.transformName.c_str(), mapInfo.materialsName.c_str());
+}
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)
 {
 	//load collision map
@@ -78,12 +84,15 @@ void World::loadMap(const char* collisionMapFile, const char* transform, const c
 
 	//load map
 	this->map = collisionMap;
+	addFlagBases();
+
 
 	//skybox
 	skybox = CubeMap(glm::vec3(0), 10, "Textures/skybox/right.png", "Textures/skybox/left.png", "Textures/skybox/top.png",
 		"Textures/skybox/bottom.png", "Textures/skybox/front.png", "Textures/skybox/back.png");
 
 }
+
 Model World::getModel(std::string name)
 {
 	for (Model& model : preloaded)
@@ -154,19 +163,35 @@ void World::createTeamFlags()
 	Hitbox flagHitbox(glm::vec3(0), 0.25, 1, 0.25, "Textures/blank.png");
 	Square blueModel(glm::vec3(0), 0.5, 1, "Textures/blue_flag.png");
 	Square redModel(glm::vec3(0), 0.5, 1, "Textures/red_flag.png");
-	glm::vec3 respawnBlue = blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
-	glm::vec3 respawnRed = redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
+	glm::vec3 respawnBlue = mapInfo.blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
+	glm::vec3 respawnRed = mapInfo.redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0);
 	red = Flag(flagHitbox, redModel, Packet::Team::red, respawnRed);
 	blue = Flag(flagHitbox, blueModel, Packet::Team::blue, respawnBlue);
 	red.hitbox.center = respawnRed;
-	red.model.center = red.hitbox.center;
+	red.model.center = respawnRed;
 	blue.hitbox.center = respawnBlue;
-	blue.model.center = blue.hitbox.center;
+	blue.model.center = respawnBlue;
+}
+void World::addFlagBases()
+{
+	Model blueBase = getModel("flagBase");
+	blueBase.color = glm::vec3(0.1);
+	blueBase.center = mapInfo.blueBase;
+	blueBase.scale = glm::vec3(1.5);
+	map.push_back(blueBase);
+
+	Model redBase = getModel("flagBase");
+	redBase.color = glm::vec3(0.1);
+	redBase.center = mapInfo.redBase;
+	redBase.scale = glm::vec3(1.5);
+	map.push_back(redBase);
+	
 }
 
 void World::loadModels()
 {
 	preloaded.push_back(Model("landmine", "Models/landmine.obj", "Textures/blank.png"));
+	preloaded.push_back(Model("flagBase", "Models/flagBase.obj", "Textures/blank.png"));
 	preloaded.push_back(Model("muzzle", "Models/muzzle_flash.obj", "Textures/muzzle_flash_texture.png"));
 	preloaded.push_back(Model("laser", "Models/lazer.obj", "Textures/lazer.png"));
 	preloaded.push_back(Model("pistolGun", "Models/pistolGun.obj", "Textures/blank.png"));
@@ -186,29 +211,29 @@ void World::loadGuns(float yoffset, float aspectRatio)
 	//load guns
 	Transform pistolT(glm::vec3(0, 0.23 + yoffset, -0.15), Quaternion());
 	Hitbox pistolH(pistolT.position, 0.45, 0.25, 0.6, "Textures/blank.png");
-	pistolH.setOpacity(0.5);
+	pistolH.opacity = 0.5;
 	guns.push_back(std::make_unique<Pistol>(Pistol(Collider(pistolH, pistolT), getModel("pistolGun"), getModel("muzzle"), 2, 5, 8, 30)));
 
 	Transform lazerT(glm::vec3(0, 0.3 + yoffset, -0.5), Quaternion());
 	Hitbox lazerH(lazerT.position, 0.95, 0.3, 1.1, "Textures/blank.png");
-	lazerH.setOpacity(0.5);
+	lazerH.opacity = 0.5;
 	guns.push_back(std::make_unique<Lazer>(Lazer(Collider(lazerH, lazerT), getModel("lazerGun"), getModel("laser"), 2, 20, 160)));
 
 	Transform sniperT(glm::vec3(0, 0.3 + yoffset, 0.15), Quaternion());
 	Hitbox sniperH(sniperT.position, 0.8, 0.25, 0.7, "Textures/blank.png");
-	sniperH.setOpacity(0.5);
+	sniperH.opacity = 0.5;
 	Sniper sniper(Collider(sniperH, sniperT), getModel("sniperGun"), getModel("muzzle"), 2, 5, 60, 100);
 	sniper.setCrossHair(aspectRatio);
 	guns.push_back(std::make_unique<Sniper>(sniper));
 
 	Transform minigunT(glm::vec3(0, 0.22 + yoffset, 0), Quaternion());
 	Hitbox minigunH(pistolT.position, 0.7, 0.3, 0.9, "Textures/blank.png");
-	minigunH.setOpacity(0.5);
+	minigunH.opacity = 0.5;
 	guns.push_back(std::make_unique<Minigun>(Minigun(Collider(minigunH, minigunT), getModel("minigun"), getModel("muzzle"), 2, 30, 30, 160)));
 
 	Transform flameGunT(glm::vec3(0, 0.45 + yoffset, 0), Quaternion());
 	Hitbox flameGunH(flameGunT.position, 1.0, 0.45, 1.5, "Textures/blank.png");
-	flameGunH.setOpacity(0.5);
+	flameGunH.opacity = 0.5;
 	guns.push_back(std::make_unique<FlameGun>(FlameGun(Collider(flameGunH, flameGunT), getModel("flameGun"), 2, 250, 20)));
 }
 
@@ -217,27 +242,27 @@ void World::loadBases(float yoffset)
 	//load bases
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
-	base1.setOpacity(0.5);
+	base1.opacity = 0.5;
 	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(200, 0.35, 60)));
 
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
-	base2.setOpacity(0.5);
+	base2.opacity = 0.5;
 	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(400, 0.5, 100)));
 
 	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0), Quaternion());
 	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
-	base3.setOpacity(0.5);
+	base3.opacity = 0.5;
 	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(400, 0.6, 150)));
 
 	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
 	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
-	base4.setOpacity(0.5);
+	base4.opacity = 0.5;
 	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(300, 0.6, 150)));
 
 	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
 	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
-	base5.setOpacity(0.5);
+	base5.opacity = 0.5;
 	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 70, 5, 70, Spring(600, 0.6, 200)));
 }
 

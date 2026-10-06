@@ -24,6 +24,7 @@ const float masterVolume = 0.5;
 
 int main()
 {
+	
 	//initialize glfw
 	glfwInit();
 	//specify the version of opengl
@@ -88,6 +89,7 @@ int main()
 	session.mode = 1;
 	session.user = Profile("allon", "base4", "lazerGun", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
+	session.mapId = 2;
 
 	//create game
 	Game game = Game(window, client, screenWidth, screenHeight, session);

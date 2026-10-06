@@ -42,7 +42,7 @@ public:
 	void addTorque(glm::vec3 torque);
 	void addForce(glm::vec3 force, glm::vec3 point);
 	glm::vec3 getVelocity(glm::vec3 pRel);
-	void applyImpulse(glm::vec3 impulse, glm::vec3 pRel);
+	void applyImpulse(glm::vec3 impulse, glm::vec3 point);
 	glm::vec3 impulseImpact(glm::vec3 impulse, glm::vec3 pRel);
 	glm::vec3 pushImpact(glm::vec3 push, glm::vec3 pRelOfPush, glm::vec3 pRel);
 	void applyPush(glm::vec3 push, glm::vec3 point);

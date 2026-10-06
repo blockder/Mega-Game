@@ -8,8 +8,8 @@ Tab::Tab(World* world)
 
 	//background
 	background = Square(glm::vec3(0,0.5,0), 0.5, 0.5, "Textures/blank.png");
-	background.setColor(glm::vec3(0));
-	background.setOpacity(0.5);
+	background.color = glm::vec3(0);
+	background.opacity = 0.5;
 
 	//score
 	redScore = Text("0", glm::vec3(-0.25,0,0), 0.1, 0);

@@ -6,16 +6,13 @@
 FlameGun::FlameGun(Collider collider, Model gunModel, float turnAngle, int maxAmmo, int reloadTime)
 	: Gun(collider, gunModel, GunType::flame, turnAngle)
 {
-	
-
-
 	//timers
 	this->reload = Timer(reloadTime);
 	this->ammo = Timer(maxAmmo);
 
 	//fire
 	damageHitbox = Hitbox(glm::vec3(0), collider.hitbox.width, collider.hitbox.width , 5, "Textures/blank.png");
-	damageHitbox.setOpacity(0.3);
+	damageHitbox.opacity = 0.3;
 	createEmission();
 
 	//reset

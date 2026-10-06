@@ -127,11 +127,11 @@ void Lazer::lazerAnimation(float tickRatio)
 
 	//change color
 	glm::vec3 color = Interpolator::toVec(changeColor.interpolate(step));
-	lazer.setColor(color);
+	lazer.color = color;
 
 	//change opacity
 	float opacity = fade.interpolate(step)[0];
-	lazer.setOpacity(opacity);
+	lazer.opacity = opacity;
 	
 }
 

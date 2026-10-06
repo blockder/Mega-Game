@@ -215,9 +215,12 @@ void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 	if(playerPool.size() == 0 && blueTeam.size() + redTeam.size() > 0)
 	{
 		chooseTeam = false;
+		int mapId = std::rand() % 2 + 1;
 		std::cout << "start game" << std::endl;
 		Message startGame("start game");
+		startGame.addSimple(mapId);
 		server->addEvent(startGame, -1, Network::ALL, false);
+		session->mapId = mapId;
 		exit();
 	}
 }

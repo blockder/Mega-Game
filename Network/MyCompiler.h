@@ -12,10 +12,12 @@ class MyCompiler
 public:
 	static std::vector<std::string> splitLine(std::string line, std::string delimiter, int minWordSize = 0);
 	
-	static bool search(std::ifstream& file, std::streampos startPos, char start, char end, std::string& result);
+	static bool search(std::ifstream& file, char start, char end, std::string& result);
+	static bool search(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = 0);
+	static bool searchOutside(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = 0);
 
-	static bool search(std::ifstream& file, std::string word);
-	
+	//JSON
+	static std::string coppy(std::ifstream& file, std::streampos start, std::streampos end);
 	
 };
 
@@ -33,3 +35,38 @@ struct WAVFile
 	}
 
 };
+
+namespace JSON
+{
+	
+	class Item;
+
+	
+	class Value
+	{
+	public:
+		std::vector<Item> items;
+		std::string value;
+
+		Value() = default;
+		Value(std::ifstream& file, std::streampos startPos, std::streamoff length);
+
+		void Block(std::ifstream& file, std::streampos startPos);
+		Item getItem(std::string name);
+	};
+
+	class Item
+	{
+	public:
+		std::string name;
+		std::vector<Value> values;
+
+		Item() = default;
+		Item(std::ifstream& file, std::streampos startPos, std::streamoff length);
+	
+	};
+
+	Value compile(const char* filePath);
+
+
+}

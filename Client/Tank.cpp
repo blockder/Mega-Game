@@ -19,8 +19,8 @@ Tank::Tank(std::string name, TankBase base, std::unique_ptr<Gun> gun, int id, bo
 	health = base.maxHealth;
 	this->base = base;
 	this->gun = std::move(gun);
-	this->base.model.setColor(tankColor);
-	this->gun->model.setColor(tankColor);
+	this->base.model.color = tankColor;
+	this->gun->model.color = tankColor;
 	Hitbox& baseHitbox = base.collider.hitbox;
 	Hitbox& topHitbox = this->gun->collider.hitbox;
 	damageHitbox = Hitbox(baseHitbox.center + glm::vec3(0, topHitbox.height + extraHeight, 0), baseHitbox.width, baseHitbox.height + topHitbox.height + extraHeight,
@@ -132,7 +132,7 @@ void Tank::sendTank(Network::Client& client)
 	output.add(gun->model.name);
 	output.addSimple(team);
 	output.addSimple(health);
-	output.addSimple(base.model.getColor());
+	output.addSimple(base.model.color);
 	client.addEvent(output, false);
 
 }

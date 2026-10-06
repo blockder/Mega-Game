@@ -20,12 +20,15 @@ int main()
 	else
 		std::cout << "something went wrong with initialization" << std::endl;
 
+	srand(time(0));
+
 	//create server
 	Network::Server server = Network::Server("127.0.0.1", 5555, 1);
 
 	//create Session
 	Session session;
 	session.mode = 1;
+	session.mapId = 1;
 
 	//create game
 	Game game(&server, session);

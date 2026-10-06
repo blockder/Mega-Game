@@ -14,4 +14,5 @@ struct Material
 {
 	std::string name;
 	std::string textureName;
+	unsigned int textureId;
 };

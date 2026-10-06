@@ -18,7 +18,7 @@ TextField::TextField(glm::vec3 center, float width, float height, size_t maxChar
 
 	//marker
 	marker = Square(center + glm::vec3(-width, 0, 0), 0.005, height, "Textures/blank.png");
-	marker.setColor(glm::vec3(0));
+	marker.color = glm::vec3(0);
 	markerTimer = Timer(timers);
 	showMarker = false;
 }

@@ -1,16 +1,21 @@
 #include"World.h"
 
-World::World(float chunkSize, Network::Server* server)
+std::unordered_map<int, Packet::MapInfo> World::mapList = {
+	{1, Packet::MapInfo("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
+	{2, Packet::MapInfo("Models/map2.obj", "Models/transform_map2.json", "Models/map2.mtl", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+};
+
+World::World(float chunkSize, Network::Server* server, int mapId)
 {
 	chunks = Grid(chunkSize);
 	this->server = server;
+	this->mapInfo = mapList[mapId];
 
 	//create flags
-	redBase = glm::vec3(0, 0, 120);
-	blueBase = glm::vec3(0, 0, -120);
+
 	Mesh flagHitbox(glm::vec3(0), 0.25, 1, 0.25);
-	red = Flag(flagHitbox, redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::red);
-	blue = Flag(flagHitbox, blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::blue);
+	red = Flag(flagHitbox, mapInfo.redBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::red);
+	blue = Flag(flagHitbox, mapInfo.blueBase + glm::vec3(0, flagHitbox.scale.y + 0.5, 0), Packet::Team::blue);
 	red.hitbox.center = red.base;
 	blue.hitbox.center = blue.base;
 }
@@ -69,62 +74,41 @@ bool World::hitPlayer(int shooterId, glm::vec3 loc, glm::vec3 ray, int& playerId
 
 bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float& minDistance, int renderDistance)
 {
-	//get all chunks to be checked
+	// get all chunks to be checked
 	std::vector<glm::vec3> chunkList = Math::chunkLine(loc, ray, chunks.chunkSize, renderDistance);
 
-	
+	minDistance = renderDistance * chunks.chunkSize;
 	bool hitMap = false;
-	int chunkNum = 0;
-	int i = 0;
 
-	//find first hit
-	for (; chunkNum < chunkList.size(); chunkNum++)
+
+	//for rach chunk
+	for (int chunk = 0; chunk < chunkList.size(); chunk++)
 	{
-		glm::vec3& chunkCoordinate = chunkList[chunkNum];
-		std::vector<int> blocks = chunks.getData(chunkCoordinate);
-		
-		for (; i < blocks.size(); i++)
+		std::vector<int> blocks = chunks.getData(chunkList[chunk]);
+
+		//for each block in chunk
+		for (int i = 0; i < blocks.size(); i++)
 		{
 			Mesh& block = collisionMap[blocks[i]];
-			
-			glm::vec3 hit;
-			if (block.touchRay(loc, ray, hit))
+			glm::vec3 possibleHit;
+			if (block.touchRay(loc, ray, possibleHit))
 			{
-				minDistance = glm::distance(loc, hit);
-				hitMap = true;
-				break;
-			}
-		}
-		if (hitMap)
-			break;
-		i = 0;
-	}
-	
-
-	//check for closer hits
-	for (; chunkNum < chunkList.size(); chunkNum++)
-	{
-		glm::vec3& chunkCoordinate = chunkList[chunkNum];
-		std::vector<int> blocks = chunks.getData(chunkCoordinate.x, chunkCoordinate.y, chunkCoordinate.z);
-		
-		for (; i < blocks.size(); i++)
-		{
-			Mesh& block = collisionMap[blocks[i]];
-			glm::vec3 hit;
-			if (block.touchRay(loc, ray, hit))
-			{
-				float distance = glm::distance(loc, hit);
+				float distance = glm::distance(loc, possibleHit);
 				if (distance < minDistance)
 				{
 					minDistance = distance;
+					hitMap = true;
 				}
 			}
 		}
-		i = 0;
 	}
 	return hitMap;
 }
 
+void World::loadMap()
+{
+	loadMap(mapInfo.objName.c_str(), mapInfo.transformName.c_str());
+}
 void World::loadMap(const char* modelfile, const char* transformFile)
 {
 	this->collisionMap = Mesh::loadMeshes(modelfile, transformFile);
@@ -173,6 +157,8 @@ void World::damagePlayer(int shooterId, int playerId, float damage)
 	//update health
 	Player& player = getPlayer(playerId);
 	Player& shooter = getPlayer(shooterId);
+	if (player.health == 0)
+		return;
 	player.health -= glm::min(player.health, damage);
 
 	//kill

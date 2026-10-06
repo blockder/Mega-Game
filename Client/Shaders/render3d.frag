@@ -17,7 +17,7 @@ void main()
 	if(opacity < 0.1 || texture(texUnit, texCoord).w < 0.1)
 		discard;
 
-	float light = 1.0f;
-	light *= dot(normal, vec3(0,1,0));
-	FragColor = texture(texUnit, texCoord) * vec4(color * (light + 0.1f)*1.2f, opacity);
+	float light = dot(normal, vec3(0,1,0));
+	light += 0.2f;
+	FragColor = texture(texUnit, texCoord) * vec4(color * light, opacity);
 }

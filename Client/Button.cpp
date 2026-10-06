@@ -74,9 +74,9 @@ void Button::changeColor(bool press)
 	if (!enableEffect)
 		return;
 	if(press)
-		square.setColor(glm::vec3(2.5f));
+		square.color = glm::vec3(2.5f);
 	else
-		square.setColor(glm::vec3(1.0f));
+		square.color = glm::vec3(1.0f);
 }
 
 

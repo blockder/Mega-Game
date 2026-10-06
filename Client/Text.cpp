@@ -136,7 +136,7 @@ void Text::setColor(glm::vec3 color)
 	this->color = color;
 	for (Square& p : array)
 	{
-		p.setColor(color);
+		p.color = color;
 	}
 }
 
@@ -147,7 +147,7 @@ void Text::setColor(glm::vec3 color, int word)
 	{
 		for (int i = start; i < end; i++)
 		{
-			array[i].setColor(color);
+			array[i].color = color;
 		}
 	}
 }

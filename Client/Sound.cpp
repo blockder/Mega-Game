@@ -32,8 +32,9 @@ Sound::Sound(const char* file, int numBuffers, unsigned int maxBufferSize)
 
 Sound::Sound(const Sound& other)
 {
-	setVolume(other.volume);
-	setPos(other.position);
+	//coppy parameters
+	this->volume = other.volume;
+	this->position = other.position;
 	this->fileData = other.fileData;
 	this->soundName = other.soundName;
 	this->maxBufferSize = other.maxBufferSize;
@@ -51,6 +52,9 @@ Sound::Sound(const Sound& other)
 
 	//fill buffers and attach to source
 	fillAllBuffers();
+
+	setVolume(volume);
+	setPos(position);
 }
 
 void Sound::setPos(glm::vec3 pos)
@@ -125,18 +129,18 @@ WAVFile Sound::loadWavFile(const char* file)
 	
 
 	
-	if (!MyCompiler::search(in_stream, "RIFF"))
+	if (!MyCompiler::search(in_stream, "RIFF", in_stream.tellg()))
 		std::cout << "didn't find RIFF" << std::endl;
 	
 
 	//skip
 	in_stream.seekg(sizeof(uint32_t), std::ios::cur);
 
-	if (!MyCompiler::search(in_stream, "WAVE"))
+	if (!MyCompiler::search(in_stream, "WAVE", in_stream.tellg()))
 		std::cout << "didn't find WAVE" << std::endl;
 		
 
-	if (!MyCompiler::search(in_stream, "fmt"))
+	if (!MyCompiler::search(in_stream, "fmt", in_stream.tellg()))
 		std::cout << "didn't find fmt" << std::endl;
 
 	//skip
@@ -161,7 +165,7 @@ WAVFile Sound::loadWavFile(const char* file)
 	in_stream.read((char*) &bits_per_sample, sizeof(uint16_t));
 
 	
-	if (!MyCompiler::search(in_stream, "data"))
+	if (!MyCompiler::search(in_stream, "data", in_stream.tellg()))
 		std::cout << "didn't find data" << std::endl;
 
 	//read data size
@@ -256,7 +260,7 @@ void Sound::streamLoader()
 
 	//skip to start of data
 	in_stream.seekg(36);
-	if (!MyCompiler::search(in_stream, "data"))
+	if (!MyCompiler::search(in_stream, "data", in_stream.tellg()))
 	{
 		std::cout << "didn't find DATA" << std::endl;
 		return;

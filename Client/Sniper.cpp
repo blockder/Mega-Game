@@ -23,7 +23,7 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	shootDelayTimer = Timer(shootDelay);
 	flashScale = Interpolator(0, 1);
 	ultimateIcon = Square(glm::vec3(0.5, -0.5, 0), 0.1, 0.1, "Textures/button.png");
-	ultimateIcon.setColor(glm::vec3(5));
+	ultimateIcon.color = glm::vec3(5);
 	ultimateBar = Bar(glm::vec2(0.5, -0.6),0.1, 0.01, glm::vec3(0.45, 0.55, 1.00));
 	ultimateBar.setProgress(0);
 	ultimateActive = false;
@@ -208,10 +208,10 @@ void Sniper::fire(Game& game)
 	}
 	if (ultimateBar.t == 1 && !ultimateActive)
 	{
-		ultimateIcon.setColor(glm::vec3(1.0f));
+		ultimateIcon.color = glm::vec3(1.0f);
 		if (glfwGetKey(game.window, GLFW_KEY_R) == GLFW_PRESS)
 		{
-			ultimateIcon.setColor(glm::vec3(5));
+			ultimateIcon.color = glm::vec3(5);
 			ultimateActive = true;
 		}
 	}

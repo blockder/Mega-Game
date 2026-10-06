@@ -16,8 +16,8 @@ Chat::Chat(glm::vec3 center, float width, float height, int maxLines, int maxLin
 
 	//background
 	background = Square(center, width, height, "Textures/blank.png");
-	background.setColor(glm::vec3(0));
-	background.setOpacity(0.5);
+	background.color = glm::vec3(0);
+	background.opacity = 0.5;
 
 	oldMsgTime = Timer(60);
 	

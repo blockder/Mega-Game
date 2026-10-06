@@ -32,12 +32,13 @@ public:
 
 
 	World() = default;
-	World(float chunkSize, float aspectRatio);
+	World(float chunkSize, float aspectRatio, int mapId);
 	
 	
 	void drawMap(Shader& render3d, Shader& cubemap, Camera& camera);
 	void drawFlags(Shader& effect3d,  Camera& camera);
 	void loadMap(const char* collisionMap, const char* transform, const char* materials);
+	void loadMap();
 	Model getModel(std::string name);
 	Tank& getPlayer(int playerId);
 	Flag& getFlag(Packet::Team team);
@@ -51,8 +52,8 @@ public:
 
 	CubeMap skybox;
 private:
-	glm::vec3 redBase;
-	glm::vec3 blueBase;
+	Packet::MapInfo mapInfo;
+	static std::unordered_map<int, Packet::MapInfo> mapList;
 	std::vector<Model> preloaded;
 	std::vector<TankBase> bases;
 	std::vector<std::unique_ptr<Gun>> guns;
@@ -60,4 +61,5 @@ private:
 	void loadModels();
 	void loadGuns(float yoffset, float aspectRatio);
 	void loadBases(float yoffset);
+	void addFlagBases();
 };

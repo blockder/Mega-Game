@@ -3,7 +3,7 @@
 #include"Quaternion.h"
 #include"Transform.h"
 #include<glm/glm.hpp>
-
+#include<string>
 
 namespace Packet
 {
@@ -55,6 +55,19 @@ namespace Packet
 		Flag() = default;
 		Flag(Team team, glm::vec3 pos, int teamScore, int holder, bool stolen)
 			:team(team), pos (pos), teamScore(teamScore), holder(holder), stolen(stolen) {}
+	};
+	struct MapInfo
+	{
+		std::string objName;
+		std::string transformName;
+		std::string materialsName;
+		glm::vec3 redBase;
+		glm::vec3 blueBase;
+		MapInfo() = default;
+		MapInfo(std::string objName, std::string transformName, std::string materialsName, glm::vec3 redBase, glm::vec3 blueBase)
+			: objName(objName), transformName(transformName), materialsName(materialsName), redBase(redBase), blueBase(blueBase) {}
+
+
 	};
 	
 }

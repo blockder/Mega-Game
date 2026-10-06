@@ -13,7 +13,6 @@ public:
 	Model() = default;
 	Model(const char* texture);
 	Model(const char* name, const char* file, const char* texture);
-	Model(const Model& other);
 	static std::vector<Model> loadModels(const char* file, const char* transformFile, const char* materials);
 	static std::vector<Model> loadModels(const char* file, const char* materials);
 

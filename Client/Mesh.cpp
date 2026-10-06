@@ -39,9 +39,20 @@ Mesh::Mesh(GLuint texture)
 	glVertexArrayAttribBinding(VAO, 2, 0);
 
 
-	this->Texture = texture;
+	this->Texture = texture; 
 }
+Mesh::Mesh(const Mesh& other) : Mesh(other.Texture)
+{
+	this->points = other.points;
+	this->vertices = other.vertices;
 
+	this->center = other.center;
+	this->rotation = other.rotation;
+	this->scale = other.scale;
+	this->color = other.color;
+
+	loadVBO();
+}
 
 
 
@@ -88,6 +99,8 @@ void Mesh::loadVBO()
 	glNamedBufferData(VBO, sizeof(Vertex) * vertices.size(), vertices.data(), GL_DYNAMIC_DRAW);
 }
 
+
+
 GLuint Mesh::loadTexture(const char* file)
 {
 	//load bytes form file
@@ -108,7 +121,7 @@ GLuint Mesh::loadTexture(const char* file)
 	glTextureParameteri(Texture, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 	//put image into texture object
-	int mipmapLevel = 1;
+	int mipmapLevel = 4;
 	if (numColch == 4)
 	{
 		glTextureStorage2D(Texture, mipmapLevel, GL_RGBA8, width, height);
@@ -159,20 +172,7 @@ glm::vec3 Mesh::getNormal(int vertex)
 	return normal;
 }
 
-void Mesh::setColor(glm::vec3 color)
-{
-	this->color = color;
-}
 
-glm::vec3 Mesh::getColor()
-{
-	return color;
-}
-
-void Mesh::setOpacity(float opacity)
-{
-	this->opacity = opacity;
-}
 void Mesh::setUV(glm::vec2 scale, glm::vec2 offset)
 {
 	for (Vertex& vertex : vertices)

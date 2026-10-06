@@ -18,18 +18,7 @@ Model::Model(const char* texture) : Mesh(texture)
 {
 	this->textureName = texture;
 }
-Model::Model(const Model& other) : Mesh(other.textureName.c_str())
-{
-	this->name = other.name;
-	this->textureName = other.textureName;
-	this->center = other.center;
-	this->rotation = other.rotation;
-	this->scale = other.scale;
-	this->vertices = other.vertices;
-	this->points = other.points;
-	this->color = other.color;
-	loadVBO();
-}
+
 
 std::vector<Model> Model::loadModels(const char* sourceFile, const char* transformFile,  const char* materialFile)
 {
@@ -137,7 +126,7 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* materia
 
 			//load texture
 			currentModel.textureName = mat.textureName;
-			currentModel.setTexture(Mesh::loadTexture(mat.textureName.c_str()));
+			currentModel.setTexture(mat.textureId);
 
 		}
 	}
@@ -217,18 +206,18 @@ std::vector<TransformMesh> Model::getTransforms(const char* sourceFile)
 	TransformMesh currentTransform;
 
 	std::string substring;
-	while (MyCompiler::search(file, file.tellg(), '\"', '\"', substring))
+	while (MyCompiler::search(file, '\"', '\"', substring))
 	{
 		if (substring == "name")
 		{
 			transforms.push_back(currentTransform);
 			currentTransform = TransformMesh();
-			MyCompiler::search(file, file.tellg(), '\"', '\"', currentTransform.name);
+			MyCompiler::search(file, '\"', '\"', currentTransform.name);
 		}
 		if (substring == "position")
 		{
 			std::string positionStr;
-			MyCompiler::search(file, file.tellg(), '[', ']', positionStr);
+			MyCompiler::search(file, '[', ']', positionStr);
 			std::vector<std::string> splitPosition = MyCompiler::splitLine(positionStr, ",");
 			currentTransform.position.x = std::stof(splitPosition[0]);
 			currentTransform.position.z = -std::stof(splitPosition[1]);
@@ -237,16 +226,16 @@ std::vector<TransformMesh> Model::getTransforms(const char* sourceFile)
 		if (substring == "scale")
 		{
 			std::string scaleStr;
-			MyCompiler::search(file, file.tellg(), '[', ']', scaleStr);
+			MyCompiler::search(file, '[', ']', scaleStr);
 			std::vector<std::string> splitScale = MyCompiler::splitLine(scaleStr, ",");
-			currentTransform.scale.x = std::stof(splitScale[0]);
-			currentTransform.scale.z = std::stof(splitScale[1]);
-			currentTransform.scale.y = std::stof(splitScale[2]);
+			currentTransform.scale.x = std::abs(std::stof(splitScale[0]));
+			currentTransform.scale.z = std::abs(std::stof(splitScale[1]));
+			currentTransform.scale.y = std::abs(std::stof(splitScale[2]));
 		}
 		if (substring == "rotation")
 		{
 			std::string rotationStr;
-			MyCompiler::search(file, file.tellg(), '[', ']', rotationStr);
+			MyCompiler::search(file, '[', ']', rotationStr);
 			std::vector<std::string> splitRotation = MyCompiler::splitLine(rotationStr, ",");
 			currentTransform.rotation.x = std::stof(splitRotation[0]);
 			currentTransform.rotation.y = std::stof(splitRotation[1]);
@@ -294,7 +283,7 @@ std::vector<Material> Model::getMaterials(const char* sourceFile)
 		{
 			splitLine = MyCompiler::splitLine(splitLine.back(), "/");
 			currentMaterial.textureName = "Textures/" + splitLine.back();
-
+			currentMaterial.textureId = Mesh::loadTexture(currentMaterial.textureName.c_str());
 		}
 	}
 
@@ -340,16 +329,16 @@ void Model::drawOutline(Shader& effect3d, Camera& camera, glm::vec3 color, float
 		glDisable(GL_DEPTH_TEST);
 
 	//modifications before draw
-	glm::vec3 originalColor = getColor();
+	glm::vec3 originalColor = this->color;
 	glm::vec3 originalScale = scale;
 	scale *= thickness;
-	setColor(color);
+	this->color = color;
 
 	//draw call
 	draw(effect3d, camera);
 
 	
-	setColor(originalColor);
+	this->color = originalColor;
 	scale = originalScale;
 
 	glStencilFunc(GL_ALWAYS, 1, 0xFF);
