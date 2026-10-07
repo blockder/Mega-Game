@@ -13,10 +13,8 @@ public:
 	static std::vector<std::string> splitLine(std::string line, std::string delimiter, int minWordSize = 0);
 	
 	static bool search(std::ifstream& file, char start, char end, std::string& result);
-	static bool search(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = 0);
-	static bool searchOutside(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = 0);
-
-	//JSON
+	static bool search(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = -1);
+	static bool searchOutside(std::ifstream& file, std::string word, std::streampos startPos, std::streamoff length = -1);
 	static std::string coppy(std::ifstream& file, std::streampos start, std::streampos end);
 	
 };
@@ -52,7 +50,8 @@ namespace JSON
 		Value(std::ifstream& file, std::streampos startPos, std::streamoff length);
 
 		void Block(std::ifstream& file, std::streampos startPos);
-		Item getItem(std::string name);
+		Item& operator[](std::string name);
+		bool getItem(std::string name, Item& item);
 	};
 
 	class Item

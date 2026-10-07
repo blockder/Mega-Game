@@ -28,7 +28,7 @@ int main()
 	//create Session
 	Session session;
 	session.mode = 1;
-	session.mapId = 1;
+	session.mapId = 3;
 
 	//create game
 	Game game(&server, session);

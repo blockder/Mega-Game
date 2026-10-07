@@ -16,6 +16,8 @@
 std::unordered_map<int, Packet::MapInfo> World::mapList = {
 	{1, Packet::MapInfo("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
 	{2, Packet::MapInfo("Models/map2.obj", "Models/transform_map2.json", "Models/map2.mtl", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+	{3, Packet::MapInfo("Models/map2.gltf", "Models/map2.bin", "nothing", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+	{4, Packet::MapInfo("Models/map1.gltf", "Models/map1.bin", "nothing", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
 };
 
 
@@ -73,7 +75,8 @@ void World::loadMap()
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)
 {
 	//load collision map
-	this->collisionMap = Model::loadModels(collisionMapFile, transform, materials);
+	//this->collisionMap = Model::loadModels(collisionMapFile, transform, materials);
+	this->collisionMap = Model::load_glTF(collisionMapFile, transform);
 
 	//load grid
 	for (int i = 0; i < collisionMap.size(); i++)

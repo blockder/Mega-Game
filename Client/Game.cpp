@@ -33,7 +33,7 @@ void Game::start()
 	glStencilFunc(GL_ALWAYS, 1, 0x00);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-	glEnable(GL_FRAMEBUFFER_SRGB);
+	//glEnable(GL_FRAMEBUFFER_SRGB);
 
 	//draw loading screen
 	drawLoadingScreen();
@@ -67,7 +67,6 @@ void Game::start()
 	//load map
 	world.loadMap();
 
-	JSON::Value value = JSON::compile("Media/ctest.json");
 
 
 }
@@ -77,6 +76,8 @@ int Game::enter()
 	//on enter
 	start();
 
+	
+	
 
 	//load shaders
 	Shader render2d("Shaders/render2d.vert", "Shaders/render2d.frag");

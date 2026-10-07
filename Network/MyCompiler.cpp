@@ -52,7 +52,7 @@ bool MyCompiler::search(std::ifstream& file, std::string word, std::streampos st
 			foundWord = true;
 
 		//reach end
-		if (length > 0 && file.tellg() > endSearch)
+		if (length >= 0 && file.tellg() > endSearch)
 			break;
 	}
 	return foundWord;
@@ -100,7 +100,7 @@ bool MyCompiler::searchOutside(std::ifstream& file, std::string word, std::strea
 			return true;
 
 		//reach end
-		if (length > 0 && file.tellg() > endPos)
+		if (length >= 0 && file.tellg() > endPos)
 			break;
 	}
 	return false;
@@ -167,6 +167,7 @@ JSON::Item::Item(std::ifstream& file, std::streampos startPos, std::streamoff le
 	MyCompiler::search(file, '\"', '\"', name);
 	MyCompiler::search(file, ":", startPos, length);
 
+	
 	//find start & end of item
 	std::streampos startItem = file.tellg();
 	length -= startItem - startPos;
@@ -175,13 +176,11 @@ JSON::Item::Item(std::ifstream& file, std::streampos startPos, std::streamoff le
 	std::streampos endItem = endJump - std::streamoff(1);
 	
 	//get inside [ ]
-	if (MyCompiler::search(file, "[", startItem, endItem - startItem))
+	if (MyCompiler::searchOutside(file, "]", startItem, endItem - startItem))
 	{
-		std::streampos newStart = file.tellg();
-		MyCompiler::searchOutside(file, "]", startItem, length);
 		endItem = file.tellg() - std::streamoff(1);
-		startItem = newStart;
-
+		MyCompiler::search(file, "[", startItem, length);
+		startItem = file.tellg();
 	}
 
 	//get values inside item
@@ -221,16 +220,28 @@ void JSON::Value::Block(std::ifstream& file, std::streampos startPos)
 	file.seekg(end + std::streamoff(1));
 }
 
-JSON::Item JSON::Value::getItem(std::string name)
+JSON::Item& JSON::Value::operator[](std::string name)
 {
 	for (int i = 0; i < items.size(); i++)
 	{
 		if (items[i].name == name)
 			return items[i];
 	}
-	return Item();
+	Item garbage;
+	return garbage;
 }
-
+bool JSON::Value::getItem(std::string name, JSON::Item& item)
+{
+	for (int i = 0; i < items.size(); i++)
+	{
+		if (items[i].name == name)
+		{
+			item = items[i];
+			return true;
+		}
+	}
+	return false;
+}
 JSON::Value JSON::compile(const char* filePath)
 {
 	//open file

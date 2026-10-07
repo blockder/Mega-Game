@@ -10,9 +10,6 @@ void Game::enter()
 {
 	//create world
 	world = World(10, server, session->mapId);
-
-	//world.loadMap("Models/testerMap.obj", "Models/mapTransform.json");
-	//world.loadMap("Models/map1.obj", "Models/transform_map1.json");
 	world.loadMap();
 	std::cout << "loaded map" << std::endl;
 

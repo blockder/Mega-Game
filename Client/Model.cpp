@@ -9,16 +9,31 @@
 Model::Model(const char* name, const char* file, const char* texture) : Mesh(texture)
 {
 	this->name = name;
-	this->textureName = texture;
 	loadModel(file);
 
 	loadVBO();
 }
+Model::Model(const char* gltf, const char* bin)
+{
+	*this = load_glTF(gltf, bin)[0];
+}
 Model::Model(const char* texture) : Mesh(texture)
 {
-	this->textureName = texture;
+	
 }
+Model::Model(std::string name, GLuint texture,
+	std::vector<glm::vec3>& points, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoords, std::vector<uint16_t>& indices) : Mesh(texture)
+{
+	this->name = name;
+	this->points = points;
 
+	//make vertices
+	for (int i = 0; i < indices.size(); i++)
+	{
+		vertices.push_back(Vertex(points[indices[i]], normals[indices[i]], texCoords[indices[i]]));
+	}
+	loadVBO();
+}
 
 std::vector<Model> Model::loadModels(const char* sourceFile, const char* transformFile,  const char* materialFile)
 {
@@ -125,7 +140,6 @@ std::vector<Model> Model::loadModels(const char* sourceFile, const char* materia
 			}
 
 			//load texture
-			currentModel.textureName = mat.textureName;
 			currentModel.setTexture(mat.textureId);
 
 		}
@@ -295,6 +309,8 @@ std::vector<Material> Model::getMaterials(const char* sourceFile)
 }
 
 
+
+
 Vertex Model::readFace(std::string face, std::vector<glm::vec3>& normals, std::vector<glm::vec2>& texCoord, std::vector<glm::vec3>& points)
 {
 	std::vector<std::string> v_vt_vn = MyCompiler::splitLine(face, "/");
@@ -346,3 +362,152 @@ void Model::drawOutline(Shader& effect3d, Camera& camera, glm::vec3 color, float
 	glEnable(GL_DEPTH_TEST);
 }
 
+std::vector<Model> Model::load_glTF(const char* file, const char* binFile)
+{
+	std::vector<Model> models;
+	JSON::Value value = JSON::compile(file);
+
+	//load materials
+	std::vector<Material> materials = loadMaterials(value);
+
+	//open bin
+	std::ifstream bin;
+	bin.open(binFile, std::ios::in | std::ios::binary);
+	if (!bin.is_open())
+		std::cout << "couldn't open bin:" << binFile << std::endl;
+
+
+	//for each mesh
+	JSON::Item& meshes = value["meshes"];
+	for (int i = 0; i < meshes.values.size(); i++)
+	{
+		JSON::Value& mesh = meshes.values[i];
+		std::string name = mesh["name"].values[0].value;
+
+		//extract accessors
+		JSON::Value& primitives = mesh["primitives"].values[0];
+		JSON::Value& attributes = primitives["attributes"].values[0];
+		int positionAccessor = std::stoi(attributes["POSITION"].values[0].value);
+		int normalAccessor = std::stoi(attributes["NORMAL"].values[0].value);
+		int texCoordAccessor = std::stoi(attributes["TEXCOORD_0"].values[0].value);
+		int indicesAccessor = std::stoi(primitives["indices"].values[0].value);
+		int materialID = std::stoi(primitives["material"].values[0].value);
+
+		//get texture id
+		GLuint textureId = materials[materialID].textureId;
+
+		//attributes 
+		std::vector<glm::vec3> points = readAccessor<glm::vec3>(value, bin, positionAccessor);
+		std::vector<glm::vec3> normals = readAccessor<glm::vec3>(value, bin, normalAccessor);
+		std::vector<glm::vec2> texCoords = readAccessor<glm::vec2>(value, bin, texCoordAccessor);
+		std::vector<uint16_t> indices = readAccessor<uint16_t>(value, bin, indicesAccessor);
+
+		//create mesh
+		models.push_back(Model(name, textureId, points, normals, texCoords, indices));
+	}
+
+	//close bin
+	bin.close();
+
+	transformModels(value, models);
+	return models;
+}
+
+template<typename T>
+std::vector<T> Model::readAccessor(JSON::Value& value, std::ifstream& bin, int accessorId)
+{
+	//read accessor
+	JSON::Item& accessors = value["accessors"];
+	JSON::Value& accessor = accessors.values[accessorId];
+	int count = std::stoi(accessor["count"].values[0].value);
+	int bufferviewId = std::stoi(accessor["bufferView"].values[0].value);
+
+	//read bufferview
+	JSON::Item& bufferViews = value["bufferViews"];
+	JSON::Value& bufferView = bufferViews.values[bufferviewId];
+	int buffer = std::stoi(bufferView["buffer"].values[0].value);
+	int byteOffset = std::stoi(bufferView["byteOffset"].values[0].value);
+
+	//read from buffer
+	std::vector<T> array(count);
+	size_t length = sizeof(T) * count;
+	bin.seekg(byteOffset);
+	bin.read((char*)array.data(), length);
+	return array;
+
+}
+
+void Model::transformModels(JSON::Value& value, std::vector<Model>& models)
+{
+	JSON::Item& nodes = value["nodes"];
+	for (int i = 0; i < nodes.values.size(); i++)
+	{
+		JSON::Value& node = nodes.values[i];
+		int meshId = std::stoi(node["mesh"].values[0].value);
+		if (meshId >= models.size())
+			continue;
+
+		//translation
+		JSON::Item translation;
+		if (node.getItem("translation", translation))
+		{
+			float x = std::stof(translation.values[0].value);
+			float y = std::stof(translation.values[1].value);
+			float z = std::stof(translation.values[2].value);
+			models[meshId].center = glm::vec3(x, y, z);
+		}
+
+		//rotation
+		JSON::Item rotation;
+		if (node.getItem("rotation", rotation))
+		{
+			float i = std::stof(rotation.values[0].value);
+			float j = std::stof(rotation.values[1].value);
+			float k = std::stof(rotation.values[2].value);
+			float w = std::stof(rotation.values[3].value);
+			models[meshId].rotation = Quaternion(w, i, j, k);
+		}
+
+		//scale
+		JSON::Item scale;
+		if (node.getItem("scale", scale))
+		{
+			float x = std::abs(std::stof(scale.values[0].value));
+			float y = std::abs(std::stof(scale.values[1].value));
+			float z = std::abs(std::stof(scale.values[2].value));
+			models[meshId].scale = glm::vec3(x, y, z);
+		}
+	}
+	
+}
+
+std::vector<Material> Model::loadMaterials(JSON::Value& value)
+{
+	 std::vector<Material> materialList;
+	 JSON::Item& materials = value["materials"];
+	 for (int i = 0; i < materials.values.size(); i++)
+	 {
+		 JSON::Value& material = materials.values[i];
+		 Material mat;
+		 mat.name = material["name"].values[0].value;
+
+		 //find texture name
+		 JSON::Value pbrMetallicRoughness = material["pbrMetallicRoughness"].values[0];
+		 JSON::Item baseColorTexture;
+		 if (pbrMetallicRoughness.getItem("baseColorTexture", baseColorTexture))
+		 {
+			 int textureIndex = std::stoi(baseColorTexture.values[0]["index"].values[0].value);
+			 int imageIndex = std::stoi(value["textures"].values[textureIndex]["source"].values[0].value);
+			 std::string uri = value["images"].values[imageIndex]["uri"].values[0].value;
+			 size_t start = uri.find('\"', 0) + 1;
+			 size_t end = uri.find('\"', start);
+			 uri = uri.substr(start, end - start);
+			 mat.textureName = "Textures/" + uri;
+		 }
+		 else
+			 mat.textureName = "Textures/blank.png";
+		 mat.textureId = Mesh::loadTexture(mat.textureName.c_str());
+		 materialList.push_back(mat);
+	 }
+	 return materialList;
+}

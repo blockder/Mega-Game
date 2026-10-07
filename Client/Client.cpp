@@ -16,7 +16,7 @@
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
-const bool fullScreen = false;
+const bool fullScreen = true;
 const float masterVolume = 0.5;
 
 
@@ -89,7 +89,7 @@ int main()
 	session.mode = 1;
 	session.user = Profile("allon", "base4", "lazerGun", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
-	session.mapId = 2;
+	session.mapId = 3;
 
 	//create game
 	Game game = Game(window, client, screenWidth, screenHeight, session);

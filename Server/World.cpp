@@ -3,6 +3,8 @@
 std::unordered_map<int, Packet::MapInfo> World::mapList = {
 	{1, Packet::MapInfo("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
 	{2, Packet::MapInfo("Models/map2.obj", "Models/transform_map2.json", "Models/map2.mtl", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+	{3, Packet::MapInfo("Models/map2.gltf", "Models/map2.bin", "nothing", glm::vec3(28, 9.5, 75), glm::vec3(-28, 9.5, -75))},
+	{4, Packet::MapInfo("Models/map1.gltf", "Models/map1.bin", "nothing", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
 };
 
 World::World(float chunkSize, Network::Server* server, int mapId)
@@ -111,7 +113,8 @@ void World::loadMap()
 }
 void World::loadMap(const char* modelfile, const char* transformFile)
 {
-	this->collisionMap = Mesh::loadMeshes(modelfile, transformFile);
+	//this->collisionMap = Mesh::loadMeshes(modelfile, transformFile);
+	this->collisionMap = Mesh::load_glTF(modelfile, transformFile);
 
 	//load grid
 	for (int i = 0; i < collisionMap.size(); i++)
