@@ -18,6 +18,6 @@ public:
 	Spring(float k, float restLength, float damping);
 
 	float applyForce(RigidBody* r1, RigidBody* r2);
-	float applyDamping(RigidBody* r1, RigidBody* r2, float time);
+	float applyDamping(RigidBody* r1, RigidBody* r2, float time, glm::vec3 direction);
 
 };

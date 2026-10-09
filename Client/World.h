@@ -19,7 +19,7 @@ class World
 public:
 	//collections
 	std::vector<Model> map;
-	std::vector<Model> collisionMap;
+	std::vector<Hitbox> collisionMap;
 	std::vector<Tank> players;
 	std::unordered_map<int, Model> landmines;
 
@@ -47,7 +47,7 @@ public:
 	std::unique_ptr<Gun> getGun(std::string topname);
 	void updateFlags();
 	bool hitMap(glm::vec3 loc, glm::vec3 ray, float maxDistance, glm::vec3& hit);
-	bool scanMap(glm::vec3 loc, int chunkRadius, glm::vec3& hit, glm::vec3& normal);
+	bool scanMap(glm::vec3 loc, float radius, glm::vec3& hit, glm::vec3& normal);
 	
 
 	CubeMap skybox;

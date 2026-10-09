@@ -73,7 +73,7 @@ void DeathAnimation::deathProgression(Network::Client& client, UI& menu, bool ma
 		output.addSimple(tank->id);
 		output.add("health");
 		output.addSimple(tank->health);
-		client.addUpdate(output);
+		client.addEvent(output, false);
 	}
 }
 

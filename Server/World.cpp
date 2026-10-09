@@ -190,7 +190,7 @@ void World::damagePlayer(int shooterId, int playerId, float damage)
 	output.addSimple(playerId);
 	output.add("health");
 	output.addSimple(player.health);
-	server->addUpdate(output, -1, Network::ALL);
+	server->addEvent(output, -1, Network::ALL, false);
 
 }
 

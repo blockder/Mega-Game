@@ -37,7 +37,7 @@ void Wheel::rayCast(World& world)
 
 	//sphere cast
 	else
-		foundGround = world.scanMap(spring.p1, 1, hit, floorNormal);
+		foundGround = world.scanMap(spring.p1, spring.restLength, hit, floorNormal);
 	
 	if (!foundGround)
 	{
@@ -67,7 +67,7 @@ void Wheel::applyForce(RigidBody& physics, float time)
 
 	
 	//spring damping force
-	spring.applyDamping(&physics, nullptr, time);
+	spring.applyDamping(&physics, nullptr, time, rotation.rotate(glm::vec3(0, 1,0)));
 
 	//directions
 	glm::vec3 up = floorNormal;

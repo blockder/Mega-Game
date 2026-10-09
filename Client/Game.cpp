@@ -173,6 +173,13 @@ void Game::frameTick(float time)
 	player.movement(*this, time);
 	player.setCenter(player.physics.center);
 
+	if (glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS)
+	{
+		player.setCenter(player.physics.center + glm::vec3(0, 5, 0));
+		player.physics.velocity = glm::vec3(0);
+		player.physics.angularVelocity = glm::vec3(0);
+		player.setRotation(Quaternion());
+	}
 
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
@@ -399,6 +406,18 @@ void Game::handleEvents(Message& events)
 							
 				}
 			}
+			if (header == "health")
+			{
+				float health = event.readSimple<float>();
+				Tank& player = world.getPlayer(playerId);
+				player.health = health;
+				if (player.health == player.base.maxHealth)
+				{
+					player.deathAnimation.respawn();
+				}
+				
+				client->returnACK(messageId);
+			}
 		} 
 		if (header == "flag")
 		{
@@ -477,16 +496,6 @@ void Game::handleUpdates(Message& updates)
 				player.physics.velocity = bodyState.velocity;
 				player.physics.angularVelocity = bodyState.angularVelocity;
 			}
-			if (header == "health")
-			{
-				float health = update.readSimple<float>();
-				Tank& player = world.getPlayer(id);
-				player.health = health;
-				if (player.health == player.base.maxHealth)
-					player.deathAnimation.respawn();
-				
-
-			}
 			continue;
 		}
 		if (header == "add coins")
@@ -522,7 +531,7 @@ void Game::handleUpdates(Message& updates)
 			glm::vec3 landminePos = world.landmines[bombId].center;
 
 			//apply knockback to player
-			otherPlayer.physics.applyImpulse(glm::vec3(0, 8, 0), landminePos);
+			otherPlayer.physics.applyImpulse(glm::vec3(0, 13, 0), landminePos);
 
 			//play sound
 			otherPlayer.deathAnimation.explosionSound.setPos(otherPlayer.physics.center);

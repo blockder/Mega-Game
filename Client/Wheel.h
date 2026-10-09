@@ -16,6 +16,7 @@ public:
 	float sideFriction;
 	float power;
 	glm::vec3 suspensionDirection;
+	glm::vec3 pRel;
 
 	Hitbox shit;
 
@@ -28,7 +29,6 @@ public:
 	
 	void applyForce(RigidBody& physics, float time);
 private:
-	glm::vec3 pRel;
 	float us = 1.0;
 	glm::vec3 floorNormal;
 };

@@ -42,7 +42,7 @@ public:
 	static GLuint loadTexture(const char* file);
 	float getRadious();
 	bool touchRay(glm::vec3 loc, glm::vec3 ray, glm::vec3& hit);
-	bool touchRay(glm::vec3 loc, float maxDistance, glm::vec3& hit, glm::vec3& normal);
+	
 
 protected:
 	void loadVBO();

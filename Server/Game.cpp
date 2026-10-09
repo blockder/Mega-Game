@@ -72,8 +72,14 @@ void Game::handleEvents(Message& events, int client)
 		int messageId = event.readSimple<int>();
 
 		std::string header = event.read();
+		if (header == "ACK")
+		{
+			int ackId = event.readSimple<int>();
+			server->unPinMessage(ackId);
+		}
 		if (header == "player")
 		{
+			int playerId = event.readSimple<int>();
 			header = event.read();
 			if (header == "new player")
 			{
@@ -142,6 +148,21 @@ void Game::handleEvents(Message& events, int client)
 				output.addSimple(id);
 				output.add("disconnect");
 				server->addEvent(output, client, Network::ALL, false);
+			}
+			if (header == "health")
+			{
+				float health = event.readSimple<float>();
+				Player& player = world.getPlayer(playerId);
+
+				//update player health
+				player.health = health;
+
+				//send update to everyone
+				Message output("player");
+				output.addSimple(playerId);
+				output.add("health");
+				output.addSimple(health);
+				server->addEvent(output, player.client, Network::ALL, true);
 			}
 			continue;
 		}
@@ -244,21 +265,6 @@ void Game::handleUpdates(Message& updates, int client)
 				player.velocity = bodyState.velocity;
 				player.angularVelocity = bodyState.angularVelocity;
 
-			}
-			if (header == "health")
-			{
-				float health = update.readSimple<float>();
-				Player& player = world.getPlayer(id);
-
-				//update player health
-				player.health = health;
-
-				//send update to everyone
-				Message output("player");
-				output.addSimple(id);
-				output.add("health");
-				output.addSimple(health);
-				server->addUpdate(output, player.client, Network::ALL);
 			}
 		}
 		if (header == "create landmine")

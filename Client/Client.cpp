@@ -16,7 +16,7 @@
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
-const bool fullScreen = true;
+const bool fullScreen = false;
 const float masterVolume = 0.5;
 
 
@@ -81,8 +81,8 @@ int main()
 
 
 	//connect to server
-	//client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
-	client.Connect("127.0.0.1:5555", 1);
+	client.Connect("gifts-originally.gl.at.ply.gg:9041", 1);
+	//client.Connect("127.0.0.1:5555", 1);
 
 	//create session
 	Session session;

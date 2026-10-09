@@ -92,6 +92,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 			if (header == "new player pool")
 			{
 				std::string playername = event.read();
+				std::cout << playername << " has joined the lobby" << std::endl;
 
 				//add new player
 				PlayerSlot player(client, playername);
@@ -215,7 +216,7 @@ void Lobby::chooseTeams(std::vector<Message> megaMessages, int client)
 	if(playerPool.size() == 0 && blueTeam.size() + redTeam.size() > 0)
 	{
 		chooseTeam = false;
-		int mapId = std::rand() % 2 + 1;
+		int mapId = 3;
 		std::cout << "start game" << std::endl;
 		Message startGame("start game");
 		startGame.addSimple(mapId);

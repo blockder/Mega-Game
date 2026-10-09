@@ -55,6 +55,7 @@ public:
 	static void applyCollision();
 	static bool inside(RigidBody& r1, RigidBody& r2, float u = 0.5);
 	static bool inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, bool generateContact, float u = 0.5, float c = 0);
+	static bool insideSphere(RigidBody* r, Hitbox& hitbox, glm::vec3 center, float radius, Contact* contact);
 
 private:
 

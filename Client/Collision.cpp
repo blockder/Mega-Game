@@ -63,6 +63,43 @@ bool Collision::inside(RigidBody* r1, Mesh& mesh1, RigidBody* r2, Mesh& mesh2, b
 
 	return true;
 }
+bool Collision::insideSphere(RigidBody* r, Hitbox& hitbox, glm::vec3 center, float radius, Contact* contact)
+{
+	//early cheack
+	float hitboxRadius = hitbox.getRadious();
+	float distance = glm::distance(hitbox.center, center);
+	if (distance > hitboxRadius + radius)
+		return false;
+
+	//check distance from each side of hitbox
+	glm::vec3 totalSide = glm::vec3(0);
+	for (int i = 0; i < hitbox.vertices.size() / 3; i+=2)
+	{
+		glm::vec3 p = hitbox.worldSpace(hitbox.vertices[i * 3].pos);
+		glm::vec3 normal = hitbox.getNormal(i * 3);
+
+		float distance = Math::planeDistance(p, normal, center);
+		if (distance > 0)
+		{
+			totalSide += normal * distance;
+		}
+	}
+
+	
+	//find point and poenetration
+	float penetration = radius - glm::length(totalSide);
+	glm::vec3 point = center - totalSide;
+
+	//another check
+	if (penetration < 0)
+		return false;
+
+	//at this point there is contact
+	if(contact)
+		*contact = Contact(r, nullptr, glm::normalize(totalSide), penetration, point, 0, 0);
+	return true;
+	
+}
 bool Collision::inside(RigidBody& r1, RigidBody& r2, float u)
 {
 	bool collide = false;

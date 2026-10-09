@@ -12,6 +12,7 @@
 #include"Minigun.h"
 #include"FlameGun.h"
 #include"Camera.h"
+#include"Collision.h"
 
 std::unordered_map<int, Packet::MapInfo> World::mapList = {
 	{1, Packet::MapInfo("Models/map1.obj", "Models/transform_map1.json", "Models/map1.mtl", glm::vec3(0, 0, 120), glm::vec3(0, 0, -120))},
@@ -52,6 +53,10 @@ void World::drawMap(Shader& render3d, Shader& cubemap, Camera& camera)
 	{
 		model.draw(render3d, camera);
 	}
+	/*for (Hitbox& hitbox : collisionMap)
+	{
+		hitbox.draw(render3d, camera);
+	}*/
 
 	//draw landmines
 	for (std::pair<const int, Model>& landmine : landmines)
@@ -74,9 +79,16 @@ void World::loadMap()
 }
 void World::loadMap(const char* collisionMapFile, const char* transform, const char* materials)
 {
+	//load map
+	//this->map = Model::loadModels(collisionMapFile, transform, materials);
+	this->map = Model::load_glTF(collisionMapFile, transform);
+
+
 	//load collision map
-	//this->collisionMap = Model::loadModels(collisionMapFile, transform, materials);
-	this->collisionMap = Model::load_glTF(collisionMapFile, transform);
+	for (Model& model : map)
+	{
+		this->collisionMap.push_back(model);
+	}
 
 	//load grid
 	for (int i = 0; i < collisionMap.size(); i++)
@@ -85,10 +97,7 @@ void World::loadMap(const char* collisionMapFile, const char* transform, const c
 		chunks.insert(boundingBox, i);
 	}
 
-	//load map
-	this->map = collisionMap;
 	addFlagBases();
-
 
 	//skybox
 	skybox = CubeMap(glm::vec3(0), 10, "Textures/skybox/right.png", "Textures/skybox/left.png", "Textures/skybox/top.png",
@@ -246,27 +255,27 @@ void World::loadBases(float yoffset)
 	Transform tb1(glm::vec3(0, -0.3 + yoffset, 0), Quaternion());
 	Hitbox base1(tb1.position, 0.9, 0.33, 1.9, "Textures/blank.png");
 	base1.opacity = 0.5;
-	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(200, 0.35, 60)));
+	bases.push_back(TankBase(Collider(base1, tb1), getModel("base1"), 5, 100, 10, 17, Spring(300, 0.35, 40)));
 
 	Transform tb2(glm::vec3(0, -0.37 + yoffset, 0), Quaternion());
 	Hitbox base2(tb2.position, 1, 0.35, 2.1, "Textures/blank.png");
 	base2.opacity = 0.5;
-	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(400, 0.5, 100)));
+	bases.push_back(TankBase(Collider(base2, tb2), getModel("base2"), 8, 100, 8, 30, Spring(500, 0.5, 50)));
 
 	Transform tb3(glm::vec3(0, -0.46 + yoffset, 0), Quaternion());
 	Hitbox base3(tb3.position, 1.3, 0.43, 2.6, "Textures/blank.png");
 	base3.opacity = 0.5;
-	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(400, 0.6, 150)));
+	bases.push_back(TankBase(Collider(base3, tb3), getModel("base3"), 10, 70, 8, 50, Spring(600, 0.6, 50)));
 
 	Transform tb4(glm::vec3(0, -0.5 + yoffset, 0), Quaternion());
 	Hitbox base4(tb4.position, 1.1, 0.4, 2.0, "Textures/blank.png");
 	base4.opacity = 0.5;
-	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(300, 0.6, 150)));
+	bases.push_back(TankBase(Collider(base4, tb4), getModel("base4"), 10, 100, 8, 30, Spring(500, 0.6, 50)));
 
 	Transform tb5(glm::vec3(0, -0.43 + yoffset, 0), Quaternion());
 	Hitbox base5(tb5.position, 1.3, 0.4, 2.7, "Textures/blank.png");
 	base5.opacity = 0.5;
-	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 70, 5, 70, Spring(600, 0.6, 200)));
+	bases.push_back(TankBase(Collider(base5, tb5), getModel("base5"), 15, 70, 5, 70, Spring(600, 0.6, 80)));
 }
 
 void World::updateFlags()
@@ -321,9 +330,10 @@ bool World::hitMap(glm::vec3 loc, glm::vec3 ray, float maxDistance, glm::vec3& h
 	return hitMap;
 }
 
-bool World::scanMap(glm::vec3 loc, int chunkRadius, glm::vec3& hit, glm::vec3& normal)
+bool World::scanMap(glm::vec3 loc, float radius, glm::vec3& hit, glm::vec3& normal)
 {
 	// get all chunks to be checked
+	int chunkRadius = int(radius / chunks.chunkSize) + 1;
 	std::vector<glm::vec3> chunkList = Math::chunkSphere(loc, chunkRadius, chunks.chunkSize);
 	float minDistance = chunkRadius * chunks.chunkSize;
 	bool hitMap = false;
@@ -337,17 +347,17 @@ bool World::scanMap(glm::vec3 loc, int chunkRadius, glm::vec3& hit, glm::vec3& n
 		//for each mesh in chunk
 		for (int i = 0; i < blocks.size(); i++)
 		{
-			Mesh& block = collisionMap[blocks[i]];
-			glm::vec3 possibleHit, possibleNormal;
-			if (block.touchRay(loc, minDistance, possibleHit, possibleNormal))
+			Hitbox& block = collisionMap[blocks[i]];
+			Contact contact;
+			if (Collision::insideSphere(nullptr, block, loc, radius, &contact))
 			{
-				float distance = glm::distance(loc, possibleHit);
-				bool groundNormal = glm::dot(glm::vec3(0, 1, 0), possibleNormal) > 0.5f;
+				float distance = radius - contact.penetration;
+				bool groundNormal = glm::dot(glm::vec3(0, 1, 0), contact.normal) > 0.5f;
 				if (distance < minDistance && groundNormal)
 				{
 					minDistance = distance;
-					hit = possibleHit;
-					normal = possibleNormal;
+					hit = contact.relBody;
+					normal = contact.normal;
 					hitMap = true;
 				}
 			}

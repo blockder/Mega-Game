@@ -58,11 +58,11 @@ void Tank::draw(Shader& render3d, Camera& camera)
 		//base.collider.hitbox.draw(render3d, camera);
 		//gun->collider.hitbox.draw(render3d, camera);
 
-		for (Wheel& wheel : base.wheels)
+		/*for (Wheel& wheel : base.wheels)
 		{
-			//if (wheel.onGround)
-			//wheel.shit.draw(render3d, camera);
-		}
+			if (wheel.onGround)
+			wheel.shit.draw(render3d, camera);
+		}*/
 
 	}
 }
@@ -109,6 +109,12 @@ void Tank::movement(Game& game, float time)
 	if (glfwGetKey(game.window, GLFW_KEY_K) == GLFW_PRESS && !game.menu.chat.writeMode)
 	{
 		health = 0;
+
+		Message msg("player");
+		msg.addSimple(game.world.myId);
+		msg.add("health");
+		msg.addSimple(health);
+		game.client->addEvent(msg, false);
 	}
 	
 }
@@ -123,6 +129,7 @@ void Tank::sendTank(Network::Client& client)
 
 	//make message
 	Message output("player");
+	output.addSimple(0);
 	output.add("new player");
 	output.addSimple(baseHB);
 	output.addSimple(topHB);
