@@ -6,7 +6,7 @@ Shop::Shop(Game& game)
 {
 	open = false;
 	canPress = true;
-	coins = 100;
+	coins = 0;
 
 	//background
 	background = Square(glm::vec3(0), 0.8, 0.8, "Textures/blank.png");
@@ -72,10 +72,10 @@ void Shop::draw(Shader& render2d, float aspectRatio)
 void Shop::createButtons(Tank& player, UI& menu)
 {
 	//create Items
-	items.push_back(Item( 5, 2));
+	items.push_back(Item( 5, 10, 3));
 	items.push_back(player.gun->getUpgradeItem());
-	items.push_back(Item( 3, 5));
-	items.push_back(Item( 5, 2));
+	items.push_back(Item( 3, 5, 5));
+	items.push_back(Item( 5, 5, 0));
 	Item* maxHPP = &items[0];
 	Item* gunIP = &items[1]; 
 	Item* speedIP = &items[2];
@@ -101,7 +101,7 @@ void Shop::createButtons(Tank& player, UI& menu)
 	gunUpgrade->square.setTexture(Mesh::loadTexture("Textures/cannon_icon.png"));
 	std::unique_ptr<Button> speedButton = std::make_unique<Button>(Square(glm::vec3(0.5, 0, 0), 0.1, 0.1, "Textures/boots_icon.png"),
 		[&player, speedIP]() {
-			player.base.speed += 10 * speedIP->level * speedIP->level;
+			player.base.speed += 10 * speedIP->level;
 			
 		});
 	std::unique_ptr<Button> landmine = std::make_unique<Button>(Square(glm::vec3(0, 0.3, 0), 0.1, 0.1, "Textures/bomb_icon.png"), 

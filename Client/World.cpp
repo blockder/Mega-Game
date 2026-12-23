@@ -235,7 +235,6 @@ void World::loadGuns(float yoffset, float aspectRatio)
 	Hitbox sniperH(sniperT.position, 0.8, 0.25, 0.7, "Textures/blank.png");
 	sniperH.opacity = 0.5;
 	Sniper sniper(Collider(sniperH, sniperT), getModel("sniperGun"), getModel("muzzle"), 2, 5, 60, 100);
-	sniper.setCrossHair(aspectRatio);
 	guns.push_back(std::make_unique<Sniper>(sniper));
 
 	Transform minigunT(glm::vec3(0, 0.22 + yoffset, 0), Quaternion());

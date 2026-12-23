@@ -106,7 +106,7 @@ void Tank::movement(Game& game, float time)
 	setCenter(physics.center);
 	setRotation(physics.rotation);
 
-	if (glfwGetKey(game.window, GLFW_KEY_K) == GLFW_PRESS && !game.menu.chat.writeMode)
+	if (glfwGetKey(game.window, GLFW_KEY_K) == GLFW_PRESS && health > 0 && !game.menu.chat.writeMode )
 	{
 		health = 0;
 

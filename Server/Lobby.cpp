@@ -87,7 +87,7 @@ void Lobby::pre_game(std::vector<Message> megaMessages, int client)
 			if (header == "ACK")
 			{
 				int ackId = event.readSimple<int>();
-				server->unPinMessage(ackId);
+				server->unPinMessage(ackId, client);
 			}
 			if (header == "new player pool")
 			{

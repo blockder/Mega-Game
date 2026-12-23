@@ -34,11 +34,13 @@ namespace Network
 		//send and recieve
 		void sendEvents(bool Ordered);
 		void sendUpdates();
-		void sendPinnedMessages();
 		bool getRequest(Message& message, int& client);
-		void sendACK(int client, int messageId);
 
-		void unPinMessage(int messageId);
+		//ack
+		void sendPinnedMessages();
+		void unPinMessage(int messageId, int reciver);
+		void sendACK(int client, int messageId);
+		bool isProcessed(int messageId);
 
 		//add message
 		void addEvent(Message& message, int client, Target target, bool pin);
@@ -53,13 +55,15 @@ namespace Network
 
 		//ACK
 		std::vector<MessageTo> ACK;
+		std::vector<int> processedMessages;
 		int nextID;
 		int msgPriority;
 		int resendTimer;
+		const size_t processedCapacity = 20;
 		void giveId(MessageTo& message, bool pin);
 
 		//message queues
-		size_t maxMessageSize = 1000;
+		const uint32_t maxMessageSize = 1000;
 		std::vector<MessageTo> events;
 		std::vector<MessageTo> updates;
 

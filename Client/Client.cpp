@@ -16,7 +16,7 @@
 GLFWwindow* window;
 int screenWidth = 800;
 int screenHeight = 800;
-const bool fullScreen = false;
+const bool fullScreen = true;
 const float masterVolume = 0.5;
 
 
@@ -68,7 +68,20 @@ int main()
 	//initialize openAL
 	ALCdevice* device = alcOpenDevice(nullptr);
 	if (!device)
-		std::cout << "didn't find device" << std::endl;
+	{
+		ALCenum error = alcGetError(nullptr);
+
+		std::cerr << "OpenAL device initialization failed."
+			<< " Error code: 0x"
+			<< std::hex << error << std::dec << '\n';
+
+		const ALCchar* name =
+			alcGetString(nullptr, ALC_DEFAULT_DEVICE_SPECIFIER);
+
+		std::cerr << "Default device: "
+			<< (name ? name : "(none)") << '\n';
+
+	}
 
 	//create context
 	ALCcontext* context = alcCreateContext(device, NULL);
@@ -87,7 +100,7 @@ int main()
 	//create session
 	Session session;
 	session.mode = 1;
-	session.user = Profile("allon", "base4", "lazerGun", glm::vec3(0.0, 0.185, 0.0));
+	session.user = Profile("allon", "base4", "sniperGun", glm::vec3(0.0, 0.185, 0.0));
 	session.team = Packet::Team::red;
 	session.mapId = 3;
 

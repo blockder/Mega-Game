@@ -41,6 +41,7 @@ void Game::gameTick()
 
 	server->sendEvents(false);
 	server->sendUpdates();
+	server->sendPinnedMessages();
 }
 
 void Game::listen()
@@ -70,12 +71,13 @@ void Game::handleEvents(Message& events, int client)
 	{
 		Message event = events.readMessage();
 		int messageId = event.readSimple<int>();
+		
 
 		std::string header = event.read();
 		if (header == "ACK")
 		{
 			int ackId = event.readSimple<int>();
-			server->unPinMessage(ackId);
+			server->unPinMessage(ackId, client);
 		}
 		if (header == "player")
 		{

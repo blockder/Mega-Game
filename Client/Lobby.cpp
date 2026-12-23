@@ -73,6 +73,7 @@ void Lobby::update(float time)
 	Input::scroll = 0;
 	Input::character = 0;
 	client->sendEvents();
+	
 }
 
 void Lobby::draw(Shader& render3d, Shader& render2d)

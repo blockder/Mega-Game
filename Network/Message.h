@@ -12,13 +12,13 @@ class Message
 {
 public:
 	std::vector<char> buffer;
-	size_t length;
+	uint32_t length;
 
 	Message();
 	Message(string header);
 	Message(const vector<char>& buffer);
 
-	//add
+	//add back
 	template<typename T>
 	void addSimple(T msg);
 	template<typename T>
@@ -43,35 +43,23 @@ public:
 	Message readMessage();
 private:
 };
-
 template<typename T>
 inline void Message::addSimple(T msg)
 {
 	//coppies raw bytes into buffer
-	char* bytes = (char*) & msg;
+	char* bytes = (char*)&msg;
 	buffer.insert(buffer.end(), bytes, bytes + sizeof(T));
 
 	//update size
 	length += sizeof(T);
 }
 template<typename T>
-inline void Message::addSimpleFront(T msg)
-{
-	//coppies raw bytes into buffer
-	char* bytes = (char*) & msg;
-	buffer.insert(buffer.begin(), bytes, bytes + sizeof(T));
-
-	//update size
-	length += sizeof(T);
-}
-
-template<typename T>
 inline void Message::add(std::vector<T>& vector)
 {
-	size_t vecSize = vector.size() * sizeof(T);
-	
+	uint32_t vecSize = vector.size() * sizeof(T);
+
 	//add message size
-	addSimple<size_t>(vecSize);
+	addSimple<uint32_t>(vecSize);
 
 	//coppies raw bytes into buffer
 	char* bytes = (char*)vector.data();
@@ -80,12 +68,20 @@ inline void Message::add(std::vector<T>& vector)
 	//update size
 	length += vecSize;
 }
+template<typename T>
+inline void Message::addSimpleFront(T msg)
+{
+	//coppies raw bytes into buffer
+	char* bytes = (char*)&msg;
+	buffer.insert(buffer.begin(), bytes, bytes + sizeof(T));
 
-
+	//update size
+	length += sizeof(T);
+}
 template<typename T>
 inline T Message::readSimple()
 {
-	T body; 
+	T body;
 	std::memcpy(&body, buffer.data(), sizeof(T));
 
 	//delete part we coppied
@@ -93,7 +89,6 @@ inline T Message::readSimple()
 	length -= sizeof(T);
 	return body;
 }
-
 template<typename T>
 inline std::vector<T> Message::readVector()
 {
@@ -104,7 +99,7 @@ inline std::vector<T> Message::readVector()
 		std::cout << "try to read vector from empty message" << std::endl;
 
 	//get vector size
-	size_t vecSize = readSimple<size_t>();
+	uint32_t vecSize = readSimple<uint32_t>();
 	if (length < vecSize)
 		std::cout << "try to read vector from empty message" << std::endl;
 
@@ -121,7 +116,6 @@ inline std::vector<T> Message::readVector()
 	return result;
 
 }
-
 struct MessageTo
 {
 	int id;

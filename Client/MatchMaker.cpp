@@ -60,11 +60,11 @@ void MatchMaker::createButtons()
 void MatchMaker::addPlayerPool(int playerId, std::string playername)
 {
 	//check if player exist
-	for (std::unique_ptr<Button>& player : buttons)
+	/*for (std::unique_ptr<Button>& player : buttons)
 	{
 		if (player->id == playerId)
 			return;
-	}
+	}*/
 	
 	float y = 0.6f - int(playerPool.buttons.size()) * 0.15f ;
 	
@@ -140,6 +140,9 @@ void MatchMaker::handleEvent(Message events)
 	{
 		Message event = events.readMessage();
 		int messageId = event.readSimple<int>();
+		lobby->client->returnACK(messageId);
+		if (lobby->client->isProcessed(messageId))
+			continue;
 
 		std::string header = event.read();
 		if (header == "add player pool")
@@ -147,7 +150,6 @@ void MatchMaker::handleEvent(Message events)
 			int playerId = event.readSimple<int>();
 			std::string playername = event.read();
 			addPlayerPool(playerId, playername);
-			lobby->client->returnACK(messageId);
 		}
 		if (header == "my id")
 		{

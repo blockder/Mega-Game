@@ -72,6 +72,8 @@ void Minigun::fire(Game& game)
 		ammo = maxAmmo;
 		game.menu.ammoBar.setProgress(0);
 	}
+	if (game.menu.chat.writeMode)
+		return;
 
 	//check if space is held
 	if (glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE)
@@ -139,7 +141,7 @@ void Minigun::muzzleFlash_animation(float tickRatio)
 
 Item Minigun::getUpgradeItem()
 {
-	return Item( 5 ,5);
+	return Item( 5 ,5, 1);
 }
 Button Minigun::getUpgradeButton(Item* item)
 {

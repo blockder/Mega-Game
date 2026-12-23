@@ -23,7 +23,7 @@ Message::Message(const vector<char>& buffer) : Message()
 void Message::add(string string)
 {
 	//add message size
-	addSimple<size_t>(string.size());
+	addSimple<uint32_t>(string.size());
 
 	//inserts string into buffer as raw bytes
 	buffer.insert(buffer.end(), string.begin(), string.end());
@@ -31,13 +31,15 @@ void Message::add(string string)
 	//update size
 	length += string.length();
 }
+
+
 void Message::addFront(string string)
 {
 	//inserts string into buffer as raw bytes
 	buffer.insert(buffer.begin(), string.begin(), string.end());
 
 	//add message size
-	addSimpleFront<size_t>(string.size());
+	addSimpleFront<uint32_t>(string.size());
 
 	//update size
 	length += string.length();
@@ -46,7 +48,7 @@ void Message::addFront(string string)
 void Message::addMessage(Message& other)
 {
 	//add other message size
-	addSimple<size_t>(other.length);
+	addSimple<uint32_t>(other.length);
 
 	//add buffer
 	buffer.insert(buffer.end(), other.buffer.begin(), other.buffer.end());
@@ -67,14 +69,15 @@ void Message::silentAdd(Message& other)
 
 
 
+
 string Message::read()
 {
 	//check if messgage is big enough
-	if (length < sizeof(size_t))
+	if (length < sizeof(uint32_t))
 		std::cout << "try to read string from empty message" << std::endl;
 
 	//get string size
-	size_t msgSize = readSimple<size_t>();
+	uint32_t msgSize = readSimple<uint32_t>();
 	if (length < msgSize)
 		std::cout << "try to read string from empty message" << std::endl;
 

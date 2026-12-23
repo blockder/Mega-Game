@@ -88,6 +88,29 @@ namespace Network
             Message& message = toSend.message;
             message.addFront("event");
             send(message, toSend.client, Ordered);
+
+            /*
+            //debug
+            std::cout << "client: " << toSend.client << std::endl;
+            Message mega = toSend.message;
+            mega.readSimple<int>();
+            mega.read();
+            while (mega.length > 0)
+            {
+                Message message = mega.readMessage();
+                int messageId = message.readSimple<int>();
+                std::string header = message.read();
+                std::cout << header << std::endl;
+
+                if (header == "player")
+                {
+                    int playerId = message.readSimple<int>();
+                    header = message.read();
+                    //std::cout << "player id:" << playerId << std::endl;
+                    std::cout << header << std::endl;
+                }
+            } 
+            std::cout << "*****************" << std::endl; */
         }
 
         //delete queue
@@ -174,11 +197,11 @@ namespace Network
     }
 
 
-    void Server::unPinMessage(int messageId)
+    void Server::unPinMessage(int messageId, int reciver)
     {
         for (int i = 0; i < ACK.size(); i++)
         {
-            if (ACK[i].id == messageId)
+            if (ACK[i].id == messageId && reciver == ACK[i].client)
             {
                 ACK.erase(ACK.begin() + i);
                 return;
@@ -190,6 +213,27 @@ namespace Network
         Message output("ACK");
         output.addSimple(messageId);
         addEvent(output, client, ONE, false);
+    }
+    bool Server::isProcessed(int messageId)
+    {
+        bool processed = false;
+        for (int i = 0; i < processedMessages.size(); i++)
+        {
+            if (processedMessages[i] == messageId)
+                processed = true;
+        }
+
+        //add to processed
+        if (!processed)
+            processedMessages.push_back(messageId);
+
+        //clear processed messages
+        if (processedMessages.size() > processedCapacity)
+        {
+            processedMessages.resize(processedCapacity);
+        }
+
+        return processed;
     }
     void Server::sendPinnedMessages()
     {
@@ -215,19 +259,12 @@ namespace Network
                 i--;
             }
         }
-        //combine into big messages
-
-        std::vector<MessageTo> output = combine(ACK);
-
-        //send all messages
-        for (int i = 0; i < output.size(); i++)
+       
+        //send 
+        for (MessageTo messageTo : ACK)
         {
-            //add title
-            Message& message = output[i].message;
-            message.addFront("event");
-            send(message, output[i].client, false);
-
-            std::cout << "ACK " << i << " resent" << std::endl;
+            std::cout << "add ack" << std::endl;             
+            events.push_back(messageTo);
         }
     }
 
@@ -288,7 +325,7 @@ namespace Network
             //find if mega message already exists for client
             for (int i = 0; i < output.size(); i++)
             {
-                if (output[i].client == message.client && output[i].message.length < maxMessageSize)
+                if (output[i].client == message.client && output[i].message.length + message.message.length < maxMessageSize)
                 {
                     //if exist add to it
                     output[i].message.addMessage(message.message);

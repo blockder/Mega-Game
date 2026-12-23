@@ -37,7 +37,9 @@ namespace Network
 		//ACK
 		void returnACK(int messageId);
 		void sendPinnedMessages();
-		void unpin(int messageId);
+		void unpin(int messageId, int reciever);
+		bool isProcessed(int messageId);
+
 
 	private:
 		//connection
@@ -47,13 +49,15 @@ namespace Network
 		//messages
 		std::vector<MessageTo> updates;
 		std::vector<MessageTo> events;
-		size_t maxMessageSize = 1000;
+		const uint32_t maxMessageSize = 1000;
 		std::vector<Message> combine(std::vector<MessageTo>& messages);
 
 		//ACK
 		int nextID;
 		int resendTimer = 40;
+		const size_t processedCapacity = 20;
 		std::vector<MessageTo> ack;
+		std::vector<int> processedMessages;
 		void giveId(MessageTo& message, bool pin);
 
 		void send(Message& message);

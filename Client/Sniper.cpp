@@ -7,7 +7,6 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	:Gun(collider, gunModel, GunType::sniper, turnAngle)
 {
 	this->muzzleFlash = muzzleFlash;
-	bigCrosshair = Square(glm::vec3(0), 1, 1 , "Textures/big_crosshair.png");
 	this->maxAmmo = maxAmmo;
 	ammo = maxAmmo;
 	leftClickFire = false;
@@ -22,10 +21,6 @@ Sniper::Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnA
 	reload.time = 0;
 	shootDelayTimer = Timer(shootDelay);
 	flashScale = Interpolator(0, 1);
-	ultimateIcon = Square(glm::vec3(0.5, -0.5, 0), 0.1, 0.1, "Textures/button.png");
-	ultimateIcon.color = glm::vec3(5);
-	ultimateBar = Bar(glm::vec2(0.5, -0.6),0.1, 0.01, glm::vec3(0.45, 0.55, 1.00));
-	ultimateBar.setProgress(0);
 	ultimateActive = false;
 	bonusShootDelay = 0;
 
@@ -38,30 +33,18 @@ std::unique_ptr<Gun> Sniper::clone()
 	return std::make_unique<Sniper>(*this);
 }
 
-void Sniper::setCrossHair(float aspectRatio)
-{
-	bigCrosshair.setScale(aspectRatio, 1);
-	bigCrosshair.setUV(glm::vec2(aspectRatio, 1), glm::vec2(-aspectRatio/2 + 0.5, 0));
 
-	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-	glTextureParameteri(bigCrosshair.getTexture(), GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-}
 void Sniper::drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera)
 {
-	//aim mode
-	if (aimMode)
-	{
-		bigCrosshair.draw(render2d, camera.aspectRatio);
-	}
-	else
+	
+	if(!aimMode)
 	{
 		if (flashScale.t < 1)
 		{
 			muzzleFlash.draw(effect3d, camera);
 		}
 	}
-	ultimateIcon.draw(render2d, camera.aspectRatio);
-	ultimateBar.draw(render2d, camera.aspectRatio);
+	
 
 }
 
@@ -102,7 +85,7 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 	//camera movement
 	glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	bool ableToShoot = shootDelayTimer.time == 0 && ammo > 0;
-	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS)
+	if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS && ableToShoot)
 	{
 		camera.active = false;
 
@@ -111,24 +94,18 @@ void Sniper::movement(Tank& tank, GLFWwindow* window, float time, Camera& camera
 		{
 			camPos = Interpolator(camera.location, collider.hitbox.center);
 			camRot = Interpolator(camera.rotation, glm::mat3(model.rotation.getMatrix()));
+			leftClickMov = true;
 		}
-		leftClickMov = true;
 
 		//zoom in
 		if (camPos.t < 1)
 		{
-			if (ableToShoot)
-			{
-				std::vector<float> camEnd = Interpolator::makeArray(collider.hitbox.center);
-				camEnd.insert(camEnd.begin(), 1);
-				camPos.values[1] = camEnd;
-				float step = 1 * time;
-				camera.location = Interpolator::toVec(camPos.interpolate(step));
-				camera.rotation = Interpolator::toMat3(camRot.interpolate(step));
-
-			}
-			else
-				camera.active = true;
+			std::vector<float> camEnd = Interpolator::makeArray(collider.hitbox.center);
+			camEnd.insert(camEnd.begin(), 1);
+			camPos.values[1] = camEnd;
+			float step = 1 * time;
+			camera.location = Interpolator::toVec(camPos.interpolate(step));
+			camera.rotation = Interpolator::toMat3(camRot.interpolate(step));
 		}
 		else
 		{
@@ -192,11 +169,7 @@ void Sniper::fire(Game& game)
 {
 	markPlayers(game.world, reload.time == 0 && shootDelayTimer.time == 0);
 
-	//ultimate load
-	if (ultimateBar.t < 1)
-	{
-		ultimateBar.addProgress(1.0 / 1200);
-	}
+	
 	if (reload.step())
 	{
 		if (reload.time == 0)
@@ -206,15 +179,17 @@ void Sniper::fire(Game& game)
 		}
 		return;
 	}
-	if (ultimateBar.t == 1 && !ultimateActive)
+	if (game.menu.ultimateBar.t == 1 && !ultimateActive)
 	{
-		ultimateIcon.color = glm::vec3(1.0f);
+		game.menu.ultimateIcon.color = glm::vec3(1.0f);
 		if (glfwGetKey(game.window, GLFW_KEY_R) == GLFW_PRESS)
 		{
-			ultimateIcon.color = glm::vec3(5);
+			game.menu.ultimateIcon.color = glm::vec3(5);
 			ultimateActive = true;
 		}
 	}
+	if (game.menu.chat.writeMode || game.menu.shop.open)
+		return;
 	
 	if (shootDelayTimer.step())
 	{
@@ -240,7 +215,7 @@ void Sniper::fire(Game& game)
 	{
 		Damage *= -1;
 		ultimateActive = false;
-		ultimateBar.setProgress(0);
+		game.menu.ultimateBar.setProgress(0);
 	}
 
 	sendBullet(*game.client, game.world.myId, collider.hitbox.center, model.rotation.rotate(glm::vec3(0, 0, -1)), Damage);
@@ -294,13 +269,13 @@ void Sniper::reset(Bar& ammoBar)
 Button Sniper::getUpgradeButton(Item* item)
 {
 	return Button(Square(glm::vec3(0), 0.1, 0.1, "Textures/button.png"), [this, item]() {
-		bonusShootDelay += -2;
-		shootDelay += -2;
+		bonusShootDelay += -4;
+		shootDelay += -4;
 		shootDelayTimer.duration = shootDelay;
 		});
 }
 
 Item Sniper::getUpgradeItem()
 {
-	return Item( 2, 4);
+	return Item( 3, 4, 6);
 }

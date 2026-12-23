@@ -41,6 +41,8 @@ void Lazer::fire(Game& game)
 	{
 		return;
 	}
+	if (game.menu.chat.writeMode)
+		return;
 	
 	if(glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE && !pressSpace)
 		return;
@@ -158,7 +160,7 @@ Button Lazer::getUpgradeButton(Item* item)
 }
 Item Lazer::getUpgradeItem()
 {
-	return Item( 5, 4);
+	return Item( 5, 4, 0);
 }
 
 

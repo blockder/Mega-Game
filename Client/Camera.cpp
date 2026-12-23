@@ -81,7 +81,9 @@ void Camera::move(GLFWwindow* window)
 void Camera::move(Tank& player, World& world)
 {
 	if (!active)
+	{
 		return;
+	}
 
 	//get directions
 	glm::vec3 up(0, 1, 0);
@@ -95,6 +97,7 @@ void Camera::move(Tank& player, World& world)
 	//update location
 	glm::vec3 offset = glm::vec3(0, 1, 0) * 2.5f + localFront * 4.0f;
 	location = center + offset;
+
 
 	//update direction
 	glm::mat3 globalRot = glm::mat3(right, up, localFront);

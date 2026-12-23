@@ -2,9 +2,10 @@
 #include"Shop.h"
 #include"Button.h"
 
-Item::Item(unsigned int maxLevel, int price)
+Item::Item(unsigned int maxLevel, int price, int priceIncrease)
 {
 	this->price = price;
+	this->priceIncrease = priceIncrease;
 	this->maxLevel = maxLevel;
 	level = 0;
 }
@@ -14,7 +15,7 @@ void Item::setButton(Button* button)
 	this->button = button;
 	bar = Bar(button->square.center + glm::vec3(0, -button->square.height - 0.02, 0), button->square.width, 0.02, glm::vec3(1));
 	bar.setProgress(0);
-	priceDisplay = Text("-"+std::to_string(price), button->square.center + glm::vec3(0, -0.08, 0), 0.04, 0);
+	priceDisplay = Text("-"+std::to_string(price), button->square.center + glm::vec3(0, -0.08, 0), 0.04, button->square.width);
 }
 void Item::click(Shop& shop, GLFWwindow* window, int screenWidth, int screenHeight)
 {
@@ -24,7 +25,11 @@ void Item::click(Shop& shop, GLFWwindow* window, int screenWidth, int screenHeig
 	{
 		addLevels(1);
 		shop.addCoins(-price);
-		priceDisplay.changeText("-" + std::to_string(price));
+		setPrice(price + priceIncrease);
+		if (level == maxLevel)
+		{
+			priceDisplay.changeText("maxed out");
+		}
 	}
 	
 
@@ -47,4 +52,10 @@ void Item::addLevels(int levels)
 {
 	level = glm::max(0, int(level) + levels);
 	bar.setProgress(float(level) / maxLevel);
+}
+
+void Item::setPrice(int price)
+{
+	this->price = price;
+	priceDisplay.changeText("-" + std::to_string(price));
 }

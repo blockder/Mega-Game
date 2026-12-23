@@ -11,15 +11,14 @@ class Sniper : public Gun
 	friend class Tank;
 public:
 	Model muzzleFlash;
-	Square bigCrosshair;
 	int maxAmmo;
 	int ammo;
 	bool ultimateActive;
+	bool aimMode;
 
 	Sniper() = default;
 	Sniper(Collider collider, Model gunModel, Model muzzleFlash, float turnAngle, int maxAmmo, int shootDelay, int reloadTime);
 	std::unique_ptr<Gun> clone() override;
-	void setCrossHair(float aspectRatio);
 
 	void drawAnimation(Shader& effect3d, Shader& render2d, Shader& partical, Camera& camera) override;
 	void startAnimation() override;
@@ -35,7 +34,6 @@ private:
 
 	//movement
 	bool leftClickMov;
-	bool aimMode;
 	Interpolator camPos;
 	Interpolator camRot;
 	glm::vec2 crossAngle;
@@ -48,8 +46,6 @@ private:
 	float damage = 10;
 	int shootDelay;
 	int bonusShootDelay;
-	Bar ultimateBar;
-	Square ultimateIcon;
 	bool leftClickFire;
 	void markPlayers(World& world, bool readyToFire) override;
 

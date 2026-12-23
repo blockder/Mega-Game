@@ -118,10 +118,12 @@ namespace Network
         {
             message.addFront("update");
             send(message);
+
         }
 
         //clear updates
         updates.clear();
+
     }
 
     void Client::sendEvents()
@@ -131,6 +133,26 @@ namespace Network
         {
             message.addFront("event");
             send(message);
+
+            /*
+            //debug
+            Message mega = message;
+            mega.read();
+            while (mega.length > 0)
+            {
+                Message message = mega.readMessage();
+                int messageId = message.readSimple<int>();
+                std::string header = message.read();
+                std::cout << header << std::endl;
+
+                if (header == "player")
+                {
+                    int playerId = message.readSimple<int>();
+                    header = message.read();
+                    std::cout << header << std::endl;
+                }
+            }
+            std::cout << "*****************" << std::endl; */
         }
 
         //clear events
@@ -155,6 +177,28 @@ namespace Network
         Message output("ACK");
         output.addSimple(messageId);
         addEvent(output, false);
+
+    }
+    bool Client::isProcessed(int messageId)
+    {
+        bool processed = false;
+        for (int i = 0; i < processedMessages.size(); i++)
+        {
+            if (processedMessages[i] == messageId)
+                processed = true;
+        }
+        
+        //add to processed
+        if (!processed)
+            processedMessages.push_back(messageId);
+
+        //clear processed messages
+        if (processedMessages.size() > processedCapacity)
+        {
+            processedMessages.resize(processedCapacity);
+        }
+
+        return processed;
     }
     void Client::sendPinnedMessages()
     {
@@ -180,30 +224,27 @@ namespace Network
             }
         }
 
-        //combine into big messages
-        std::vector<Message> output = combine(ack);
-
-        //send all messages
-        for (int i = 0; i < output.size(); i++)
+        //send
+        for (MessageTo message : ack)
         {
-            //add title
-            Message& message = output[i];
-            message.addFront("event");
-
-            send(message);
+            events.push_back(message);
         }
+
     }
-    void Client::unpin(int messageId)
+    void Client::unpin(int messageId, int reciever)
     {
+        //remove from ack
         for (int i = 0; i < ack.size(); i++)
         {
-            if (ack[i].id == messageId)
+            if (ack[i].id == messageId && reciever == ack[i].client)
             {
                 ack.erase(ack.begin() + i);
                 return;
             }
         }
     }
+
+ 
 
     std::vector<Message> Client::combine(std::vector<MessageTo>& messages)
     {
@@ -214,7 +255,7 @@ namespace Network
         int slot = 0;
         for (MessageTo& message : messages)
         {
-            if (output[slot].length > maxMessageSize)
+            if (output[slot].length + message.message.length > maxMessageSize)
             {
                 output.push_back(Message());
                 slot++;

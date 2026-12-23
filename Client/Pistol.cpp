@@ -50,6 +50,8 @@ void Pistol::fire(Game& game)
 		reload.reset();
 		game.menu.ammoBar.setProgress(1);
 	}
+	if (game.menu.chat.writeMode)
+		return;
 	if (shootInterval.step())
 		return;
 	if (glfwGetKey(game.window, GLFW_KEY_SPACE) == GLFW_RELEASE)
@@ -116,5 +118,5 @@ Button Pistol::getUpgradeButton(Item* item)
 
 Item Pistol::getUpgradeItem()
 {
-	return Item( 10, 5);
+	return Item( 5, 5, 1);
 }

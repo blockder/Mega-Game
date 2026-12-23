@@ -138,7 +138,7 @@ void Game::gameTick(float time)
 	player.sendMovement(*client);
 
 	//death progression
-	if (player.health > 0 && !menu.chat.writeMode)
+	if (player.health > 0)
 	{
 		player.fire(*this);
 	}
@@ -173,13 +173,7 @@ void Game::frameTick(float time)
 	player.movement(*this, time);
 	player.setCenter(player.physics.center);
 
-	if (glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS)
-	{
-		player.setCenter(player.physics.center + glm::vec3(0, 5, 0));
-		player.physics.velocity = glm::vec3(0);
-		player.physics.angularVelocity = glm::vec3(0);
-		player.setRotation(Quaternion());
-	}
+	
 
 	//gravity
 	player.physics.addForce(glm::vec3(0, -1, 0) * 10.0f / player.physics.inverseMass);
@@ -256,9 +250,7 @@ void Game::frameTick(float time)
 	alListener3f(AL_POSITION, camera.location.x, camera.location.y, camera.location.z);
 
 	//UI
-	if(player.health > 0 && !menu.chat.writeMode)
-	menu.shop.update(window, screenWidth, screenHeight);
-	menu.hpBar.setProgress(player.health / player.base.maxHealth);
+	menu.update(*this, player);
 	
 	
 	
@@ -337,6 +329,11 @@ void Game::handleEvents(Message& events)
 	{
 		Message event = events.readMessage();
 		int messageId = event.readSimple<int>();
+		client->returnACK(messageId);
+		if (client->isProcessed(messageId))
+			continue;
+			
+		
 
 		std::string header = event.read();
 		if (header == "player")
@@ -415,8 +412,6 @@ void Game::handleEvents(Message& events)
 				{
 					player.deathAnimation.respawn();
 				}
-				
-				client->returnACK(messageId);
 			}
 		} 
 		if (header == "flag")
